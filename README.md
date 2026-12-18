@@ -1,0 +1,87 @@
+# Digital DNA On-Device Robotic Arm Simulator (JCDE Research Testbed)
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/marAI-city/Digital-DNA-On-Device-Robotic-Arm-Simulator/blob/main/colab/evolve_digital_dna.ipynb)
+[![Live Demo (GitHub Pages)](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-0284c7?logo=github)](https://marai-city.github.io/Digital-DNA-On-Device-Robotic-Arm-Simulator/)
+[![Physics](https://img.shields.io/badge/Physics-MuJoCo%20WASM%20500Hz-10b981)](https://mujoco.org/)
+[![Target Journal](https://img.shields.io/badge/Target%20Journal-JCDE%20(Oxford)-f97316)](https://academic.oup.com/jcde/pages/general-instructions)
+
+A **zero-server, 100% client-side 3D robotic arm simulation testbed** built on **MuJoCo WASM + Three.js**, paired with an offline **Google Colab** Digital DNA evolution & benchmarking notebook, targeting publication in the *Journal of Computational Design and Engineering (JCDE)*.
+
+The testbed demonstrates an ultra-lightweight, non-Transformer, on-device **Digital DNA Rich Micro-Neuron** controller (**727 parameters, ~5.3 KB JSON genome, <0.01 ms/step inference**) that adapts in **one shot** using physical discrepancy hints and real-time Korean/English natural-language neuromodulation—with **zero cloud APIs, zero runtime LLMs, and zero backpropagation**.
+
+---
+
+## JCDE Research Positioning: VLA / Diffusion / RL vs. Digital DNA
+
+| Dimension | Cloud VLA / Diffusion Policy | Online RL / Fine-Tuning (PPO/SAC) | Static Baseline MLP | **Proposed Digital DNA (Rich Micro-Neuron)** |
+| :--- | :---: | :---: | :---: | :---: |
+| **Parameter Count** | ~7B (FP16) | 100K – 2M | ~151K | **727 params** |
+| **Model Footprint** | ~14 GB | 0.5 – 8 MB | ~605 KB | **~5.3 KB JSON** |
+| **Control Latency** | 50 – 150 ms (action chunking) | 0.2 – 2.0 ms | ~0.25 ms | **~0.005 ms (<0.05 ms)** |
+| **Adaptation Speed** | Slow / prompt-bound | 100s – 1,000s episodes | None (fixed) | **1-Shot (Trial 1 → Trial 2)** |
+| **Backprop at Runtime** | N/A / Cloud GPU | Required | N/A | **None (Local Physics Plasticity)** |
+| **Edge / MCU Deployable** | No (Server GPU) | Limited | Partial | **Yes (100% Browser / MCU-class)** |
+| **Human-in-the-Loop (HITL)** | Heavy LLM call | Reward shaping | None | **Zero-API Ko/En Neuromod Codec** |
+
+---
+
+## Verified 1-Shot Adaptation Benchmarks (MuJoCo WASM 500 Hz)
+
+All three scenarios run on the **same self-contained 6-DoF UR5e-class cobot arm** (primitive capsules/cylinders, zero external STLs):
+
+| Scenario | Hidden Disturbance | Trial 1 Error | Trial 2 Error (1-Shot) | Error Reduction | Additional Physical Metric |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **1. Ballistic Baseball Catch** | Magnus spin $a_y = 3.0\,\text{m/s}^2$, $e=0.85$ | 38.80 cm | **8.38 cm** | **-78.4%** | Spin $\hat{a}_y$: $0.00 \to 2.94\,\text{m/s}^2$; Soft-catch compliance active |
+| **2. Equivalent-Pendulum Slosh Cup** | Unknown payload $2.8\times$ ($1.26\,\text{kg}$) | 24.39 cm | **0.90 cm** | **-96.3%** | Max slosh $51.2^\circ \to \mathbf{6.4^\circ}$; Spills $2 \to \mathbf{0}$; Energy $28.0\,\text{J} \to \mathbf{18.5\,\text{J}}$ |
+| **3. Unknown-Friction Robot Curling** | Ice surface ($\mu = 0.085$, prior $0.28$) | 66.94 cm | **3.45 cm** | **-94.8%** | Inferred $\hat{\mu} = 0.0851$; **HITL Korean hint before Trial 1: 4.39 cm** |
+
+---
+
+## Repository Layout
+
+```text
+├── README.md
+├── schemas/
+│   └── dna_schema.json              # Strict JSON Schema contract for custom dna.json drop-in
+├── presets/
+│   ├── dna_baseball.json            # Pre-evolved Digital DNA genome (727 params, 5.28 KB)
+│   ├── dna_slosh_cup.json           # Pre-evolved Digital DNA genome (727 params, 5.27 KB)
+│   └── dna_curling.json             # Pre-evolved Digital DNA genome (727 params, 5.26 KB)
+├── web/                             # 100% Client-Side Vite + TypeScript + MuJoCo WASM + Three.js
+│   ├── public/mujoco/               # Self-hosted MuJoCo WASM runtime (relative base path safe)
+│   ├── src/
+│   │   ├── physics/                 # mjcfBuilder.ts (6-DoF UR5e), mujocoEngine.ts (500 Hz)
+│   │   ├── scenarios/               # baseballCatch.ts, sloshCupTransport.ts, robotCurling.ts
+│   │   ├── models/                  # digitalDnaAgent.ts, baselineMlpAgent.ts, vlaLatencyAgent.ts
+│   │   ├── nlp/                     # lightweightCodec.ts (Zero-API Ko/En neuromodulation + NPC inquiry)
+│   │   ├── render/                  # sceneRenderer.ts (Three.js Z-up synced renderer)
+│   │   ├── sim/                     # simulationController.ts
+│   │   └── ui/                      # dashboard.ts, telemetryCharts.ts, styles.css
+│   └── tests/                       # Vitest unit & physics verification suite
+├── colab/
+│   └── evolve_digital_dna.ipynb     # Offline Digital DNA evolution, exporter & JCDE plots
+└── .github/workflows/deploy.yml     # Automated GitHub Pages build & deployment
+```
+
+---
+
+## Local Development & Verification
+
+```bash
+cd web
+npm install
+npm run dev        # Local dev server at http://localhost:5173
+npm test           # Run Vitest unit + real MuJoCo WASM 1-shot verification
+npm run build      # Production build (dist/) with relative paths (base: './')
+npm run preview    # Preview production build locally
+```
+
+## Deploying to GitHub Pages
+
+1. Push this repository to `https://github.com/marAI-city/Digital-DNA-On-Device-Robotic-Arm-Simulator` (default branch `main`).
+2. In GitHub **Settings → Pages**, set **Source** to **GitHub Actions**.
+3. Every push to `main` automatically runs tests, builds `web/dist`, and deploys to GitHub Pages via `.github/workflows/deploy.yml`.
+
+## Offline Evolution in Google Colab
+
+Click the **Open in Colab** badge at the top to run `colab/evolve_digital_dna.ipynb`, evolve custom Digital DNA genomes offline, export a schema-compliant `dna_genome.json`, and drag-and-drop it directly into the web simulator.

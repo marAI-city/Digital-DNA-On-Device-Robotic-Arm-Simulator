@@ -1,0 +1,685 @@
+import { SimulationController } from '../sim/simulationController';
+import { SceneRenderer, type CameraPreset } from '../render/sceneRenderer';
+import { TelemetryCharts } from './telemetryCharts';
+import { parseNaturalLanguageToNeuromod, generateNpcInquiry } from '../nlp/lightweightCodec';
+import { validateGenome } from '../presets';
+import type { AgentKind, RenderTelemetryOverlay, ScenarioId, TrialMetrics } from '../types';
+
+function downloadText(filename: string, text: string, mime: string): void {
+  const blob = new Blob([text], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+export class DashboardApp {
+  private root: HTMLElement;
+  private sim = new SimulationController();
+  private renderer!: SceneRenderer;
+  private charts!: TelemetryCharts;
+  private lang: 'ko' | 'en' = 'ko';
+  private rafId = 0;
+  private fpsFrames = 0;
+  private fpsLastTime = performance.now();
+  private currentFps = 60;
+
+  constructor(root: HTMLElement) {
+    this.root = root;
+  }
+
+  async mount(): Promise<void> {
+    this.renderShell();
+    const mountEl = this.q<HTMLElement>('#viewport-mount');
+    this.renderer = new SceneRenderer(mountEl);
+    this.charts = new TelemetryCharts(this.q<HTMLCanvasElement>('#convergence-chart'));
+
+    this.bindEvents();
+    this.setStatus('MuJoCo WASM 로딩 중...');
+
+    await this.sim.init({
+      onScenarioRebuilt: (scenario) => {
+        this.renderer.rebuildFromEngine(this.sim.engine, scenario);
+        this.updateDisturbancePanel();
+        this.updateQuickHintChips();
+        this.updatePhysicsMonitor();
+        this.updateFootprintCard();
+      },
+      onTrialCompleted: (metrics) => {
+        this.onTrialCompleted(metrics);
+      }
+    });
+
+    this.setStatus('500 Hz WASM Ready');
+    this.appendChat(
+      'sys',
+      'Digital DNA 온디바이스 로봇 암 시뮬레이터가 준비되었습니다. [Run Next Trial] 또는 [Auto-Run 5 Trials]로 1-Shot 물리 적응을 바로 확인하거나, 아래 대화창에 자연어 힌트를 입력해 보세요.'
+    );
+    this.startLoop();
+  }
+
+  private q<T extends Element>(selector: string): T {
+    const el = this.root.querySelector<T>(selector);
+    if (!el) throw new Error(`Missing DOM element: ${selector}`);
+    return el;
+  }
+
+  private renderShell(): void {
+    this.root.innerHTML = `
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <h1>Digital DNA On-Device Robotic Arm Simulator</h1>
+          <span class="brand-sub">JCDE Research Testbed · 100% Client-Side MuJoCo WASM</span>
+        </div>
+        <div class="topbar-badges">
+          <span id="status-pill" class="pill live">Initializing...</span>
+          <span id="fps-pill" class="pill mono">60 FPS / 500 Hz</span>
+          <a href="https://github.com/marAI-city/Digital-DNA-On-Device-Robotic-Arm-Simulator" target="_blank" rel="noreferrer" class="pill" style="text-decoration:none;color:#38bdf8;">GitHub ↗</a>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <!-- LEFT CONTROL COLUMN -->
+        <aside class="col panel-scroll">
+          <section class="panel">
+            <div class="panel-title"><span>1. Scenario & Task</span></div>
+            <div class="field">
+              <label for="scenario-select">Benchmark Scenario (6-DoF UR5e Arm)</label>
+              <select id="scenario-select">
+                <option value="baseball">1. Ballistic Baseball Catch (Spin + Soft Catch)</option>
+                <option value="slosh_cup">2. Equivalent-Pendulum Slosh Cup & Mass</option>
+                <option value="curling">3. Unknown-Friction Robot Curling</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="model-select">Control Policy Model</label>
+              <select id="model-select">
+                <option value="digital_dna">Digital DNA (~5.3 KB, 1-Shot Plasticity)</option>
+                <option value="baseline_mlp">Baseline Static MLP (~605 KB, No Adapt)</option>
+                <option value="vla_delay">VLA / Diffusion Latency Emulator</option>
+              </select>
+            </div>
+            <div id="vla-delay-row" class="field" style="display:none;">
+              <div class="field-row">
+                <label for="vla-latency-slider">Simulated Inference Delay</label>
+                <span id="vla-latency-val" class="mono">100 ms</span>
+              </div>
+              <input id="vla-latency-slider" type="range" min="50" max="150" step="25" value="100" />
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-title"><span>2. Hidden Physical Disturbances</span></div>
+            <div id="disturbance-controls"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-title"><span>3. Determinism & Custom DNA</span></div>
+            <div class="field-row">
+              <label for="seed-input">Deterministic Seed</label>
+              <div style="display:flex;gap:5px;">
+                <input id="seed-input" type="number" value="2026" style="width:92px;" />
+                <button id="btn-replay-seed" class="mini">Replay Seed</button>
+              </div>
+            </div>
+            <div id="dna-dropzone" class="dropzone" tabindex="0">
+              Drop custom <strong>dna.json</strong> here or click to upload
+              <input id="dna-file-input" type="file" accept=".json,application/json" style="display:none;" />
+            </div>
+            <div id="dna-upload-status" style="font-size:11px;color:#94a3b8;"></div>
+          </section>
+        </aside>
+
+        <!-- CENTER 3D VIEWPORT COLUMN -->
+        <section class="col">
+          <div class="viewport-card">
+            <div id="viewport-mount"></div>
+            <div class="viewport-hud-tl">
+              <div id="hud-sim-line" class="hud-chip">Trial #0 · t = 0.000 s</div>
+              <div id="hud-metric-line" class="hud-chip">E_mech: 0.0 J · Peak Impact: 0.0 N</div>
+              <div id="hud-spill-alert" class="hud-chip warn" style="display:none;">SPILL WARNING: |θ| > 22°</div>
+            </div>
+            <div class="viewport-hud-tr">
+              <button class="mini active-tab" data-cam="overview">Overview</button>
+              <button class="mini" data-cam="closeup">Close-up EE</button>
+              <button class="mini" data-cam="side">Side View</button>
+            </div>
+            <div class="viewport-legend">
+              <span class="legend-item"><span class="swatch pred"></span>Predicted Arc</span>
+              <span class="legend-item"><span class="swatch actual"></span>Actual Trajectory</span>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="transport-bar">
+              <button id="btn-next-trial" class="primary">▶ Run Next Trial</button>
+              <button id="btn-auto-5" class="accent-green">⏩ Auto-Run 5 Trials</button>
+              <button id="btn-pause">⏸ Pause</button>
+              <button id="btn-reset-mem" class="danger">↺ Reset Memory (Fresh DNA)</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT TELEMETRY & HITL CHAT COLUMN -->
+        <aside class="col panel-scroll">
+          <section class="panel">
+            <div class="panel-title">
+              <span>Model Footprint & Inference</span>
+              <span id="adapt-badge" class="mono" style="color:#10b981;">1-Shot Ready</span>
+            </div>
+            <div class="footprint-grid">
+              <div class="stat-box">
+                <div class="stat-label">Parameters</div>
+                <div id="stat-params" class="stat-value cyan">727</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Genome Size</div>
+                <div id="stat-size" class="stat-value good">5.28 KB</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Inference Latency</div>
+                <div id="stat-latency" class="stat-value good">0.012 ms</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Last Task Error</div>
+                <div id="stat-error" class="stat-value warn">—</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-title"><span>Trial-by-Trial Convergence (Error vs. Energy)</span></div>
+            <div class="chart-wrap">
+              <canvas id="convergence-chart"></canvas>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-title"><span>Hidden Physics Inference (Est. vs. Truth)</span></div>
+            <table class="physics-table">
+              <thead>
+                <tr>
+                  <th>Latent Parameter</th>
+                  <th>Estimated</th>
+                  <th>Ground Truth</th>
+                  <th>Match</th>
+                </tr>
+              </thead>
+              <tbody id="physics-monitor-body"></tbody>
+            </table>
+          </section>
+
+          <section class="panel" style="flex:1;">
+            <div class="panel-title">
+              <span>Active Inquiry & HITL Neuromodulation</span>
+              <button id="btn-lang-toggle" class="mini">한국어 / EN</button>
+            </div>
+            <div id="chat-log" class="chat-box"></div>
+            <div id="quick-hint-chips" class="quick-chips"></div>
+            <div class="chat-input-row">
+              <input id="chat-input" type="text" placeholder="자연어 힌트 입력 (예: 바닥이 얼음판이야, 아주 살살 쳐)" />
+              <button id="btn-send-hint" class="primary">Apply</button>
+            </div>
+            <div class="export-row">
+              <button id="btn-export-json" class="mini">Export Log (JSON)</button>
+              <button id="btn-export-csv" class="mini">Export Trials (CSV)</button>
+              <button id="btn-download-dna" class="mini">Download DNA (.json)</button>
+            </div>
+          </section>
+        </aside>
+      </main>
+    `;
+  }
+
+  private bindEvents(): void {
+    // Scenario selector
+    this.q<HTMLSelectElement>('#scenario-select').addEventListener('change', (e) => {
+      const id = (e.target as HTMLSelectElement).value as ScenarioId;
+      this.sim.selectScenario(id);
+      this.charts.update(this.sim.trialHistory);
+      this.q('#stat-error').textContent = '—';
+    });
+
+    // Model switcher
+    this.q<HTMLSelectElement>('#model-select').addEventListener('change', (e) => {
+      const kind = (e.target as HTMLSelectElement).value as AgentKind;
+      this.q<HTMLElement>('#vla-delay-row').style.display = kind === 'vla_delay' ? 'flex' : 'none';
+      this.sim.selectAgent(kind);
+      this.charts.update(this.sim.trialHistory);
+      this.updateFootprintCard();
+      this.updatePhysicsMonitor();
+      this.q('#stat-error').textContent = '—';
+    });
+
+    // VLA Latency slider
+    this.q<HTMLInputElement>('#vla-latency-slider').addEventListener('input', (e) => {
+      const ms = Number((e.target as HTMLInputElement).value);
+      this.q('#vla-latency-val').textContent = `${ms} ms`;
+      this.sim.setVlaLatencyMs(ms);
+      this.updateFootprintCard();
+    });
+
+    // Transport buttons
+    this.q('#btn-next-trial').addEventListener('click', () => {
+      this.sim.runNextTrial();
+    });
+
+    this.q('#btn-auto-5').addEventListener('click', () => {
+      this.sim.autoRunTrials(5);
+    });
+
+    this.q('#btn-pause').addEventListener('click', () => {
+      const paused = this.sim.togglePause();
+      this.q('#btn-pause').textContent = paused ? '▶ Resume' : '⏸ Pause';
+    });
+
+    this.q('#btn-reset-mem').addEventListener('click', () => {
+      this.sim.resetMemory();
+      this.charts.update(this.sim.trialHistory);
+      this.updatePhysicsMonitor();
+      this.updateFootprintCard();
+      this.q('#stat-error').textContent = '—';
+      this.appendChat('sys', this.lang === 'ko' ? 'DNA 기억을 초기 Prior 상태로 리셋했습니다.' : 'Reset Digital DNA memory to fresh priors.');
+    });
+
+    // Seed replay
+    this.q('#btn-replay-seed').addEventListener('click', () => {
+      const val = Number(this.q<HTMLInputElement>('#seed-input').value) || 2026;
+      this.sim.seed = val;
+      this.sim.resetMemory();
+      this.charts.update([]);
+      this.sim.runNextTrial();
+    });
+
+    // Camera presets
+    this.root.querySelectorAll<HTMLButtonElement>('[data-cam]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const preset = btn.dataset.cam as CameraPreset;
+        this.root.querySelectorAll('[data-cam]').forEach((b) => b.classList.remove('active-tab'));
+        btn.classList.add('active-tab');
+        this.renderer.setCameraPreset(preset, this.sim.activeScenarioId);
+      });
+    });
+
+    // Custom DNA drag-and-drop & file upload
+    const dropzone = this.q<HTMLElement>('#dna-dropzone');
+    const fileInput = this.q<HTMLInputElement>('#dna-file-input');
+
+    dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      const file = e.dataTransfer?.files[0];
+      if (file) this.handleGenomeFile(file);
+    });
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files?.[0];
+      if (file) this.handleGenomeFile(file);
+      fileInput.value = '';
+    });
+
+    // Language toggle
+    this.q('#btn-lang-toggle').addEventListener('click', () => {
+      this.lang = this.lang === 'ko' ? 'en' : 'ko';
+      this.q<HTMLInputElement>('#chat-input').placeholder =
+        this.lang === 'ko'
+          ? '자연어 힌트 입력 (예: 바닥이 얼음판이야, 아주 살살 쳐)'
+          : 'Enter natural-language hint (e.g., Surface is ice, hit very softly)';
+      this.updateQuickHintChips();
+    });
+
+    // Chat send
+    const sendHint = () => {
+      const input = this.q<HTMLInputElement>('#chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      this.handleUserHint(text);
+    };
+    this.q('#btn-send-hint').addEventListener('click', sendHint);
+    this.q<HTMLInputElement>('#chat-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendHint();
+    });
+
+    // Exports
+    this.q('#btn-export-json').addEventListener('click', () => {
+      downloadText(
+        `digital_dna_log_${this.sim.activeScenarioId}_seed${this.sim.seed}.json`,
+        this.sim.exportExperimentLogJson(),
+        'application/json'
+      );
+    });
+    this.q('#btn-export-csv').addEventListener('click', () => {
+      downloadText(
+        `digital_dna_trials_${this.sim.activeScenarioId}_seed${this.sim.seed}.csv`,
+        this.sim.exportTrialsCsv(),
+        'text/csv'
+      );
+    });
+    this.q('#btn-download-dna').addEventListener('click', () => {
+      const genome = this.sim.getAgent().exportGenome();
+      if (!genome) {
+        this.appendChat('sys', '현재 선택된 모델(Baseline/VLA)은 DNA JSON 내보내기를 지원하지 않습니다. Digital DNA 모델을 선택해 주세요.');
+        return;
+      }
+      downloadText(
+        `${genome.genomeId}_adapted.json`,
+        JSON.stringify(genome, null, 2),
+        'application/json'
+      );
+    });
+  }
+
+  private async handleGenomeFile(file: File): Promise<void> {
+    const statusEl = this.q<HTMLElement>('#dna-upload-status');
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const check = validateGenome(parsed);
+      if (!check.valid || !check.genome) {
+        statusEl.style.color = '#f87171';
+        statusEl.textContent = `Schema error: ${check.error}`;
+        return;
+      }
+      this.sim.loadCustomGenome(check.genome);
+      this.q<HTMLSelectElement>('#model-select').value = 'digital_dna';
+      this.q<HTMLElement>('#vla-delay-row').style.display = 'none';
+      this.charts.update([]);
+      this.updateFootprintCard();
+      this.updatePhysicsMonitor();
+      statusEl.style.color = '#34d399';
+      statusEl.textContent = `Loaded "${check.genome.genomeId}" (${(file.size / 1024).toFixed(2)} KB)`;
+      this.appendChat('sys', `커스텀 Digital DNA (${check.genome.genomeId}) 로드 완료!`);
+    } catch (err) {
+      statusEl.style.color = '#f87171';
+      statusEl.textContent = `Invalid JSON file: ${String(err)}`;
+    }
+  }
+
+  private handleUserHint(text: string): void {
+    const signal = parseNaturalLanguageToNeuromod(text, this.sim.activeScenarioId);
+    this.sim.applyUserFeedback(signal);
+    this.appendChat('user', text, signal.summaryBadges);
+    this.updatePhysicsMonitor();
+    this.updateFootprintCard();
+  }
+
+  private updateDisturbancePanel(): void {
+    const container = this.q<HTMLElement>('#disturbance-controls');
+    const sc = this.sim.activeScenarioId;
+    const d = this.sim.disturbance;
+
+    if (sc === 'baseball') {
+      container.innerHTML = `
+        <div class="field">
+          <div class="field-row"><label>Lateral Magnus Spin (a_spin)</label><span id="val-spin" class="mono">${d.spinAccelY.toFixed(1)} m/s²</span></div>
+          <input id="sl-spin" type="range" min="-4.2" max="4.2" step="0.2" value="${d.spinAccelY}" />
+        </div>
+        <div class="field">
+          <div class="field-row"><label>Crosswind Drag</label><span id="val-drag" class="mono">${d.windDrag.toFixed(2)}</span></div>
+          <input id="sl-drag" type="range" min="0" max="0.30" step="0.02" value="${d.windDrag}" />
+        </div>
+        <div class="field">
+          <div class="field-row"><label>Ball Restitution</label><span id="val-rest" class="mono">${d.ballRestitution.toFixed(2)}</span></div>
+          <input id="sl-rest" type="range" min="0.35" max="0.95" step="0.05" value="${d.ballRestitution}" />
+        </div>
+      `;
+      this.q<HTMLInputElement>('#sl-spin').addEventListener('input', (e) => {
+        const v = Number((e.target as HTMLInputElement).value);
+        this.q('#val-spin').textContent = `${v.toFixed(1)} m/s²`;
+        this.sim.setDisturbance({ spinAccelY: v });
+      });
+      this.q<HTMLInputElement>('#sl-drag').addEventListener('input', (e) => {
+        const v = Number((e.target as HTMLInputElement).value);
+        this.q('#val-drag').textContent = v.toFixed(2);
+        this.sim.setDisturbance({ windDrag: v });
+      });
+      this.q<HTMLInputElement>('#sl-rest').addEventListener('input', (e) => {
+        const v = Number((e.target as HTMLInputElement).value);
+        this.q('#val-rest').textContent = v.toFixed(2);
+        this.sim.setDisturbance({ ballRestitution: v });
+      });
+    } else if (sc === 'slosh_cup') {
+      container.innerHTML = `
+        <div class="field">
+          <div class="field-row"><label>Unknown Payload Mass Multiplier</label><span id="val-mass" class="mono">${d.payloadMultiplier.toFixed(1)}x (${(0.45 * d.payloadMultiplier).toFixed(2)} kg)</span></div>
+          <input id="sl-mass" type="range" min="1.0" max="4.0" step="0.2" value="${d.payloadMultiplier}" />
+        </div>
+        <div class="field">
+          <div class="field-row"><label>Slosh Pendulum Damping</label><span id="val-sdamp" class="mono">${d.sloshDamping.toFixed(2)}</span></div>
+          <input id="sl-sdamp" type="range" min="0.02" max="0.24" step="0.02" value="${d.sloshDamping}" />
+        </div>
+      `;
+      this.q<HTMLInputElement>('#sl-mass').addEventListener('input', (e) => {
+        const v = Number((e.target as HTMLInputElement).value);
+        this.q('#val-mass').textContent = `${v.toFixed(1)}x (${(0.45 * v).toFixed(2)} kg)`;
+        this.sim.setDisturbance({ payloadMultiplier: v });
+      });
+      this.q<HTMLInputElement>('#sl-sdamp').addEventListener('input', (e) => {
+        const v = Number((e.target as HTMLInputElement).value);
+        this.q('#val-sdamp').textContent = v.toFixed(2);
+        this.sim.setDisturbance({ sloshDamping: v });
+      });
+    } else {
+      container.innerHTML = `
+        <div class="preset-row">
+          <button class="mini" data-mu="0.08">❄ Ice (0.08)</button>
+          <button class="mini" data-mu="0.25">🪵 Wood (0.25)</button>
+          <button class="mini" data-mu="0.48">⬛ Rubber (0.48)</button>
+        </div>
+        <div class="field" style="margin-top:6px;">
+          <div class="field-row"><label>Hidden Surface Friction (μ)</label><span id="val-mu" class="mono">${d.frictionMu.toFixed(2)}</span></div>
+          <input id="sl-mu" type="range" min="0.05" max="0.60" step="0.01" value="${d.frictionMu}" />
+        </div>
+        <div class="field">
+          <div class="field-row"><label>Target Bullseye Distance (D)</label><span id="val-dist" class="mono">${d.targetDistance.toFixed(2)} m</span></div>
+          <input id="sl-dist" type="range" min="0.80" max="1.45" step="0.05" value="${d.targetDistance}" />
+        </div>
+      `;
+      container.querySelectorAll<HTMLButtonElement>('[data-mu]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mu = Number(btn.dataset.mu);
+          this.q<HTMLInputElement>('#sl-mu').value = String(mu);
+          this.q('#val-mu').textContent = mu.toFixed(2);
+          this.sim.setDisturbance({ frictionMu: mu });
+        });
+      });
+      this.q<HTMLInputElement>('#sl-mu').addEventListener('input', (e) => {
+        const v = Number((e.target as HTMLInputElement).value);
+        this.q('#val-mu').textContent = v.toFixed(2);
+        this.sim.setDisturbance({ frictionMu: v });
+      });
+      this.q<HTMLInputElement>('#sl-dist').addEventListener('input', (e) => {
+        const v = Number((e.target as HTMLInputElement).value);
+        this.q('#val-dist').textContent = `${v.toFixed(2)} m`;
+        this.sim.setDisturbance({ targetDistance: v });
+      });
+    }
+  }
+
+  private updateQuickHintChips(): void {
+    const wrap = this.q<HTMLElement>('#quick-hint-chips');
+    const sc = this.sim.activeScenarioId;
+    const hints =
+      this.lang === 'ko'
+        ? sc === 'baseball'
+          ? ['오른쪽으로 많이 휘어져, 부드럽게 받아', '왼쪽으로 커브가 심해, 쿠션 줘']
+          : sc === 'slosh_cup'
+            ? ['컵이 아주 무거워, 천천히 옮겨', '출렁이지 않게 조심해서 천천히']
+            : ['바닥이 얼음판이야, 아주 살살 쳐', '고무매트야, 더 세게 쳐']
+        : sc === 'baseball'
+          ? ['Curves right a lot, soft catch', 'Strong left spin, absorb impact']
+          : sc === 'slosh_cup'
+            ? ['Cup is very heavy, move slowly', 'Be careful, avoid spilling']
+            : ['Surface is ice, hit very softly', 'Rubber mat, hit harder'];
+
+    wrap.innerHTML = '';
+    for (const h of hints) {
+      const btn = document.createElement('button');
+      btn.className = 'quick-chip';
+      btn.textContent = h;
+      btn.addEventListener('click', () => this.handleUserHint(h));
+      wrap.appendChild(btn);
+    }
+  }
+
+  private updateFootprintCard(): void {
+    const fp = this.sim.getFootprint();
+    const paramStr =
+      fp.paramCount >= 1_000_000_000
+        ? `${(fp.paramCount / 1e9).toFixed(1)}B`
+        : fp.paramCount >= 1000
+          ? `${(fp.paramCount / 1000).toFixed(1)}K`
+          : String(fp.paramCount);
+    const sizeStr =
+      fp.sizeKB >= 1_000_000
+        ? `${(fp.sizeKB / 1_048_576).toFixed(1)} GB`
+        : `${fp.sizeKB.toFixed(2)} KB`;
+
+    this.q('#stat-params').textContent = paramStr;
+    this.q('#stat-size').textContent = sizeStr;
+    this.q('#stat-latency').textContent = `${fp.avgInferenceMs.toFixed(fp.avgInferenceMs < 1 ? 3 : 1)} ms`;
+    const badge = this.q<HTMLElement>('#adapt-badge');
+    if (fp.oneShotCapable) {
+      const internal = this.sim.getAgent().getInternalState();
+      badge.textContent = `1-Shot Adaptations: ${internal.adaptationCount}`;
+      badge.style.color = '#10b981';
+    } else {
+      badge.textContent = fp.latencyInjectionMs > 0 ? `Cloud Delay ${fp.latencyInjectionMs}ms` : 'Static (No Adapt)';
+      badge.style.color = '#f97316';
+    }
+  }
+
+  private updatePhysicsMonitor(): void {
+    const est = this.sim.getEstimatedPhysics();
+    const truth = this.sim.getTruePhysics();
+    const sc = this.sim.activeScenarioId;
+    const tbody = this.q<HTMLElement>('#physics-monitor-body');
+
+    const rows: [string, string, string, number][] = [];
+    if (sc === 'baseball') {
+      const spinMatch = Math.max(0, 100 - Math.abs(est.spinAccelY - truth.spinAccelY) * 28);
+      const dampMatch = Math.max(0, 100 - Math.abs(est.softCatchDamping - truth.softCatchDamping) * 75);
+      rows.push(['Magnus Spin a_y', `${est.spinAccelY.toFixed(2)} m/s²`, `${truth.spinAccelY.toFixed(2)} m/s²`, spinMatch]);
+      rows.push(['Soft-Catch Damp', est.softCatchDamping.toFixed(2), truth.softCatchDamping.toFixed(2), dampMatch]);
+    } else if (sc === 'slosh_cup') {
+      const massMatch = Math.max(0, 100 - Math.abs(est.payloadMassKg - truth.payloadMassKg) * 65);
+      const freqMatch = Math.max(0, 100 - Math.abs(est.sloshFreqHz - truth.sloshFreqHz) * 60);
+      rows.push(['Payload Mass m', `${est.payloadMassKg.toFixed(2)} kg`, `${truth.payloadMassKg.toFixed(2)} kg`, massMatch]);
+      rows.push(['Slosh Freq f_n', `${est.sloshFreqHz.toFixed(2)} Hz`, `${truth.sloshFreqHz.toFixed(2)} Hz`, freqMatch]);
+    } else {
+      const muMatch = Math.max(0, 100 - Math.abs(est.frictionMu - truth.frictionMu) * 320);
+      rows.push(['Surface Friction μ', est.frictionMu.toFixed(3), truth.frictionMu.toFixed(3), muMatch]);
+    }
+
+    tbody.innerHTML = rows
+      .map(
+        ([label, eVal, tVal, pct]) => `
+        <tr>
+          <td>${label}</td>
+          <td class="mono" style="color:#38bdf8;">${eVal}</td>
+          <td class="mono" style="color:#cbd5e1;">${tVal}</td>
+          <td>
+            <span class="bar-track"><span class="bar-fill" style="width:${Math.round(pct)}%;background:${pct > 80 ? '#10b981' : pct > 45 ? '#f59e0b' : '#ef4444'};"></span></span>
+          </td>
+        </tr>`
+      )
+      .join('');
+  }
+
+  private onTrialCompleted(m: TrialMetrics): void {
+    this.charts.update(this.sim.trialHistory);
+    this.updateFootprintCard();
+    this.updatePhysicsMonitor();
+
+    const errEl = this.q<HTMLElement>('#stat-error');
+    errEl.textContent = `${m.taskErrorCm.toFixed(1)} cm`;
+    errEl.className = `stat-value ${m.success ? 'good' : 'warn'}`;
+
+    const summary =
+      this.lang === 'ko'
+        ? `Trial ${m.trialIndex} 완료 · 오차 ${m.taskErrorCm.toFixed(1)} cm · 에너지 ${m.mechanicalEnergyJ.toFixed(1)} J ${m.scenario === 'baseball' ? `· 피크 충격 ${m.peakImpactN.toFixed(1)} N` : m.scenario === 'slosh_cup' ? `· 최대 출렁임 ${m.maxSloshDeg.toFixed(1)}° (흘림 ${m.spillCount})` : ''} · ${m.success ? '성공 ✓' : '조정 필요'}`
+        : `Trial ${m.trialIndex} done · Error ${m.taskErrorCm.toFixed(1)} cm · Energy ${m.mechanicalEnergyJ.toFixed(1)} J · ${m.success ? 'SUCCESS ✓' : 'ADAPTING'}`;
+    this.appendChat('sys', summary);
+
+    const inquiry = generateNpcInquiry(m, this.lang);
+    if (inquiry) {
+      this.appendChat('npc', inquiry);
+    }
+  }
+
+  private appendChat(role: 'npc' | 'user' | 'sys', text: string, badges?: string[]): void {
+    const log = this.q<HTMLElement>('#chat-log');
+    const div = document.createElement('div');
+    div.className = `msg ${role}`;
+    const prefix = role === 'npc' ? '🤖 NPC: ' : role === 'user' ? '🧑 You: ' : '📊 ';
+    div.textContent = prefix + text;
+
+    if (badges && badges.length > 0) {
+      const row = document.createElement('div');
+      row.className = 'badge-row';
+      for (const b of badges) {
+        const span = document.createElement('span');
+        span.className = 'mod-badge';
+        span.textContent = b;
+        row.appendChild(span);
+      }
+      div.appendChild(row);
+    }
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  private setStatus(text: string): void {
+    this.q('#status-pill').textContent = text;
+  }
+
+  private updateLiveHud(overlay: RenderTelemetryOverlay): void {
+    const m = this.sim.engine.metrics;
+    const activeTrial = this.sim.isRunning ? this.sim.trialIndex + 1 : this.sim.trialIndex;
+    this.q('#hud-sim-line').textContent = `Trial #${activeTrial} · t = ${m.simTime.toFixed(3)} s · ${this.sim.getAgent().name}`;
+
+    if (this.sim.activeScenarioId === 'slosh_cup') {
+      const tiltDeg = (Math.hypot(overlay.sloshAngles[0], overlay.sloshAngles[1]) * 180) / Math.PI;
+      this.q('#hud-metric-line').textContent = `E_mech: ${m.mechanicalEnergyJ.toFixed(1)} J · Liquid Tilt: ${tiltDeg.toFixed(1)}°`;
+      this.q<HTMLElement>('#hud-spill-alert').style.display = overlay.sloshSpilling ? 'block' : 'none';
+    } else {
+      this.q('#hud-metric-line').textContent = `E_mech: ${m.mechanicalEnergyJ.toFixed(1)} J · Peak Impact: ${m.peakImpactN.toFixed(1)} N`;
+      this.q<HTMLElement>('#hud-spill-alert').style.display = 'none';
+    }
+  }
+
+  private startLoop(): void {
+    const frame = () => {
+      const overlay = this.sim.tickPhysics(8); // 8 x 2ms = 16ms -> real-time 500 Hz physics at 60 FPS!
+      this.renderer.syncAndRender(this.sim.engine, overlay);
+      this.updateLiveHud(overlay);
+
+      this.fpsFrames += 1;
+      const now = performance.now();
+      if (now - this.fpsLastTime >= 600) {
+        this.currentFps = Math.round((this.fpsFrames * 1000) / (now - this.fpsLastTime));
+        this.q('#fps-pill').textContent = `${this.currentFps} FPS / 500 Hz`;
+        this.fpsFrames = 0;
+        this.fpsLastTime = now;
+      }
+
+      this.rafId = requestAnimationFrame(frame);
+    };
+    this.rafId = requestAnimationFrame(frame);
+  }
+
+  dispose(): void {
+    cancelAnimationFrame(this.rafId);
+    this.renderer.dispose();
+    this.charts.destroy();
+  }
+}

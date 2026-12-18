@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/marAI-city/Digital-DNA-On-Device-Robotic-Arm-Simulator/schemas/dna_schema.json",
+  "title": "Digital DNA Rich Micro-Neuron Genome",
+  "description": "Strict genome contract for ultra-lightweight (<8 KB, ~500-1500 params) on-device Digital DNA robotic arm controllers targeting JCDE reproducibility.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "genomeId",
+    "scenarioHint",
+    "createdAt",
+    "topology",
+    "weights",
+    "priors",
+    "plasticity",
+    "controlGains"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "genomeId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "scenarioHint": {
+      "type": "string",
+      "enum": ["baseball", "slosh_cup", "curling", "universal"]
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 400
+    },
+    "createdAt": {
+      "type": "string"
+    },
+    "evolutionMeta": {
+      "type": "object",
+      "properties": {
+        "generations": { "type": "integer", "minimum": 0 },
+        "seed": { "type": "integer" },
+        "bestFitness": { "type": "number" },
+        "author": { "type": "string" }
+      }
+    },
+    "topology": {
+      "type": "object",
+      "required": ["inputDim", "neuronCount", "memDim", "outputDim"],
+      "additionalProperties": false,
+      "properties": {
+        "inputDim": { "type": "integer", "minimum": 6, "maximum": 32 },
+        "neuronCount": { "type": "integer", "minimum": 8, "maximum": 32 },
+        "memDim": { "type": "integer", "minimum": 4, "maximum": 24 },
+        "outputDim": { "type": "integer", "minimum": 6, "maximum": 12 }
+      }
+    },
+    "weights": {
+      "type": "object",
+      "required": [
+        "W_phys",
+        "W_mem",
+        "b_soma",
+        "tau_m",
+        "g_mod",
+        "W_elig",
+        "alpha_mem",
+        "beta_mem",
+        "W_out",
+        "b_out"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "W_phys": {
+          "type": "array",
+          "items": { "type": "number" },
+          "description": "Flattened [neuronCount x inputDim] dendritic physical input weights"
+        },
+        "W_mem": {
+          "type": "array",
+          "items": { "type": "number" },
+          "description": "Flattened [neuronCount x memDim] recurrent memory compartment weights"
+        },
+        "b_soma": {
+          "type": "array",
+          "items": { "type": "number" },
+          "description": "[neuronCount] somatic bias vector"
+        },
+        "tau_m": {
+          "type": "array",
+          "items": { "type": "number", "minimum": 0.005, "maximum": 2.0 },
+          "description": "[neuronCount] continuous-time membrane time constants (s)"
+        },
+        "g_mod": {
+          "type": "array",
+          "items": { "type": "number" },
+          "description": "[neuronCount] user neuromodulatory gain vector"
+        },
+        "W_elig": {
+          "type": "array",
+          "items": { "type": "number" },
+          "description": "Flattened [memDim x neuronCount] eligibility projection weights"
+        },
+        "alpha_mem": {
+          "type": "array",
+          "items": { "type": "number", "minimum": 0.01, "maximum": 20.0 },
+          "description": "[memDim] memory decay rates"
+        },
+        "beta_mem": {
+          "type": "array",
+          "items": { "type": "number", "minimum": 0.0, "maximum": 10.0 },
+          "description": "[memDim] memory update gain rates"
+        },
+        "W_out": {
+          "type": "array",
+          "items": { "type": "number" },
+          "description": "Flattened [outputDim x neuronCount] motor readout weights"
+        },
+        "b_out": {
+          "type": "array",
+          "items": { "type": "number" },
+          "description": "[outputDim] motor readout bias"
+        }
+      }
+    },
+    "priors": {
+      "type": "object",
+      "required": [
+        "spinAccelY",
+        "payloadMassKg",
+        "sloshFreqHz",
+        "frictionMu",
+        "softCatchDamping"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "spinAccelY": { "type": "number", "minimum": -15, "maximum": 15 },
+        "payloadMassKg": { "type": "number", "minimum": 0.1, "maximum": 10.0 },
+        "sloshFreqHz": { "type": "number", "minimum": 0.5, "maximum": 6.0 },
+        "frictionMu": { "type": "number", "minimum": 0.02, "maximum": 1.0 },
+        "softCatchDamping": { "type": "number", "minimum": 0.0, "maximum": 2.0 }
+      }
+    },
+    "plasticity": {
+      "type": "object",
+      "required": [
+        "lrSpin",
+        "lrMass",
+        "lrSlosh",
+        "lrFriction",
+        "lrDamping",
+        "neuromodGain"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "lrSpin": { "type": "number", "minimum": 0.0, "maximum": 1.5 },
+        "lrMass": { "type": "number", "minimum": 0.0, "maximum": 1.5 },
+        "lrSlosh": { "type": "number", "minimum": 0.0, "maximum": 1.5 },
+        "lrFriction": { "type": "number", "minimum": 0.0, "maximum": 1.5 },
+        "lrDamping": { "type": "number", "minimum": 0.0, "maximum": 1.5 },
+        "neuromodGain": { "type": "number", "minimum": 0.0, "maximum": 3.0 }
+      }
+    },
+    "controlGains": {
+      "type": "object",
+      "required": [
+        "kpTask",
+        "kdTask",
+        "kpJoint",
+        "kdJoint",
+        "inputShapingGain",
+        "energyWeight"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kpTask": { "type": "number", "minimum": 10, "maximum": 2000 },
+        "kdTask": { "type": "number", "minimum": 1, "maximum": 250 },
+        "kpJoint": { "type": "number", "minimum": 5, "maximum": 600 },
+        "kdJoint": { "type": "number", "minimum": 0.5, "maximum": 80 },
+        "inputShapingGain": { "type": "number", "minimum": 0.0, "maximum": 1.5 },
+        "energyWeight": { "type": "number", "minimum": 0.0, "maximum": 10.0 }
+      }
+    }
+  }
+}
