@@ -37,6 +37,26 @@ All three scenarios run on the **same self-contained 6-DoF UR5e-class cobot arm*
 
 ---
 
+## 3D Simulation Videos (Web & Google Colab)
+
+You can watch and record **real 3D MuJoCo physics simulation videos** directly in both environments:
+
+1. **In the Web Simulator (GitHub Pages / Local)**:
+   - Click **`🎬 Record T1→T2 Video`** to automatically reset DNA memory, run **Trial 1 (Unadapted)** → **1-Shot Adaptation** → **Trial 2 (Adapted)** in live 3D WebGL, play the recorded video inline in a modal player, and download the `.webm` clip with embedded telemetry captions.
+   - Or use **`⏺ Rec / ⏹ Stop`** to record custom HITL natural-language experiments.
+2. **In Google Colab (`colab/evolve_digital_dna.ipynb`, Section 5)**:
+   - Runs official Python `mujoco` 3D offscreen rendering (`EGL`) on the exact same 6-DoF UR5e arm and renders **side-by-side 3D comparison videos (Left: Trial 1 vs. Right: Trial 2)** directly inside Colab cells via `mediapy.show_video(...)`, plus an optional live interactive `IFrame`.
+3. **Pre-Recorded 3D Demo Clips (`videos/`)**:
+   - `videos/01_baseball_catch_t1_vs_t2.webm` — Magnus spin interception & soft catch (`36.1 cm → 8.4 cm`)
+   - `videos/02_slosh_cup_t1_vs_t2.webm` — Equivalent-pendulum slosh cup (`51.2° spill → 6.4° zero-spill`, `0.9 cm` error)
+   - `videos/03_robot_curling_t1_vs_t2.webm` — Ice friction deduction (`66.9 cm → 4.0 cm` bullseye)
+
+| Scenario 1: Baseball Catch (T2) | Scenario 2: Slosh Cup (T2) | Scenario 3: Robot Curling (T2) |
+| :---: | :---: | :---: |
+| ![Baseball Catch](videos/01_baseball_catch_t1_vs_t2_preview.png) | ![Slosh Cup](videos/02_slosh_cup_t1_vs_t2_preview.png) | ![Robot Curling](videos/03_robot_curling_t1_vs_t2_preview.png) |
+
+---
+
 ## Repository Layout
 
 ```text

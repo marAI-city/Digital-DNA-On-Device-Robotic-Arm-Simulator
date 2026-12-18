@@ -1,5 +1,6 @@
 import { SimulationController } from '../sim/simulationController';
 import { SceneRenderer, type CameraPreset } from '../render/sceneRenderer';
+import { ExperimentVideoRecorder } from '../render/videoRecorder';
 import { TelemetryCharts } from './telemetryCharts';
 import { parseNaturalLanguageToNeuromod, generateNpcInquiry } from '../nlp/lightweightCodec';
 import { validateGenome } from '../presets';
@@ -20,6 +21,8 @@ export class DashboardApp {
   private sim = new SimulationController();
   private renderer!: SceneRenderer;
   private charts!: TelemetryCharts;
+  private videoRecorder = new ExperimentVideoRecorder();
+  private autoRecordTargetTrial = 0;
   private lang: 'ko' | 'en' = 'ko';
   private rafId = 0;
   private fpsFrames = 0;
@@ -157,8 +160,10 @@ export class DashboardApp {
             <div class="transport-bar">
               <button id="btn-next-trial" class="primary">▶ Run Next Trial</button>
               <button id="btn-auto-5" class="accent-green">⏩ Auto-Run 5 Trials</button>
+              <button id="btn-record-demo" class="rec-btn">🎬 Record T1→T2 Video</button>
+              <button id="btn-manual-rec" class="mini">⏺ Rec</button>
               <button id="btn-pause">⏸ Pause</button>
-              <button id="btn-reset-mem" class="danger">↺ Reset Memory (Fresh DNA)</button>
+              <button id="btn-reset-mem" class="danger">↺ Reset Memory</button>
             </div>
           </div>
         </section>
@@ -231,6 +236,21 @@ export class DashboardApp {
           </section>
         </aside>
       </main>
+
+      <!-- Inline 3D Experiment Video Preview Modal -->
+      <div id="video-modal-backdrop" class="video-modal-backdrop">
+        <div class="video-modal">
+          <div class="video-modal-header">
+            <strong id="video-modal-title">🎬 Recorded 3D Simulation Video (MuJoCo WASM + Three.js)</strong>
+            <button id="btn-close-video-modal" class="mini">✕ Close</button>
+          </div>
+          <video id="recorded-video-player" controls autoplay loop playsinline></video>
+          <div class="video-modal-actions">
+            <span id="video-modal-meta" class="mono" style="margin-right:auto;color:#94a3b8;font-size:11px;align-self:center;"></span>
+            <button id="btn-download-video" class="primary">⬇ Download .webm Video</button>
+          </div>
+        </div>
+      </div>
     `;
   }
 
@@ -269,6 +289,62 @@ export class DashboardApp {
 
     this.q('#btn-auto-5').addEventListener('click', () => {
       this.sim.autoRunTrials(5);
+    });
+
+    // One-click 3D T1 -> T2 Demo Video Recording
+    this.q('#btn-record-demo').addEventListener('click', () => {
+      if (this.videoRecorder.isRecording()) {
+        this.autoRecordTargetTrial = 0;
+        this.videoRecorder.stop();
+        this.updateRecordButtonStates();
+        return;
+      }
+      this.sim.resetMemory();
+      this.charts.update([]);
+      this.autoRecordTargetTrial = 2;
+      const started = this.videoRecorder.start(this.renderer.renderer.domElement, (url, blob) => {
+        this.openVideoModal(url, blob);
+        this.updateRecordButtonStates();
+      });
+      if (!started) {
+        this.appendChat('sys', '이 브라우저는 MediaRecorder 3D 녹화를 지원하지 않습니다.');
+        return;
+      }
+      this.updateRecordButtonStates();
+      this.appendChat('sys', '🎬 3D 실험 동영상 녹화를 시작했습니다 (Trial 1 미적응 → Trial 2 1-Shot 적응 자동 녹화)...');
+      this.sim.autoRunTrials(2);
+    });
+
+    // Manual Rec / Stop toggle
+    this.q('#btn-manual-rec').addEventListener('click', () => {
+      if (this.videoRecorder.isRecording()) {
+        this.autoRecordTargetTrial = 0;
+        this.videoRecorder.stop();
+        this.updateRecordButtonStates();
+      } else {
+        const started = this.videoRecorder.start(this.renderer.renderer.domElement, (url, blob) => {
+          this.openVideoModal(url, blob);
+          this.updateRecordButtonStates();
+        });
+        if (started) {
+          this.updateRecordButtonStates();
+          this.appendChat('sys', '⏺ 수동 3D 녹화 시작 — 원하시는 실험을 실행한 뒤 [⏹ Stop]을 눌러주세요.');
+        }
+      }
+    });
+
+    // Video modal controls
+    this.q('#btn-close-video-modal').addEventListener('click', () => {
+      this.q('#video-modal-backdrop').classList.remove('open');
+      this.q<HTMLVideoElement>('#recorded-video-player').pause();
+    });
+    this.q('#btn-download-video').addEventListener('click', () => {
+      const rec = this.videoRecorder.getLastRecording();
+      if (!rec) return;
+      const a = document.createElement('a');
+      a.href = rec.url;
+      a.download = `digital_dna_3d_${this.sim.activeScenarioId}_seed${this.sim.seed}.webm`;
+      a.click();
     });
 
     this.q('#btn-pause').addEventListener('click', () => {
@@ -614,6 +690,38 @@ export class DashboardApp {
     if (inquiry) {
       this.appendChat('npc', inquiry);
     }
+
+    // Auto-stop T1 -> T2 demo recording cleanly right after target trial completes
+    if (this.autoRecordTargetTrial > 0 && m.trialIndex >= this.autoRecordTargetTrial && this.videoRecorder.isRecording()) {
+      this.autoRecordTargetTrial = 0;
+      setTimeout(() => {
+        this.videoRecorder.stop();
+        this.updateRecordButtonStates();
+      }, 350);
+    }
+  }
+
+  private updateRecordButtonStates(): void {
+    const isRec = this.videoRecorder.isRecording();
+    const demoBtn = this.q<HTMLButtonElement>('#btn-record-demo');
+    const manBtn = this.q<HTMLButtonElement>('#btn-manual-rec');
+    demoBtn.classList.toggle('recording', isRec && this.autoRecordTargetTrial > 0);
+    demoBtn.textContent = isRec && this.autoRecordTargetTrial > 0 ? '⏹ Recording T1→T2...' : '🎬 Record T1→T2 Video';
+    manBtn.classList.toggle('recording', isRec && this.autoRecordTargetTrial === 0);
+    manBtn.textContent = isRec ? '⏹ Stop' : '⏺ Rec';
+  }
+
+  private openVideoModal(url: string, blob: Blob): void {
+    const modal = this.q<HTMLElement>('#video-modal-backdrop');
+    const video = this.q<HTMLVideoElement>('#recorded-video-player');
+    const title = this.q<HTMLElement>('#video-modal-title');
+    const meta = this.q<HTMLElement>('#video-modal-meta');
+
+    title.textContent = `🎬 3D Simulation Video — ${this.sim.getScenario().name}`;
+    meta.textContent = `Format: WebM · Size: ${(blob.size / 1024).toFixed(1)} KB · Agent: ${this.sim.getAgent().name}`;
+    video.src = url;
+    modal.classList.add('open');
+    video.play().catch(() => {});
   }
 
   private appendChat(role: 'npc' | 'user' | 'sys', text: string, badges?: string[]): void {
@@ -662,6 +770,24 @@ export class DashboardApp {
       const overlay = this.sim.tickPhysics(8); // 8 x 2ms = 16ms -> real-time 500 Hz physics at 60 FPS!
       this.renderer.syncAndRender(this.sim.engine, overlay);
       this.updateLiveHud(overlay);
+
+      if (this.videoRecorder.isRecording()) {
+        const m = this.sim.engine.metrics;
+        const curTrial = this.sim.isRunning ? this.sim.trialIndex + 1 : Math.max(1, this.sim.trialIndex);
+        const last = this.sim.trialHistory[this.sim.trialHistory.length - 1];
+        const statusTag =
+          curTrial === 1
+            ? 'TRIAL 1 · UNADAPTED'
+            : `TRIAL ${curTrial} · 1-SHOT ADAPTED`;
+        const statusColor = curTrial === 1 ? '#f97316' : '#10b981';
+        const lastErrStr = last ? ` | Last Err: ${last.taskErrorCm.toFixed(1)} cm` : '';
+        this.videoRecorder.captureFrame(this.renderer.renderer.domElement, {
+          title: `Digital DNA 3D Simulator — ${this.sim.getScenario().name}`,
+          subtitle: `Trial #${curTrial} | t=${m.simTime.toFixed(2)}s | E_mech=${m.mechanicalEnergyJ.toFixed(1)}J | ${this.sim.getAgent().name}${lastErrStr}`,
+          statusTag,
+          statusColor
+        });
+      }
 
       this.fpsFrames += 1;
       const now = performance.now();

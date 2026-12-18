@@ -58,7 +58,11 @@ export class SceneRenderer {
     this.camera = new THREE.PerspectiveCamera(44, w / h, 0.05, 40);
     this.camera.up.set(0, 0, 1); // Unified Z-up frame matching MuJoCo!
 
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+      preserveDrawingBuffer: true
+    });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.setSize(w, h);
     this.renderer.shadowMap.enabled = true;
