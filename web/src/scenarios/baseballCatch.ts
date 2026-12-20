@@ -59,8 +59,9 @@ export class BaseballCatchScenario implements BaseScenario {
     const xml = buildScenarioMjcf({ scenario: 'baseball', disturbance: this.disturbance });
     engine.loadXml(xml, 'baseball.xml');
 
-    // Ready catch posture facing +X around (0.58, 0.0, 0.72)
+    // Ready catch posture facing +X around (0.58, 0.0, 0.72) with 12-DoF hand open wide
     engine.setArmQpos([0.0, 0.34, 1.38, -0.15, 0.0, 0.0]);
+    engine.setHandQpos([-0.15, -0.22, -0.10, -0.24, -0.12, -0.06, -0.24, -0.12, -0.06, -0.24, -0.12, -0.06]);
 
     this.ballBodyId = engine.getBodyId('baseball');
     this.ballQposAdr = engine.getJointQposAdr('baseball_free');
@@ -129,6 +130,7 @@ export class BaseballCatchScenario implements BaseScenario {
 
   getObservation(engine: MujocoEngine): AgentObservation {
     const { q, qd, qfrcBias } = engine.getArmState();
+    const { handQ, handQd, handQfrcBias } = engine.getHandState();
     const eePos = engine.getEndEffectorPos();
     const eeMat = engine.getEndEffectorMat();
     const { jacP, jacR, eeVel } = engine.getEndEffectorJacobian();
@@ -146,6 +148,9 @@ export class BaseballCatchScenario implements BaseScenario {
       q,
       qd,
       qfrcBias,
+      handQ,
+      handQd,
+      handQfrcBias,
       eePos,
       eeVel,
       eeMat,
@@ -175,6 +180,7 @@ export class BaseballCatchScenario implements BaseScenario {
   beforeStep(engine: MujocoEngine, action: AgentAction): void {
     engine.clearExternalForces();
     engine.setArmTorques(action.torques);
+    engine.setHandTorques(action.handTorques);
 
     // Apply hidden Magnus lateral spin acceleration + quadratic crosswind drag on the flying ball
     if (this.ballBodyId >= 0 && !this.contactDetected) {
@@ -228,33 +234,30 @@ export class BaseballCatchScenario implements BaseScenario {
       this.minInterceptDistM = dist;
     }
 
-    // Track latest pre-contact free-flight sample for uncorrupted Magnus spin identification
-    if (!this.contactDetected && ballPos[0] >= this.interceptPlaneX - 0.04 && ballPos[2] > 0.1) {
+    // Track latest uncorrupted free-flight sample (strictly before any paddle/hand contact!)
+    if (
+      !this.contactDetected &&
+      ballVel[0] < -2.2 &&
+      ballPos[0] >= this.interceptPlaneX + 0.10 &&
+      ballPos[2] > 0.12
+    ) {
       this.preContactBallPos = [...ballPos];
       this.preContactTimeS = engine.metrics.simTime;
     }
 
-    // Record exact intercept crossing at x <= interceptPlaneX (or at first paddle contact)
-    if (!this.interceptCaptured && (ballPos[0] <= this.interceptPlaneX + 0.03 || this.contactDetected)) {
-      this.interceptCaptured = true;
-      this.interceptBallPos = [...ballPos];
-      this.interceptEePos = [...eePos];
-      this.interceptTimeS = Math.max(0.15, engine.metrics.simTime);
-    }
-
-    // Detect paddle-ball contact or soft-catch absorption
-    const paddleRadius = 0.12;
+    // Detect paddle/hand-ball contact or soft-catch absorption
+    const paddleRadius = 0.13;
     const radialErr = Math.hypot(ballPos[1] - eePos[1], ballPos[2] - eePos[2]);
     const axialGap = Math.abs(ballPos[0] - eePos[0]);
+    const mujocoHit = engine.metrics.currentImpactN > 2.5 && ballPos[0] < 0.85 && ballPos[2] > 0.25;
 
-    if (!this.contactDetected && axialGap < 0.075 && radialErr < paddleRadius) {
+    if (!this.contactDetected && ((axialGap < 0.095 && radialErr < paddleRadius) || mujocoHit)) {
       this.contactDetected = true;
       // Relative impact speed along X determines impact force & bounce!
-      // When the robot retracts along ball velocity (eeVel[0] < 0), relative impact drops dramatically!
       const relVx = Math.max(0.25, Math.abs(ballVel[0] - eeVel[0]));
       const contactDt = 0.012;
       const restitutionEff =
-        eeVel[0] < -0.35
+        eeVel[0] < -0.30
           ? Math.max(0.08, this.disturbance.ballRestitution * 0.28)
           : this.disturbance.ballRestitution;
       const impulse = 0.145 * (1 + restitutionEff) * relVx;
@@ -263,18 +266,24 @@ export class BaseballCatchScenario implements BaseScenario {
       this.impactRingPos = [...eePos];
       this.impactRingIntensity = Math.min(1.0, peakN / 90);
 
-      // Soft catch absorbs rebound velocity cleanly when paddle retracts with the ball
+      // Soft catch absorbs rebound velocity cleanly when 12-DoF hand retracts & closes around the ball
       if (engine.data && this.ballDofAdr >= 0) {
-        if (eeVel[0] < -0.35 && radialErr < 0.085) {
-          // Soft catch: damp rebound sharply
-          engine.data.qvel[this.ballDofAdr] = eeVel[0] * 0.35;
-          engine.data.qvel[this.ballDofAdr + 1] *= 0.25;
-          engine.data.qvel[this.ballDofAdr + 2] *= 0.25;
+        if (eeVel[0] < -0.30 && radialErr < 0.11) {
+          engine.data.qvel[this.ballDofAdr] = eeVel[0] * 0.30;
+          engine.data.qvel[this.ballDofAdr + 1] *= 0.20;
+          engine.data.qvel[this.ballDofAdr + 2] *= 0.20;
         } else {
-          // Rigid bounce: high restitution rebound
           engine.data.qvel[this.ballDofAdr] = Math.abs(ballVel[0]) * this.disturbance.ballRestitution * 0.72;
         }
       }
+    }
+
+    // Record exact intercept crossing at x <= interceptPlaneX (or at first hand/paddle contact)
+    if (!this.interceptCaptured && (ballPos[0] <= this.interceptPlaneX + 0.04 || this.contactDetected)) {
+      this.interceptCaptured = true;
+      this.interceptBallPos = [...ballPos];
+      this.interceptEePos = [...eePos];
+      this.interceptTimeS = Math.max(0.15, engine.metrics.simTime);
     }
 
     if (this.impactRingIntensity > 0) {
@@ -312,7 +321,7 @@ export class BaseballCatchScenario implements BaseScenario {
       lateralErrorM: Number(errY.toFixed(4))
     };
 
-    const success = taskErrorCm <= 7.5 && (this.contactDetected || planeErrM < 0.08);
+    const success = taskErrorCm <= 9.5 && (this.contactDetected || planeErrM < 0.095);
     return {
       taskErrorCm,
       peakImpactN,

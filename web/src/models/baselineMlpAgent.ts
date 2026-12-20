@@ -8,6 +8,7 @@ import type {
   PhysicalDiscrepancy
 } from '../types';
 import { SeededRNG } from '../utils/prng';
+import { computeHandSynergyTorques } from './handSynergy';
 import type { AgentInternalState, BaseAgent } from './baseAgent';
 
 function clamp(x: number, lo: number, hi: number): number {
@@ -15,18 +16,18 @@ function clamp(x: number, lo: number, hi: number): number {
 }
 
 /**
- * Baseline Static 3-Layer MLP (~151,190 params, ~605 KB float32 weights).
- * Runs a real 3-layer forward pass (18 -> 384 -> 368 -> 6) every control step to measure genuine CPU latency,
+ * Baseline 1: Static 3-Layer MLP for 18-DoF Arm+Hand (~166.7K params, ~651 KB float32 weights, ~333 KFLOPs/step).
+ * Runs a genuine 3-layer forward pass (30 -> 384 -> 384 -> 18) every control step to measure real CPU latency,
  * combined with fixed nominal priors and ZERO 1-shot adaptation.
  */
 export class BaselineMlpAgent implements BaseAgent {
   public readonly kind = 'baseline_mlp' as const;
-  public readonly name = 'Baseline Static MLP (~605 KB)';
+  public readonly name = 'Baseline Static MLP (167K, 651 KB)';
 
-  private readonly d0 = 18;
+  private readonly d0 = 30;
   private readonly d1 = 384;
-  private readonly d2 = 368;
-  private readonly d3 = 6;
+  private readonly d2 = 384;
+  private readonly d3 = 18;
 
   private w1: Float32Array;
   private b1: Float32Array;
@@ -101,12 +102,15 @@ export class BaselineMlpAgent implements BaseAgent {
       this.inp[i] = obs.q[i] / Math.PI;
       this.inp[6 + i] = clamp(obs.qd[i] / 5, -2, 2);
     }
-    this.inp[12] = obs.targetPos[0] - obs.eePos[0];
-    this.inp[13] = obs.targetPos[1] - obs.eePos[1];
-    this.inp[14] = obs.targetPos[2] - obs.eePos[2];
-    this.inp[15] = obs.objectVel[0] * 0.25;
-    this.inp[16] = obs.objectVel[1] * 0.25;
-    this.inp[17] = obs.objectVel[2] * 0.25;
+    for (let i = 0; i < 12; i++) {
+      this.inp[12 + i] = obs.handQ[i] / Math.PI;
+    }
+    this.inp[24] = obs.targetPos[0] - obs.eePos[0];
+    this.inp[25] = obs.targetPos[1] - obs.eePos[1];
+    this.inp[26] = obs.targetPos[2] - obs.eePos[2];
+    this.inp[27] = obs.objectVel[0] * 0.25;
+    this.inp[28] = obs.objectVel[1] * 0.25;
+    this.inp[29] = obs.objectVel[2] * 0.25;
 
     // Layer 1: ReLU(W1 * x + b1)
     for (let i = 0; i < this.d1; i++) {
@@ -220,6 +224,13 @@ export class BaselineMlpAgent implements BaseAgent {
       tau[i] = obs.qfrcBias[i] + jtF + posture + this.out[i] * 1.5;
     }
 
+    // Static fixed hand grasp (no adaptation to mass or soft catch)
+    const staticClosure = obs.scenario === 'slosh_cup' ? 0.55 : obs.scenario === 'curling' ? 0.2 : 0.15;
+    const { handTorques } = computeHandSynergyTorques(obs, staticClosure, 1.0, 0);
+    for (let i = 0; i < 12; i++) {
+      handTorques[i] += this.out[6 + i] * 0.15;
+    }
+
     const elapsed = performance.now() - t0;
     this.lastInferenceMs = elapsed;
     this.samples += 1;
@@ -227,9 +238,11 @@ export class BaselineMlpAgent implements BaseAgent {
 
     return {
       torques: tau,
+      handTorques,
       predictedTargetPos: predictedTarget,
       desiredEePos: desiredPos,
-      commandedImpulseVel
+      commandedImpulseVel,
+      handGraspClosure: staticClosure
     };
   }
 
@@ -242,11 +255,20 @@ export class BaselineMlpAgent implements BaseAgent {
   }
 
   getFootprintStats(): FootprintStats {
+    const flopsPerStep =
+      2 * (this.d0 * this.d1 + this.d1 * this.d2 + this.d2 * this.d3) +
+      (this.d1 + this.d2 + this.d3);
     return {
       name: this.name,
+      shortName: 'Static MLP (18-DoF)',
       kind: this.kind,
+      totalDofs: 18,
+      armDofs: 6,
+      handDofs: 12,
       paramCount: this.paramCount,
       sizeKB: this.sizeKB,
+      flopsPerStep,
+      flopsPerSec500Hz: flopsPerStep * 500,
       avgInferenceMs: Number(this.avgInferenceMs.toFixed(4)),
       lastInferenceMs: Number(this.lastInferenceMs.toFixed(4)),
       oneShotCapable: false,

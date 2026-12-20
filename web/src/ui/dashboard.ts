@@ -3,8 +3,9 @@ import { SceneRenderer, type CameraPreset } from '../render/sceneRenderer';
 import { ExperimentVideoRecorder } from '../render/videoRecorder';
 import { TelemetryCharts } from './telemetryCharts';
 import { parseNaturalLanguageToNeuromod, generateNpcInquiry } from '../nlp/lightweightCodec';
+import { formatCount, formatFlops, formatSizeKB } from '../models/benchmarkMetrics';
 import { validateGenome } from '../presets';
-import type { AgentKind, RenderTelemetryOverlay, ScenarioId, TrialMetrics } from '../types';
+import type { AgentKind, ModelComparisonRow, RenderTelemetryOverlay, ScenarioId, TrialMetrics } from '../types';
 
 function downloadText(filename: string, text: string, mime: string): void {
   const blob = new Blob([text], { type: mime });
@@ -74,10 +75,11 @@ export class DashboardApp {
       <header class="topbar">
         <div class="brand">
           <span class="brand-dot"></span>
-          <h1>Digital DNA On-Device Robotic Arm Simulator</h1>
-          <span class="brand-sub">JCDE Research Testbed · 100% Client-Side MuJoCo WASM</span>
+          <h1>Digital DNA On-Device Robotic Arm + 12-DoF Hand Simulator</h1>
+          <span class="brand-sub">18-DoF (Arm 6 + Dexterous Hand 12) · JCDE Lightweighting Testbed</span>
         </div>
         <div class="topbar-badges">
+          <span class="pill" style="color:#7dd3fc;border-color:rgba(56,189,248,0.45);">18 Actuators (Hand 66.7%)</span>
           <span id="status-pill" class="pill live">Initializing...</span>
           <span id="fps-pill" class="pill mono">60 FPS / 500 Hz</span>
           <a href="https://github.com/marAI-city/Digital-DNA-On-Device-Robotic-Arm-Simulator" target="_blank" rel="noreferrer" class="pill" style="text-decoration:none;color:#38bdf8;">GitHub ↗</a>
@@ -90,19 +92,20 @@ export class DashboardApp {
           <section class="panel">
             <div class="panel-title"><span>1. Scenario & Task</span></div>
             <div class="field">
-              <label for="scenario-select">Benchmark Scenario (6-DoF UR5e Arm)</label>
+              <label for="scenario-select">Benchmark Scenario (18-DoF Arm + 4-Finger Hand)</label>
               <select id="scenario-select">
-                <option value="baseball">1. Ballistic Baseball Catch (Spin + Soft Catch)</option>
-                <option value="slosh_cup">2. Equivalent-Pendulum Slosh Cup & Mass</option>
-                <option value="curling">3. Unknown-Friction Robot Curling</option>
+                <option value="baseball">1. Baseball Catch (Spin + 12-DoF Soft Grasp)</option>
+                <option value="slosh_cup">2. Slosh Cup Transport (Mass + 4-Finger Grip)</option>
+                <option value="curling">3. Unknown-Friction Curling (Finger Flick)</option>
               </select>
             </div>
             <div class="field">
-              <label for="model-select">Control Policy Model</label>
+              <label for="model-select">Control Policy Model (4-Way Comparison)</label>
               <select id="model-select">
-                <option value="digital_dna">Digital DNA (~5.3 KB, 1-Shot Plasticity)</option>
-                <option value="baseline_mlp">Baseline Static MLP (~605 KB, No Adapt)</option>
-                <option value="vla_delay">VLA / Diffusion Latency Emulator</option>
+                <option value="digital_dna">Proposed: Digital DNA (727p, 5.3 KB, 2.0 KFLOPs)</option>
+                <option value="baseline_mlp">Baseline 1: Static MLP (167K, 651 KB, 333 KFLOPs)</option>
+                <option value="diffusion_act">Baseline 2: Edge Diffusion/ACT (12M, 48 MB, 2.4 GFLOPs)</option>
+                <option value="vla_delay">Baseline 3: Cloud VLA (7B, 14 GB, 14 TFLOPs)</option>
               </select>
             </div>
             <div id="vla-delay-row" class="field" style="display:none;">
@@ -160,10 +163,11 @@ export class DashboardApp {
             <div class="transport-bar">
               <button id="btn-next-trial" class="primary">▶ Run Next Trial</button>
               <button id="btn-auto-5" class="accent-green">⏩ Auto-Run 5 Trials</button>
+              <button id="btn-compare-all" class="accent-gold">📊 4-Model Lightweighting & FLOPs Report</button>
               <button id="btn-record-demo" class="rec-btn">🎬 Record T1→T2 Video</button>
               <button id="btn-manual-rec" class="mini">⏺ Rec</button>
               <button id="btn-pause">⏸ Pause</button>
-              <button id="btn-reset-mem" class="danger">↺ Reset Memory</button>
+              <button id="btn-reset-mem" class="danger">↺ Reset</button>
             </div>
           </div>
         </section>
@@ -172,27 +176,28 @@ export class DashboardApp {
         <aside class="col panel-scroll">
           <section class="panel">
             <div class="panel-title">
-              <span>Model Footprint & Inference</span>
+              <span>Model Footprint, FLOPs & Lightweighting</span>
               <span id="adapt-badge" class="mono" style="color:#10b981;">1-Shot Ready</span>
             </div>
             <div class="footprint-grid">
               <div class="stat-box">
-                <div class="stat-label">Parameters</div>
-                <div id="stat-params" class="stat-value cyan">727</div>
+                <div class="stat-label">Parameters / Size</div>
+                <div id="stat-params" class="stat-value cyan">727 · 5.28 KB</div>
               </div>
               <div class="stat-box">
-                <div class="stat-label">Genome Size</div>
-                <div id="stat-size" class="stat-value good">5.28 KB</div>
+                <div class="stat-label">Compute (FLOPs/step)</div>
+                <div id="stat-flops" class="stat-value good">2.05 KFLOPs</div>
               </div>
               <div class="stat-box">
                 <div class="stat-label">Inference Latency</div>
-                <div id="stat-latency" class="stat-value good">0.012 ms</div>
+                <div id="stat-latency" class="stat-value good">0.006 ms</div>
               </div>
               <div class="stat-box">
                 <div class="stat-label">Last Task Error</div>
                 <div id="stat-error" class="stat-value warn">—</div>
               </div>
             </div>
+            <div id="mini-savings-grid" class="mini-savings-grid"></div>
           </section>
 
           <section class="panel">
@@ -236,6 +241,40 @@ export class DashboardApp {
           </section>
         </aside>
       </main>
+
+      <!-- End-of-Experiment Lightweighting & FLOPs Comparison Modal -->
+      <div id="bench-modal-backdrop" class="video-modal-backdrop">
+        <div class="video-modal" style="width:min(1040px, 96vw);">
+          <div class="video-modal-header">
+            <strong id="bench-modal-title">⚡ End-of-Experiment Lightweighting & FLOPs Summary (18-DoF Arm + 12-DoF Hand)</strong>
+            <button id="btn-close-bench-modal" class="mini">✕ Close</button>
+          </div>
+          <div id="bench-kpi-cards" class="bench-highlight-grid"></div>
+          <div style="overflow-x:auto;">
+            <table class="bench-table">
+              <thead>
+                <tr>
+                  <th>Control Model (18-DoF)</th>
+                  <th>Params</th>
+                  <th>Model Size</th>
+                  <th>FLOPs / Step</th>
+                  <th>500Hz Compute</th>
+                  <th>Param Lightweighting</th>
+                  <th>FLOPs Reduction</th>
+                  <th>T1 → T2 Error (cm)</th>
+                  <th>Hand / Total E (J)</th>
+                </tr>
+              </thead>
+              <tbody id="bench-table-body"></tbody>
+            </table>
+          </div>
+          <div class="video-modal-actions">
+            <span id="bench-modal-note" style="margin-right:auto;color:#94a3b8;font-size:11px;align-self:center;"></span>
+            <button id="btn-rerun-bench" class="accent-green">↻ Re-run All 4 Models on Current Scenario</button>
+            <button id="btn-close-bench-ok" class="primary">확인 (Close)</button>
+          </div>
+        </div>
+      </div>
 
       <!-- Inline 3D Experiment Video Preview Modal -->
       <div id="video-modal-backdrop" class="video-modal-backdrop">
@@ -289,6 +328,23 @@ export class DashboardApp {
 
     this.q('#btn-auto-5').addEventListener('click', () => {
       this.sim.autoRunTrials(5);
+    });
+
+    // 4-Model Comparative Lightweighting & FLOPs Benchmark Report
+    const openBenchmarkModal = (runNow = true) => {
+      const rows = runNow ? this.sim.runFullFourModelBenchmark() : this.sim.getModelComparisonSummary();
+      this.renderBenchmarkModal(rows);
+      this.q('#bench-modal-backdrop').classList.add('open');
+      this.updateFootprintCard();
+      this.updatePhysicsMonitor();
+    };
+    this.q('#btn-compare-all').addEventListener('click', () => openBenchmarkModal(true));
+    this.q('#btn-rerun-bench').addEventListener('click', () => openBenchmarkModal(true));
+    this.q('#btn-close-bench-modal').addEventListener('click', () => {
+      this.q('#bench-modal-backdrop').classList.remove('open');
+    });
+    this.q('#btn-close-bench-ok').addEventListener('click', () => {
+      this.q('#bench-modal-backdrop').classList.remove('open');
     });
 
     // One-click 3D T1 -> T2 Demo Video Recording
@@ -609,29 +665,78 @@ export class DashboardApp {
 
   private updateFootprintCard(): void {
     const fp = this.sim.getFootprint();
-    const paramStr =
-      fp.paramCount >= 1_000_000_000
-        ? `${(fp.paramCount / 1e9).toFixed(1)}B`
-        : fp.paramCount >= 1000
-          ? `${(fp.paramCount / 1000).toFixed(1)}K`
-          : String(fp.paramCount);
-    const sizeStr =
-      fp.sizeKB >= 1_000_000
-        ? `${(fp.sizeKB / 1_048_576).toFixed(1)} GB`
-        : `${fp.sizeKB.toFixed(2)} KB`;
-
-    this.q('#stat-params').textContent = paramStr;
-    this.q('#stat-size').textContent = sizeStr;
+    this.q('#stat-params').textContent = `${formatCount(fp.paramCount)} · ${formatSizeKB(fp.sizeKB)}`;
+    this.q('#stat-flops').textContent = formatFlops(fp.flopsPerStep);
     this.q('#stat-latency').textContent = `${fp.avgInferenceMs.toFixed(fp.avgInferenceMs < 1 ? 3 : 1)} ms`;
+
     const badge = this.q<HTMLElement>('#adapt-badge');
     if (fp.oneShotCapable) {
       const internal = this.sim.getAgent().getInternalState();
-      badge.textContent = `1-Shot Adaptations: ${internal.adaptationCount}`;
+      badge.textContent = `18-DoF · 1-Shot: ${internal.adaptationCount}`;
       badge.style.color = '#10b981';
     } else {
-      badge.textContent = fp.latencyInjectionMs > 0 ? `Cloud Delay ${fp.latencyInjectionMs}ms` : 'Static (No Adapt)';
+      badge.textContent = fp.latencyInjectionMs > 0 ? `Delay ${fp.latencyInjectionMs}ms` : 'Static (No Adapt)';
       badge.style.color = '#f97316';
     }
+
+    // Live lightweighting % badges vs. 3 baselines
+    const rows = this.sim.getModelComparisonSummary().filter((r) => r.kind !== 'digital_dna');
+    const grid = this.q<HTMLElement>('#mini-savings-grid');
+    grid.innerHTML = rows
+      .map(
+        (r) => `
+        <div class="mini-saving-pill" title="Digital DNA vs. ${r.name}">
+          <div class="lbl">vs ${r.shortName.replace(' (18-DoF)', '')}</div>
+          <div class="val">-${r.paramReductionPct}%</div>
+          <div class="sub">FLOPs -${r.flopsReductionPct}%</div>
+        </div>`
+      )
+      .join('');
+  }
+
+  private renderBenchmarkModal(rows: ModelComparisonRow[]): void {
+    const baselines = rows.filter((r) => r.kind !== 'digital_dna');
+    const kpiWrap = this.q<HTMLElement>('#bench-kpi-cards');
+    kpiWrap.innerHTML = baselines
+      .map(
+        (b) => `
+        <div class="bench-kpi">
+          <div class="bench-kpi-title">Digital DNA vs. ${b.shortName}</div>
+          <div class="bench-kpi-big">-${b.paramReductionPct}% Params (${b.paramCompressionX.toLocaleString()}×)</div>
+          <div class="bench-kpi-sub">FLOPs: -${b.flopsReductionPct}% (${b.flopsSpeedupX.toLocaleString()}× faster) · Size -${b.sizeReductionPct}%</div>
+        </div>`
+      )
+      .join('');
+
+    const tbody = this.q<HTMLElement>('#bench-table-body');
+    tbody.innerHTML = rows
+      .map((r) => {
+        const isDna = r.kind === 'digital_dna';
+        const errStr =
+          r.trial1ErrorCm !== undefined && r.trial2ErrorCm !== undefined
+            ? `${r.trial1ErrorCm.toFixed(1)} → <strong style="color:${r.trial2ErrorCm < 10 ? '#34d399' : '#fb923c'}">${r.trial2ErrorCm.toFixed(1)}</strong>`
+            : '—';
+        const energyStr =
+          r.trial2EnergyJ !== undefined
+            ? `${(r.trial2HandEnergyJ ?? 0).toFixed(1)} / ${r.trial2EnergyJ.toFixed(1)}`
+            : '—';
+        return `
+          <tr class="${isDna ? 'row-proposed' : ''}">
+            <td>${isDna ? '⭐ ' : ''}${r.name}</td>
+            <td class="mono">${formatCount(r.paramCount)}</td>
+            <td class="mono">${formatSizeKB(r.sizeKB)}</td>
+            <td class="mono">${formatFlops(r.flopsPerStep)}</td>
+            <td class="mono">${formatFlops(r.flopsPerSec500Hz)}/s</td>
+            <td class="mono" style="color:${isDna ? '#34d399' : '#cbd5e1'}">${isDna ? 'Baseline (1×)' : `-${r.paramReductionPct}% (${r.paramCompressionX.toLocaleString()}×)`}</td>
+            <td class="mono" style="color:${isDna ? '#34d399' : '#7dd3fc'}">${isDna ? 'Baseline (1×)' : `-${r.flopsReductionPct}% (${r.flopsSpeedupX.toLocaleString()}×)`}</td>
+            <td class="mono">${errStr}</td>
+            <td class="mono">${energyStr}</td>
+          </tr>`;
+      })
+      .join('');
+
+    this.q('#bench-modal-title').textContent = `⚡ Lightweighting & FLOPs Summary — ${this.sim.getScenario().name} (18-DoF: Arm 6 + Hand 12)`;
+    this.q('#bench-modal-note').textContent = `시드 ${this.sim.seed} · 500 Hz MuJoCo WASM 실측 · 전체 18개 액추에이터 중 12개(66.7%)가 4지 다관절 로봇 손`;
   }
 
   private updatePhysicsMonitor(): void {
@@ -682,13 +787,34 @@ export class DashboardApp {
 
     const summary =
       this.lang === 'ko'
-        ? `Trial ${m.trialIndex} 완료 · 오차 ${m.taskErrorCm.toFixed(1)} cm · 에너지 ${m.mechanicalEnergyJ.toFixed(1)} J ${m.scenario === 'baseball' ? `· 피크 충격 ${m.peakImpactN.toFixed(1)} N` : m.scenario === 'slosh_cup' ? `· 최대 출렁임 ${m.maxSloshDeg.toFixed(1)}° (흘림 ${m.spillCount})` : ''} · ${m.success ? '성공 ✓' : '조정 필요'}`
-        : `Trial ${m.trialIndex} done · Error ${m.taskErrorCm.toFixed(1)} cm · Energy ${m.mechanicalEnergyJ.toFixed(1)} J · ${m.success ? 'SUCCESS ✓' : 'ADAPTING'}`;
+        ? `Trial ${m.trialIndex} 완료 · 오차 ${m.taskErrorCm.toFixed(1)} cm · 에너지 ${m.mechanicalEnergyJ.toFixed(1)} J (팔 ${m.armEnergyJ.toFixed(1)} J + 손12DoF ${m.handEnergyJ.toFixed(1)} J) · 연산 ${formatFlops(m.flopsPerStep)}/step · ${m.success ? '성공 ✓' : '조정 필요'}`
+        : `Trial ${m.trialIndex} done · Err ${m.taskErrorCm.toFixed(1)} cm · E ${m.mechanicalEnergyJ.toFixed(1)} J (Arm ${m.armEnergyJ.toFixed(1)} + Hand ${m.handEnergyJ.toFixed(1)}) · ${formatFlops(m.flopsPerStep)}/step`;
     this.appendChat('sys', summary);
+
+    // At the end of Trial 2 (or 5-trial batch), highlight lightweighting % & FLOPs savings vs. 3 baselines!
+    if (m.trialIndex === 2 || m.trialIndex === 5) {
+      const comp = this.sim.getModelComparisonSummary();
+      const mlp = comp.find((c) => c.kind === 'baseline_mlp');
+      const diff = comp.find((c) => c.kind === 'diffusion_act');
+      const vla = comp.find((c) => c.kind === 'vla_delay');
+      if (mlp && diff && vla) {
+        this.appendChat(
+          'sys',
+          `⚡ 경량화 요약 (18-DoF 팔+손): vs MLP(-${mlp.paramReductionPct}% Params / -${mlp.flopsReductionPct}% FLOPs) · vs Diffusion/ACT(-${diff.paramReductionPct}% / -${diff.flopsReductionPct}%) · vs 7B VLA(-${vla.paramReductionPct}% / -${vla.flopsReductionPct}%). 상단 [📊 4-Model Report]로 전체 비교표를 확인하세요!`
+        );
+      }
+    }
 
     const inquiry = generateNpcInquiry(m, this.lang);
     if (inquiry) {
       this.appendChat('npc', inquiry);
+    }
+
+    // Auto-open the End-of-Experiment Lightweighting Report when Auto-Run 5 Trials finishes
+    if (!this.sim.isRunning && m.trialIndex === 5 && !this.videoRecorder.isRecording()) {
+      const rows = this.sim.runFullFourModelBenchmark();
+      this.renderBenchmarkModal(rows);
+      this.q('#bench-modal-backdrop').classList.add('open');
     }
 
     // Auto-stop T1 -> T2 demo recording cleanly right after target trial completes
@@ -757,10 +883,10 @@ export class DashboardApp {
 
     if (this.sim.activeScenarioId === 'slosh_cup') {
       const tiltDeg = (Math.hypot(overlay.sloshAngles[0], overlay.sloshAngles[1]) * 180) / Math.PI;
-      this.q('#hud-metric-line').textContent = `E_mech: ${m.mechanicalEnergyJ.toFixed(1)} J · Liquid Tilt: ${tiltDeg.toFixed(1)}°`;
+      this.q('#hud-metric-line').textContent = `E_mech: ${m.mechanicalEnergyJ.toFixed(1)} J (Arm ${m.armEnergyJ.toFixed(1)} + Hand12 ${m.handEnergyJ.toFixed(1)}) · Tilt: ${tiltDeg.toFixed(1)}°`;
       this.q<HTMLElement>('#hud-spill-alert').style.display = overlay.sloshSpilling ? 'block' : 'none';
     } else {
-      this.q('#hud-metric-line').textContent = `E_mech: ${m.mechanicalEnergyJ.toFixed(1)} J · Peak Impact: ${m.peakImpactN.toFixed(1)} N`;
+      this.q('#hud-metric-line').textContent = `E_mech: ${m.mechanicalEnergyJ.toFixed(1)} J (Arm ${m.armEnergyJ.toFixed(1)} + Hand12 ${m.handEnergyJ.toFixed(1)}) · Impact: ${m.peakImpactN.toFixed(1)} N`;
       this.q<HTMLElement>('#hud-spill-alert').style.display = 'none';
     }
   }

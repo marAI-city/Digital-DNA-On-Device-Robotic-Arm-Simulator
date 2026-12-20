@@ -17,8 +17,11 @@ import { RobotCurlingScenario } from '../scenarios/robotCurling';
 import type { BaseAgent } from '../models/baseAgent';
 import { DigitalDnaAgent } from '../models/digitalDnaAgent';
 import { BaselineMlpAgent } from '../models/baselineMlpAgent';
+import { DiffusionActAgent } from '../models/diffusionActAgent';
 import { VlaLatencyAgent } from '../models/vlaLatencyAgent';
+import { buildModelComparisonTable } from '../models/benchmarkMetrics';
 import { PRESET_GENOMES } from '../presets';
+import type { ModelComparisonRow } from '../types';
 
 export interface SimListeners {
   onScenarioRebuilt?: (scenario: ScenarioId) => void;
@@ -41,7 +44,11 @@ export class SimulationController {
 
   private dnaAgent = new DigitalDnaAgent(PRESET_GENOMES.baseball);
   private mlpAgent = new BaselineMlpAgent(42);
+  private diffusionAgent = new DiffusionActAgent();
   private vlaAgent = new VlaLatencyAgent(100);
+  private liveBenchmarkCache: Partial<
+    Record<AgentKind, { trial1ErrorCm: number; trial2ErrorCm: number; trial2EnergyJ: number; trial2HandEnergyJ: number }>
+  > = {};
 
   public activeScenarioId: ScenarioId = 'baseball';
   public activeAgentKind: AgentKind = 'digital_dna';
@@ -69,8 +76,59 @@ export class SimulationController {
 
   getAgent(): BaseAgent {
     if (this.activeAgentKind === 'baseline_mlp') return this.mlpAgent;
+    if (this.activeAgentKind === 'diffusion_act') return this.diffusionAgent;
     if (this.activeAgentKind === 'vla_delay') return this.vlaAgent;
     return this.dnaAgent;
+  }
+
+  getAllFootprints(): FootprintStats[] {
+    return [
+      this.dnaAgent.getFootprintStats(),
+      this.mlpAgent.getFootprintStats(),
+      this.diffusionAgent.getFootprintStats(),
+      this.vlaAgent.getFootprintStats()
+    ];
+  }
+
+  getModelComparisonSummary(): ModelComparisonRow[] {
+    return buildModelComparisonTable(
+      this.dnaAgent.getFootprintStats(),
+      this.getAllFootprints(),
+      this.liveBenchmarkCache
+    );
+  }
+
+  /**
+   * Runs a complete 2-trial (Trial 1 -> Trial 2) comparative benchmark across all 4 models
+   * on the currently active scenario & disturbance, preserving the user's selected agent afterward.
+   */
+  runFullFourModelBenchmark(): ModelComparisonRow[] {
+    const prevKind = this.activeAgentKind;
+    const prevHistory = [...this.trialHistory];
+    const prevTrialIdx = this.trialIndex;
+    const kinds: AgentKind[] = ['digital_dna', 'baseline_mlp', 'diffusion_act', 'vla_delay'];
+
+    for (const k of kinds) {
+      this.activeAgentKind = k;
+      this.trialIndex = 0;
+      this.trialHistory = [];
+      this.getAgent().resetMemory();
+      const t1 = this.runTrialHeadless();
+      const t2 = this.runTrialHeadless();
+      this.liveBenchmarkCache[k] = {
+        trial1ErrorCm: t1.taskErrorCm,
+        trial2ErrorCm: t2.taskErrorCm,
+        trial2EnergyJ: t2.mechanicalEnergyJ,
+        trial2HandEnergyJ: t2.handEnergyJ
+      };
+    }
+
+    // Restore user's previously active state
+    this.activeAgentKind = prevKind;
+    this.trialIndex = prevTrialIdx;
+    this.trialHistory = prevHistory;
+    this.prepareNextTrial(false);
+    return this.getModelComparisonSummary();
   }
 
   setVlaLatencyMs(ms: number): void {
@@ -87,11 +145,14 @@ export class SimulationController {
 
     if (!keepCustomGenome && !this.customGenomeLoaded) {
       this.dnaAgent.loadGenome(PRESET_GENOMES[id]);
+      this.diffusionAgent.loadGenome(PRESET_GENOMES[id]);
       this.vlaAgent.loadGenome(PRESET_GENOMES[id]);
     } else {
       this.dnaAgent.resetMemory();
+      this.diffusionAgent.resetMemory();
       this.vlaAgent.resetMemory();
     }
+    this.liveBenchmarkCache = {};
 
     this.prepareNextTrial(false);
     this.listeners.onScenarioRebuilt?.(id);
@@ -233,17 +294,38 @@ export class SimulationController {
       seed: this.seed,
       taskErrorCm: evalRes.taskErrorCm,
       mechanicalEnergyJ: Number(this.engine.metrics.mechanicalEnergyJ.toFixed(2)),
+      armEnergyJ: Number(this.engine.metrics.armEnergyJ.toFixed(2)),
+      handEnergyJ: Number(this.engine.metrics.handEnergyJ.toFixed(2)),
       jerkIntegral: Number(this.engine.metrics.jerkIntegral.toFixed(1)),
       peakImpactN: evalRes.peakImpactN,
       maxSloshDeg: evalRes.maxSloshDeg,
       spillCount: evalRes.spillCount,
       success: evalRes.success,
       inferenceLatencyMs: footprint.avgInferenceMs,
+      flopsPerStep: footprint.flopsPerStep,
       estimatedPhysics: { ...internal.estimatedPhysics },
       truePhysics: scenario.getTrueHiddenParams(),
       discrepancy: evalRes.discrepancy,
       timestamp: new Date().toISOString()
     };
+
+    // Update live benchmark cache so the end-of-experiment lightweighting comparison stays current
+    const existing = this.liveBenchmarkCache[agent.kind];
+    if (metrics.trialIndex === 1) {
+      this.liveBenchmarkCache[agent.kind] = {
+        trial1ErrorCm: metrics.taskErrorCm,
+        trial2ErrorCm: existing?.trial2ErrorCm ?? metrics.taskErrorCm,
+        trial2EnergyJ: metrics.mechanicalEnergyJ,
+        trial2HandEnergyJ: metrics.handEnergyJ
+      };
+    } else if (metrics.trialIndex >= 2) {
+      this.liveBenchmarkCache[agent.kind] = {
+        trial1ErrorCm: existing?.trial1ErrorCm ?? metrics.taskErrorCm,
+        trial2ErrorCm: metrics.taskErrorCm,
+        trial2EnergyJ: metrics.mechanicalEnergyJ,
+        trial2HandEnergyJ: metrics.handEnergyJ
+      };
+    }
 
     this.trialHistory.push(metrics);
     this.listeners.onTrialCompleted?.(metrics);
@@ -294,12 +376,15 @@ export class SimulationController {
       'seed',
       'taskErrorCm',
       'mechanicalEnergyJ',
+      'armEnergyJ',
+      'handEnergyJ',
       'jerkIntegral',
       'peakImpactN',
       'maxSloshDeg',
       'spillCount',
       'success',
       'inferenceLatencyMs',
+      'flopsPerStep',
       'estSpin',
       'trueSpin',
       'estMassKg',
@@ -316,12 +401,15 @@ export class SimulationController {
         t.seed,
         t.taskErrorCm,
         t.mechanicalEnergyJ,
+        t.armEnergyJ,
+        t.handEnergyJ,
         t.jerkIntegral,
         t.peakImpactN,
         t.maxSloshDeg,
         t.spillCount,
         t.success,
         t.inferenceLatencyMs,
+        t.flopsPerStep,
         t.estimatedPhysics.spinAccelY,
         t.truePhysics.spinAccelY,
         t.estimatedPhysics.payloadMassKg,

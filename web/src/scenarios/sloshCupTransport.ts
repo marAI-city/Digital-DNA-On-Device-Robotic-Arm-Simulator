@@ -62,8 +62,9 @@ export class SloshCupTransportScenario implements BaseScenario {
     const xml = buildScenarioMjcf({ scenario: 'slosh_cup', disturbance: this.disturbance });
     engine.loadXml(xml, 'slosh_cup.xml');
 
-    // Start near (0.54, -0.34, 0.50) with upright cup
+    // Start near (0.54, -0.34, 0.50) with upright cup grasped by 12-DoF 4-finger hand
     engine.setArmQpos([-0.68, 0.46, 1.48, -1.94, 0.0, 0.0]);
+    engine.setHandQpos([0.08, -0.25, -0.45, 0.25, 0.42, 0.35, 0.25, 0.42, 0.35, 0.25, 0.42, 0.35]);
     this.sloshXQposAdr = engine.getJointQposAdr('slosh_x');
     this.sloshYQposAdr = engine.getJointQposAdr('slosh_y');
     this.sloshXDofAdr = engine.getJointDofAdr('slosh_x');
@@ -120,6 +121,7 @@ export class SloshCupTransportScenario implements BaseScenario {
 
   getObservation(engine: MujocoEngine): AgentObservation {
     const { q, qd, qfrcBias } = engine.getArmState();
+    const { handQ, handQd, handQfrcBias } = engine.getHandState();
     const eePos = engine.getEndEffectorPos();
     const eeMat = engine.getEndEffectorMat();
     const { jacP, jacR, eeVel } = engine.getEndEffectorJacobian();
@@ -135,6 +137,9 @@ export class SloshCupTransportScenario implements BaseScenario {
       q,
       qd,
       qfrcBias,
+      handQ,
+      handQd,
+      handQfrcBias,
       eePos,
       eeVel,
       eeMat,
@@ -163,6 +168,7 @@ export class SloshCupTransportScenario implements BaseScenario {
   beforeStep(engine: MujocoEngine, action: AgentAction): void {
     engine.clearExternalForces();
     engine.setArmTorques(action.torques);
+    engine.setHandTorques(action.handTorques);
     if (action.desiredEePos) {
       this.lastDesiredEe = action.desiredEePos;
     }

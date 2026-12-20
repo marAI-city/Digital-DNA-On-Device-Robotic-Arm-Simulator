@@ -1,6 +1,6 @@
 export type ScenarioId = 'baseball' | 'slosh_cup' | 'curling';
 
-export type AgentKind = 'digital_dna' | 'baseline_mlp' | 'vla_delay';
+export type AgentKind = 'digital_dna' | 'baseline_mlp' | 'diffusion_act' | 'vla_delay';
 
 export interface DigitalDnaGenome {
   schemaVersion: '1.0.0';
@@ -67,26 +67,26 @@ export interface LatentPhysicsEstimate {
 
 export interface DisturbanceParams {
   // Baseball
-  spinAccelY: number;       // m/s^2 lateral Magnus acceleration (-4.5..4.5)
-  windDrag: number;         // crosswind drag coeff (0..0.35)
-  ballRestitution: number;  // 0.3..0.95
+  spinAccelY: number;
+  windDrag: number;
+  ballRestitution: number;
   // Slosh Cup
-  payloadMultiplier: number; // 1.0..4.0x
-  sloshDamping: number;      // 0.02..0.25
+  payloadMultiplier: number;
+  sloshDamping: number;
   // Curling
-  frictionMu: number;        // 0.05..0.60
-  targetDistance: number;    // 0.8..1.5 m
+  frictionMu: number;
+  targetDistance: number;
 }
 
 export interface NeuromodulationSignal {
   sourceText: string;
   language: 'ko' | 'en' | 'mixed';
-  spinBiasDelta: number;      // m/s^2 delta
-  dampingDelta: number;       // soft-catch / compliance delta
-  massMultiplierBias: number; // additive mass bias (kg)
-  speedScaleDelta: number;    // slow down / speed up (-0.4..0.4)
-  frictionOverride: number | null; // direct friction estimate hint if mentioned
-  frictionDelta: number;      // relative friction adjustment
+  spinBiasDelta: number;
+  dampingDelta: number;
+  massMultiplierBias: number;
+  speedScaleDelta: number;
+  frictionOverride: number | null;
+  frictionDelta: number;
   matchedRules: string[];
   summaryBadges: string[];
 }
@@ -95,14 +95,19 @@ export interface AgentObservation {
   scenario: ScenarioId;
   simTime: number;
   dt: number;
-  q: Float64Array;          // 6 arm joint angles
-  qd: Float64Array;         // 6 arm joint velocities
-  qfrcBias: Float64Array;   // 6 gravity+Coriolis bias torques
+  // 6 Arm DoFs
+  q: Float64Array;
+  qd: Float64Array;
+  qfrcBias: Float64Array;
+  // 12 Dexterous Hand DoFs (4 fingers x 3 joints = 12 actuators)
+  handQ: Float64Array;
+  handQd: Float64Array;
+  handQfrcBias: Float64Array;
   eePos: [number, number, number];
   eeVel: [number, number, number];
-  eeMat: Float64Array;      // 3x3 rotation matrix
-  jacP: Float64Array;       // 3 x 6 translational Jacobian (arm DoFs)
-  jacR: Float64Array;       // 3 x 6 rotational Jacobian (arm DoFs)
+  eeMat: Float64Array;
+  jacP: Float64Array;
+  jacR: Float64Array;
   // Scenario-specific task observations
   objectPos: [number, number, number];
   objectVel: [number, number, number];
@@ -110,32 +115,30 @@ export interface AgentObservation {
   sloshAngles: [number, number];
   sloshAngVels: [number, number];
   impactForceN: number;
-  // Nominal trajectory / hint signals provided by scenario kinematics
   phase: number;
   extra: Record<string, number>;
 }
 
 export interface AgentAction {
-  torques: Float64Array; // 6 joint torques (Nm)
+  torques: Float64Array;      // 6 arm joint torques (Nm)
+  handTorques: Float64Array;  // 12 dexterous hand joint torques (Nm)
   predictedTargetPos?: [number, number, number];
   desiredEePos?: [number, number, number];
   commandedImpulseVel?: number;
+  handGraspClosure?: number;  // 0 (open) .. 1 (closed grasp)
 }
 
 export interface PhysicalDiscrepancy {
   scenario: ScenarioId;
   trialIndex: number;
   taskErrorCm: number;
-  // Scenario 1: Baseball
   observedSpinAccelY?: number;
   peakImpactForceN?: number;
   lateralErrorM?: number;
-  // Scenario 2: Slosh Cup
   observedPayloadMassKg?: number;
   observedSloshFreqHz?: number;
   maxSloshDeg?: number;
   spillCount?: number;
-  // Scenario 3: Curling
   measuredLaunchVel?: number;
   measuredSlideDist?: number;
   deducedFrictionMu?: number;
@@ -150,12 +153,15 @@ export interface TrialMetrics {
   seed: number;
   taskErrorCm: number;
   mechanicalEnergyJ: number;
+  armEnergyJ: number;
+  handEnergyJ: number;
   jerkIntegral: number;
   peakImpactN: number;
   maxSloshDeg: number;
   spillCount: number;
   success: boolean;
   inferenceLatencyMs: number;
+  flopsPerStep: number;
   estimatedPhysics: LatentPhysicsEstimate;
   truePhysics: LatentPhysicsEstimate;
   discrepancy: PhysicalDiscrepancy;
@@ -164,13 +170,42 @@ export interface TrialMetrics {
 
 export interface FootprintStats {
   name: string;
+  shortName: string;
   kind: AgentKind;
+  totalDofs: number;
+  armDofs: number;
+  handDofs: number;
   paramCount: number;
   sizeKB: number;
+  flopsPerStep: number;       // Exact FLOPs (2 * MACs + activations) per control step
+  flopsPerSec500Hz: number;   // FLOPs/s at 500 Hz real-time control
   avgInferenceMs: number;
   lastInferenceMs: number;
   oneShotCapable: boolean;
   latencyInjectionMs: number;
+}
+
+export interface ModelComparisonRow {
+  kind: AgentKind;
+  name: string;
+  shortName: string;
+  paramCount: number;
+  sizeKB: number;
+  flopsPerStep: number;
+  flopsPerSec500Hz: number;
+  latencyMs: number;
+  oneShotCapable: boolean;
+  // Relative savings of Digital DNA compared to this baseline
+  paramReductionPct: number;
+  sizeReductionPct: number;
+  flopsReductionPct: number;
+  paramCompressionX: number;
+  flopsSpeedupX: number;
+  // Optional live benchmark results from current scenario
+  trial1ErrorCm?: number;
+  trial2ErrorCm?: number;
+  trial2EnergyJ?: number;
+  trial2HandEnergyJ?: number;
 }
 
 export interface RenderTelemetryOverlay {

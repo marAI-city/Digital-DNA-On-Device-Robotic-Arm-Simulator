@@ -6,8 +6,155 @@ export interface MjcfBuildOptions {
 }
 
 /**
- * Generates a self-contained MuJoCo MJCF XML for a 6-DoF UR5e-class cobot arm
- * using only primitive geometries (capsules, cylinders, spheres, boxes) — zero external STL dependencies.
+ * Generates the 12-DoF 4-Finger Dexterous Robotic Hand XML attached to wrist_3_link.
+ * In humanoid/cobot robotics, the hand accounts for the majority of actuators (12 of 18 DoFs = 66.7%).
+ *
+ * Fingers (each 3 actuated revolute joints -> 12 total hand actuators):
+ *   1) Thumb  (opposable): thumb_abd, thumb_mcp, thumb_pip
+ *   2) Index  (left-upper): index_mcp, index_pip, index_dip
+ *   3) Middle (center):     middle_mcp, middle_pip, middle_dip
+ *   4) Ring   (right-lower): ring_mcp, ring_pip, ring_dip
+ */
+function buildDexterousHandXml(scenario: ScenarioId): string {
+  // Orient palm naturally per scenario:
+  // - baseball/curling: palm faces +X (fingers extend forward/outward to catch ball or strike puck)
+  // - slosh_cup: palm wraps around cup centered at +X=0.04, +Z=0.055 (fingers curl around cup wall!)
+  if (scenario === 'slosh_cup') {
+    return `
+      <!-- 12-DoF 4-Finger Dexterous Robotic Hand grasping the transparent cup -->
+      <body name="hand_palm" pos="0.01 0 0.035">
+        <geom name="palm_chassis" type="box" pos="-0.022 0 0.015" size="0.014 0.044 0.036" rgba="0.16 0.21 0.30 1" mass="0.14" contype="0" conaffinity="0"/>
+        <geom name="palm_pad" type="box" pos="-0.008 0 0.015" size="0.005 0.038 0.030" rgba="0.22 0.72 0.96 0.92" mass="0.02" contype="0" conaffinity="0"/>
+
+        <!-- Finger 1: Opposable Thumb (3 DoF) wrapping +Y side of cup -->
+        <body name="thumb_base" pos="-0.008 0.046 0.006">
+          <joint name="thumb_abd" class="hand_joint" type="hinge" axis="1 0 0" range="-0.7 0.7"/>
+          <geom name="thumb_knuckle" type="sphere" size="0.010" rgba="0.96 0.45 0.14 1" mass="0.01" contype="0" conaffinity="0"/>
+          <body name="thumb_prox" pos="0.012 0.006 0">
+            <joint name="thumb_mcp" class="hand_joint" type="hinge" axis="0 0 1" range="-1.3 1.3"/>
+            <geom name="thumb_seg1" type="capsule" fromto="0 0 0 0.040 0.008 0" size="0.0085" rgba="0.82 0.87 0.93 1" mass="0.018" contype="0" conaffinity="0"/>
+            <body name="thumb_dist" pos="0.040 0.008 0">
+              <joint name="thumb_pip" class="hand_joint" type="hinge" axis="0 0 1" range="-1.4 1.4"/>
+              <geom name="thumb_seg2" type="capsule" fromto="0 0 0 0.034 -0.018 0" size="0.0075" rgba="0.22 0.72 0.96 1" mass="0.014" contype="0" conaffinity="0"/>
+            </body>
+          </body>
+        </body>
+
+        <!-- Finger 2: Index Finger (3 DoF) wrapping -Y upper side of cup -->
+        <body name="index_prox" pos="-0.008 -0.044 0.038">
+          <joint name="index_mcp" class="hand_joint" type="hinge" axis="0 0 1" range="-1.4 1.4"/>
+          <geom name="index_seg1" type="capsule" fromto="0 0 0 0.044 -0.008 0" size="0.008" rgba="0.82 0.87 0.93 1" mass="0.016" contype="0" conaffinity="0"/>
+          <body name="index_mid" pos="0.044 -0.008 0">
+            <joint name="index_pip" class="hand_joint" type="hinge" axis="0 0 1" range="-1.4 1.4"/>
+            <geom name="index_seg2" type="capsule" fromto="0 0 0 0.036 0.016 0" size="0.0072" rgba="0.72 0.78 0.86 1" mass="0.012" contype="0" conaffinity="0"/>
+            <body name="index_dist" pos="0.036 0.016 0">
+              <joint name="index_dip" class="hand_joint" type="hinge" axis="0 0 1" range="-1.2 1.2"/>
+              <geom name="index_seg3" type="capsule" fromto="0 0 0 0.026 0.020 0" size="0.0065" rgba="0.22 0.72 0.96 1" mass="0.009" contype="0" conaffinity="0"/>
+            </body>
+          </body>
+        </body>
+
+        <!-- Finger 3: Middle Finger (3 DoF) wrapping -Y middle side of cup -->
+        <body name="middle_prox" pos="-0.008 -0.046 0.014">
+          <joint name="middle_mcp" class="hand_joint" type="hinge" axis="0 0 1" range="-1.4 1.4"/>
+          <geom name="middle_seg1" type="capsule" fromto="0 0 0 0.046 -0.008 0" size="0.0082" rgba="0.82 0.87 0.93 1" mass="0.017" contype="0" conaffinity="0"/>
+          <body name="middle_mid" pos="0.046 -0.008 0">
+            <joint name="middle_pip" class="hand_joint" type="hinge" axis="0 0 1" range="-1.4 1.4"/>
+            <geom name="middle_seg2" type="capsule" fromto="0 0 0 0.038 0.016 0" size="0.0074" rgba="0.72 0.78 0.86 1" mass="0.013" contype="0" conaffinity="0"/>
+            <body name="middle_dist" pos="0.038 0.016 0">
+              <joint name="middle_dip" class="hand_joint" type="hinge" axis="0 0 1" range="-1.2 1.2"/>
+              <geom name="middle_seg3" type="capsule" fromto="0 0 0 0.026 0.020 0" size="0.0065" rgba="0.22 0.72 0.96 1" mass="0.009" contype="0" conaffinity="0"/>
+            </body>
+          </body>
+        </body>
+
+        <!-- Finger 4: Ring Finger (3 DoF) wrapping -Y lower side of cup -->
+        <body name="ring_prox" pos="-0.008 -0.044 -0.010">
+          <joint name="ring_mcp" class="hand_joint" type="hinge" axis="0 0 1" range="-1.4 1.4"/>
+          <geom name="ring_seg1" type="capsule" fromto="0 0 0 0.042 -0.008 0" size="0.0078" rgba="0.82 0.87 0.93 1" mass="0.015" contype="0" conaffinity="0"/>
+          <body name="ring_mid" pos="0.042 -0.008 0">
+            <joint name="ring_pip" class="hand_joint" type="hinge" axis="0 0 1" range="-1.4 1.4"/>
+            <geom name="ring_seg2" type="capsule" fromto="0 0 0 0.034 0.016 0" size="0.0070" rgba="0.72 0.78 0.86 1" mass="0.011" contype="0" conaffinity="0"/>
+            <body name="ring_dist" pos="0.034 0.016 0">
+              <joint name="ring_dip" class="hand_joint" type="hinge" axis="0 0 1" range="-1.2 1.2"/>
+              <geom name="ring_seg3" type="capsule" fromto="0 0 0 0.024 0.018 0" size="0.0062" rgba="0.22 0.72 0.96 1" mass="0.008" contype="0" conaffinity="0"/>
+            </body>
+          </body>
+        </body>
+      </body>`;
+  }
+
+  // Baseball & Curling: 12-DoF 4-Finger Dexterous Hand mounted on palm facing +X
+  // Fingers spread around the palm perimeter and flex inward (+closure) to catch the baseball or flick the curling puck!
+  return `
+      <!-- 12-DoF 4-Finger Dexterous Robotic Hand (12 of 18 total actuators = 66.7%) -->
+      <body name="hand_palm" pos="0.018 0 0">
+        <geom name="palm_chassis" type="box" pos="0.012 0 0" size="0.014 0.048 0.044" rgba="0.16 0.22 0.32 1" mass="0.08" contype="0" conaffinity="0"/>
+        <geom name="palm_sensor_pad" type="box" pos="0.026 0 0" size="0.004 0.040 0.036" rgba="0.20 0.72 0.96 0.92" mass="0.015" contype="0" conaffinity="0"/>
+
+        <!-- Finger 1: Opposable Thumb (3 DoF: thumb_abd, thumb_mcp, thumb_pip) on -Z bottom-side -->
+        <body name="thumb_base" pos="0.020 -0.028 -0.044">
+          <joint name="thumb_abd" class="hand_joint" type="hinge" axis="1 0 0" range="-0.8 0.8"/>
+          <geom name="thumb_knuckle" type="sphere" size="0.011" rgba="0.96 0.45 0.14 1" mass="0.006" contype="0" conaffinity="0"/>
+          <body name="thumb_prox" pos="0.006 0 -0.004">
+            <joint name="thumb_mcp" class="hand_joint" type="hinge" axis="0 -1 0" range="-0.6 1.5"/>
+            <geom name="thumb_seg1" type="capsule" fromto="0 0 0 0.042 0 -0.016" size="0.009" rgba="0.82 0.87 0.93 1" mass="0.009" contype="0" conaffinity="0"/>
+            <body name="thumb_dist" pos="0.042 0 -0.016">
+              <joint name="thumb_pip" class="hand_joint" type="hinge" axis="0 -1 0" range="-0.4 1.5"/>
+              <geom name="thumb_seg2" type="capsule" fromto="0 0 0 0.036 0 0.004" size="0.008" rgba="0.96 0.48 0.14 1" mass="0.007" contype="0" conaffinity="0"/>
+            </body>
+          </body>
+        </body>
+
+        <!-- Finger 2: Index Finger (3 DoF: index_mcp, index_pip, index_dip) on +Z/+Y -->
+        <body name="index_prox" pos="0.024 0.032 0.044">
+          <joint name="index_mcp" class="hand_joint" type="hinge" axis="0 1 0" range="-0.6 1.5"/>
+          <geom name="index_seg1" type="capsule" fromto="0 0 0 0.044 0 0.014" size="0.0085" rgba="0.82 0.87 0.93 1" mass="0.008" contype="0" conaffinity="0"/>
+          <body name="index_mid" pos="0.044 0 0.014">
+            <joint name="index_pip" class="hand_joint" type="hinge" axis="0 1 0" range="-0.4 1.5"/>
+            <geom name="index_seg2" type="capsule" fromto="0 0 0 0.034 0 0.006" size="0.0075" rgba="0.72 0.78 0.86 1" mass="0.006" contype="0" conaffinity="0"/>
+            <body name="index_dist" pos="0.034 0 0.006">
+              <joint name="index_dip" class="hand_joint" type="hinge" axis="0 1 0" range="-0.4 1.3"/>
+              <geom name="index_seg3" type="capsule" fromto="0 0 0 0.026 0 -0.004" size="0.0068" rgba="0.20 0.72 0.96 1" mass="0.005" contype="0" conaffinity="0"/>
+            </body>
+          </body>
+        </body>
+
+        <!-- Finger 3: Middle Finger (3 DoF: middle_mcp, middle_pip, middle_dip) on +Z center -->
+        <body name="middle_prox" pos="0.024 0.0 0.046">
+          <joint name="middle_mcp" class="hand_joint" type="hinge" axis="0 1 0" range="-0.6 1.5"/>
+          <geom name="middle_seg1" type="capsule" fromto="0 0 0 0.048 0 0.014" size="0.0088" rgba="0.82 0.87 0.93 1" mass="0.009" contype="0" conaffinity="0"/>
+          <body name="middle_mid" pos="0.048 0 0.014">
+            <joint name="middle_pip" class="hand_joint" type="hinge" axis="0 1 0" range="-0.4 1.5"/>
+            <geom name="middle_seg2" type="capsule" fromto="0 0 0 0.036 0 0.006" size="0.0078" rgba="0.72 0.78 0.86 1" mass="0.006" contype="0" conaffinity="0"/>
+            <body name="middle_dist" pos="0.036 0 0.006">
+              <joint name="middle_dip" class="hand_joint" type="hinge" axis="0 1 0" range="-0.4 1.3"/>
+              <geom name="middle_seg3" type="capsule" fromto="0 0 0 0.028 0 -0.004" size="0.0070" rgba="0.20 0.72 0.96 1" mass="0.005" contype="0" conaffinity="0"/>
+            </body>
+          </body>
+        </body>
+
+        <!-- Finger 4: Ring Finger (3 DoF: ring_mcp, ring_pip, ring_dip) on +Z/-Y -->
+        <body name="ring_prox" pos="0.024 -0.032 0.044">
+          <joint name="ring_mcp" class="hand_joint" type="hinge" axis="0 1 0" range="-0.6 1.5"/>
+          <geom name="ring_seg1" type="capsule" fromto="0 0 0 0.042 0 0.014" size="0.0082" rgba="0.82 0.87 0.93 1" mass="0.008" contype="0" conaffinity="0"/>
+          <body name="ring_mid" pos="0.042 0 0.014">
+            <joint name="ring_pip" class="hand_joint" type="hinge" axis="0 1 0" range="-0.4 1.5"/>
+            <geom name="ring_seg2" type="capsule" fromto="0 0 0 0.032 0 0.006" size="0.0072" rgba="0.72 0.78 0.86 1" mass="0.006" contype="0" conaffinity="0"/>
+            <body name="ring_dist" pos="0.032 0 0.006">
+              <joint name="ring_dip" class="hand_joint" type="hinge" axis="0 1 0" range="-0.4 1.3"/>
+              <geom name="ring_seg3" type="capsule" fromto="0 0 0 0.024 0 -0.004" size="0.0065" rgba="0.20 0.72 0.96 1" mass="0.005" contype="0" conaffinity="0"/>
+            </body>
+          </body>
+        </body>
+      </body>`;
+}
+
+/**
+ * Generates a self-contained MuJoCo MJCF XML for an 18-DoF Robotic Arm + Dexterous Hand:
+ *   - 6-DoF UR5e-class cobot arm (6 actuators)
+ *   - 12-DoF 4-finger dexterous robotic hand (12 actuators — 66.7% of total actuators!)
+ * Uses only primitive geometries (capsules, cylinders, spheres, boxes) — zero external STL dependencies.
  */
 export function buildScenarioMjcf(opts: MjcfBuildOptions): string {
   const { scenario, disturbance } = opts;
@@ -18,26 +165,25 @@ export function buildScenarioMjcf(opts: MjcfBuildOptions): string {
       ? Math.max(0.2, basePayloadKg * disturbance.payloadMultiplier)
       : 0.1;
 
-  // Equivalent mechanical pendulum mass (~35% of liquid participates in first slosh mode)
   const sloshBobMass = Math.max(0.08, truePayloadKg * 0.35);
   const rigidCupMass = Math.max(0.15, truePayloadKg * 0.65);
   const sloshDamp = Math.max(0.008, disturbance.sloshDamping * 0.06);
 
+  const handXml = buildDexterousHandXml(scenario);
   let endEffectorXml = '';
   let worldObjectsXml = '';
 
   if (scenario === 'baseball') {
     const solrefStiff = Math.max(0.004, 0.015 * (1.1 - disturbance.ballRestitution * 0.7));
     endEffectorXml = `
-      <body name="ee_tool" pos="0.03 0 0">
-        <geom name="ee_hub" type="cylinder" size="0.04 0.018" euler="0 1.5708 0" rgba="0.2 0.25 0.33 1" mass="0.18" contype="0" conaffinity="0"/>
-        <geom name="ee_paddle" type="cylinder" pos="0.025 0 0" size="0.115 0.016" euler="0 1.5708 0"
-              rgba="0.18 0.72 0.96 0.92" mass="0.22"
+      ${handXml}
+      <body name="ee_tool" pos="0.036 0 0">
+        <!-- Tactile catch palm target surface inside the 4-finger hand -->
+        <geom name="ee_paddle" type="cylinder" pos="0.010 0 0" size="0.095 0.012" euler="0 1.5708 0"
+              rgba="0.18 0.72 0.96 0.42" mass="0.04"
               solref="${solrefStiff.toFixed(4)} 0.22" solimp="0.92 0.96 0.001"
               contype="1" conaffinity="1"/>
-        <geom name="ee_paddle_rim" type="cylinder" pos="0.028 0 0" size="0.045 0.017" euler="0 1.5708 0"
-              rgba="0.98 0.45 0.12 0.95" mass="0.02" contype="0" conaffinity="0"/>
-        <site name="ee_site" pos="0.035 0 0" size="0.012" rgba="0.1 0.95 0.55 1"/>
+        <site name="ee_site" pos="0.018 0 0" size="0.012" rgba="0.1 0.95 0.55 1"/>
       </body>`;
 
     worldObjectsXml = `
@@ -47,7 +193,7 @@ export function buildScenarioMjcf(opts: MjcfBuildOptions): string {
         <geom name="launcher_barrel" type="cylinder" pos="-0.08 0 0.10" euler="0 1.5708 0" size="0.055 0.14" rgba="0.34 0.42 0.52 1" contype="0" conaffinity="0"/>
       </body>
       <!-- Catch zone floor indicator -->
-      <geom name="catch_zone_pad" type="cylinder" pos="0.56 0 0.003" size="0.38 0.003" rgba="0.12 0.35 0.52 0.55" contype="0" conaffinity="0"/>
+      <geom name="catch_zone_pad" type="cylinder" pos="0.58 0 0.003" size="0.38 0.003" rgba="0.12 0.35 0.52 0.55" contype="0" conaffinity="0"/>
       <!-- Flying Baseball -->
       <body name="baseball" pos="2.42 0 0.88">
         <joint name="baseball_free" type="free" armature="0" damping="0"/>
@@ -57,13 +203,12 @@ export function buildScenarioMjcf(opts: MjcfBuildOptions): string {
               friction="0.45 0.01 0.001" contype="1" conaffinity="1"/>
       </body>`;
   } else if (scenario === 'slosh_cup') {
-    // 2-DoF Equivalent Mechanical Pendulum inside a transparent cup — zero fluid particles!
     endEffectorXml = `
+      ${handXml}
       <body name="ee_tool" pos="0.04 0 0">
-        <geom name="cup_mount" type="cylinder" pos="0 0 -0.02" size="0.042 0.015" rgba="0.24 0.28 0.36 1" mass="0.12" contype="0" conaffinity="0"/>
-        <!-- Transparent cup outer visual (non-colliding) carrying rigid portion of unknown payload mass -->
-        <geom name="cup_base" type="cylinder" pos="0.04 0 0.0" size="0.056 0.008" rgba="0.72 0.84 0.96 0.65" mass="${rigidCupMass.toFixed(4)}" contype="0" conaffinity="0"/>
-        <geom name="cup_wall" type="cylinder" pos="0.04 0 0.062" size="0.056 0.058" rgba="0.78 0.90 1.0 0.24" mass="0.04" contype="0" conaffinity="0"/>
+        <!-- Transparent cup grasped by the 12-DoF 4-finger dexterous hand -->
+        <geom name="cup_base" type="cylinder" pos="0.04 0 0.0" size="0.054 0.008" rgba="0.72 0.84 0.96 0.65" mass="${rigidCupMass.toFixed(4)}" contype="0" conaffinity="0"/>
+        <geom name="cup_wall" type="cylinder" pos="0.04 0 0.062" size="0.054 0.058" rgba="0.78 0.90 1.0 0.24" mass="0.04" contype="0" conaffinity="0"/>
         <site name="ee_site" pos="0.04 0 0.055" size="0.01" rgba="0.1 0.95 0.55 1"/>
 
         <!-- 2-DoF Spherical/Gimbal Equivalent Pendulum for Liquid Sloshing -->
@@ -90,17 +235,14 @@ export function buildScenarioMjcf(opts: MjcfBuildOptions): string {
         <geom name="station_goal_top" type="cylinder" pos="0 0 0.222" size="0.082 0.005" rgba="0.12 0.85 0.52 0.9" contype="0" conaffinity="0"/>
       </body>`;
   } else {
-    // Scenario 3: Unknown-Friction Robot Curling
+    // Scenario 3: Unknown-Friction Robot Curling (Finger-assisted impulse push)
     const targetX = 0.62 + disturbance.targetDistance;
     endEffectorXml = `
-      <body name="ee_tool" pos="0.03 0 0">
-        <geom name="ee_striker_arm" type="cylinder" pos="0.02 0 0" euler="0 1.5708 0" size="0.028 0.03" rgba="0.24 0.28 0.36 1" mass="0.15" contype="0" conaffinity="0"/>
-        <geom name="ee_striker" type="box" pos="0.055 0 0" size="0.018 0.055 0.026"
-              rgba="0.96 0.45 0.14 0.95" mass="0.28" contype="0" conaffinity="0"/>
-        <site name="ee_site" pos="0.068 0 0" size="0.012" rgba="0.1 0.95 0.55 1"/>
+      ${handXml}
+      <body name="ee_tool" pos="0.05 0 0">
+        <site name="ee_site" pos="0.045 0 0" size="0.012" rgba="0.1 0.95 0.55 1"/>
       </body>`;
 
-    // Surface tint changes subtly with friction regime (Ice -> cyan tint, Wood -> warm slate, Rubber -> dark charcoal)
     const surfRgba =
       disturbance.frictionMu < 0.16
         ? '0.16 0.36 0.48 1'
@@ -123,7 +265,7 @@ export function buildScenarioMjcf(opts: MjcfBuildOptions): string {
       <geom name="target_ring_outer" type="cylinder" pos="${targetX.toFixed(3)} 0 0.302" size="0.20 0.002" rgba="0.14 0.45 0.85 0.85" contype="0" conaffinity="0"/>
       <geom name="target_ring_mid" type="cylinder" pos="${targetX.toFixed(3)} 0 0.303" size="0.12 0.002" rgba="0.92 0.94 0.97 0.92" contype="0" conaffinity="0"/>
       <geom name="target_ring_center" type="cylinder" pos="${targetX.toFixed(3)} 0 0.304" size="0.05 0.002" rgba="0.94 0.25 0.25 0.98" contype="0" conaffinity="0"/>
-      <!-- Sliding Curling Puck (planar 2-DoF slide for exact Coulomb friction control) -->
+      <!-- Sliding Curling Puck -->
       <body name="curling_puck" pos="0.62 0 0.322">
         <joint name="puck_x" type="slide" axis="1 0 0" armature="0" damping="0"/>
         <joint name="puck_y" type="slide" axis="0 1 0" armature="0" damping="0"/>
@@ -133,7 +275,7 @@ export function buildScenarioMjcf(opts: MjcfBuildOptions): string {
   }
 
   return `
-<mujoco model="digital_dna_ur5e_${scenario}">
+<mujoco model="digital_dna_ur5e_18dof_${scenario}">
   <compiler angle="radian" autolimits="true"/>
   <option timestep="0.002" gravity="0 0 -9.81" integrator="RK4"/>
 
@@ -142,13 +284,16 @@ export function buildScenarioMjcf(opts: MjcfBuildOptions): string {
     <default class="arm_joint">
       <joint armature="0.08" damping="0.45"/>
     </default>
+    <default class="hand_joint">
+      <joint armature="0.004" damping="0.08"/>
+    </default>
   </default>
 
   <worldbody>
     <light pos="1.5 -1.5 3.5" dir="-0.3 0.3 -1" diffuse="0.9 0.9 0.95"/>
     <geom name="floor" type="plane" size="5 5 0.05" rgba="0.08 0.10 0.14 1" contype="1" conaffinity="1"/>
 
-    <!-- 6-DoF UR5e-class Cobot Arm (Primitive Capsules & Cylinders only) -->
+    <!-- 6-DoF UR5e-class Cobot Arm + 12-DoF 4-Finger Dexterous Hand = 18 Actuated DoFs -->
     <body name="base_pedestal" pos="0 0 0">
       <geom name="base_mount" type="cylinder" pos="0 0 0.08" size="0.095 0.08" rgba="0.18 0.22 0.28 1" contype="0" conaffinity="0"/>
 
@@ -192,12 +337,27 @@ export function buildScenarioMjcf(opts: MjcfBuildOptions): string {
   </worldbody>
 
   <actuator>
+    <!-- 6 Arm Actuators -->
     <motor name="m_shoulder_pan"  joint="shoulder_pan"  ctrllimited="true" ctrlrange="-150 150"/>
     <motor name="m_shoulder_lift" joint="shoulder_lift" ctrllimited="true" ctrlrange="-150 150"/>
     <motor name="m_elbow"         joint="elbow"         ctrllimited="true" ctrlrange="-150 150"/>
     <motor name="m_wrist_1"       joint="wrist_1"       ctrllimited="true" ctrlrange="-28 28"/>
     <motor name="m_wrist_2"       joint="wrist_2"       ctrllimited="true" ctrlrange="-28 28"/>
     <motor name="m_wrist_3"       joint="wrist_3"       ctrllimited="true" ctrlrange="-28 28"/>
+
+    <!-- 12 Dexterous Robotic Hand Actuators (4 Fingers x 3 Joints = 66.7% of total actuators) -->
+    <motor name="m_thumb_abd"  joint="thumb_abd"  ctrllimited="true" ctrlrange="-3.5 3.5"/>
+    <motor name="m_thumb_mcp"  joint="thumb_mcp"  ctrllimited="true" ctrlrange="-3.5 3.5"/>
+    <motor name="m_thumb_pip"  joint="thumb_pip"  ctrllimited="true" ctrlrange="-2.5 2.5"/>
+    <motor name="m_index_mcp"  joint="index_mcp"  ctrllimited="true" ctrlrange="-3.5 3.5"/>
+    <motor name="m_index_pip"  joint="index_pip"  ctrllimited="true" ctrlrange="-2.5 2.5"/>
+    <motor name="m_index_dip"  joint="index_dip"  ctrllimited="true" ctrlrange="-2.0 2.0"/>
+    <motor name="m_middle_mcp" joint="middle_mcp" ctrllimited="true" ctrlrange="-3.5 3.5"/>
+    <motor name="m_middle_pip" joint="middle_pip" ctrllimited="true" ctrlrange="-2.5 2.5"/>
+    <motor name="m_middle_dip" joint="middle_dip" ctrllimited="true" ctrlrange="-2.0 2.0"/>
+    <motor name="m_ring_mcp"   joint="ring_mcp"   ctrllimited="true" ctrlrange="-3.5 3.5"/>
+    <motor name="m_ring_pip"   joint="ring_pip"   ctrllimited="true" ctrlrange="-2.5 2.5"/>
+    <motor name="m_ring_dip"   joint="ring_dip"   ctrllimited="true" ctrlrange="-2.0 2.0"/>
   </actuator>
 </mujoco>`.trim();
 }

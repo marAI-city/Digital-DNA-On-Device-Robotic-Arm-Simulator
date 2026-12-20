@@ -63,8 +63,9 @@ export class RobotCurlingScenario implements BaseScenario {
     const xml = buildScenarioMjcf({ scenario: 'curling', disturbance: this.disturbance });
     engine.loadXml(xml, 'curling.xml');
 
-    // Ready wind-up posture slightly behind the puck at x ~ 0.46, z ~ 0.33
+    // Ready wind-up posture slightly behind the puck with 12-DoF hand poised for precision push/flick
     engine.setArmQpos([0.0, 0.22, 1.88, -0.52, 0.0, 0.0]);
+    engine.setHandQpos([0.1, 0.35, 0.30, 0.35, 0.40, 0.25, 0.35, 0.40, 0.25, 0.35, 0.40, 0.25]);
 
     this.puckBodyId = engine.getBodyId('curling_puck');
     this.puckXQposAdr = engine.getJointQposAdr('puck_x');
@@ -117,6 +118,7 @@ export class RobotCurlingScenario implements BaseScenario {
 
   getObservation(engine: MujocoEngine): AgentObservation {
     const { q, qd, qfrcBias } = engine.getArmState();
+    const { handQ, handQd, handQfrcBias } = engine.getHandState();
     const eePos = engine.getEndEffectorPos();
     const eeMat = engine.getEndEffectorMat();
     const { jacP, jacR, eeVel } = engine.getEndEffectorJacobian();
@@ -130,6 +132,9 @@ export class RobotCurlingScenario implements BaseScenario {
       q,
       qd,
       qfrcBias,
+      handQ,
+      handQd,
+      handQfrcBias,
       eePos,
       eeVel,
       eeMat,
@@ -154,6 +159,7 @@ export class RobotCurlingScenario implements BaseScenario {
   beforeStep(engine: MujocoEngine, action: AgentAction): void {
     engine.clearExternalForces();
     engine.setArmTorques(action.torques);
+    engine.setHandTorques(action.handTorques);
 
     if (action.desiredEePos) {
       this.lastDesiredEe = action.desiredEePos;

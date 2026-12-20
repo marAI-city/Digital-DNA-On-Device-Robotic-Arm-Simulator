@@ -8,6 +8,7 @@ import type {
   PhysicalDiscrepancy
 } from '../types';
 import { PRESET_GENOMES } from '../presets';
+import { computeHandSynergyTorques } from './handSynergy';
 import type { AgentInternalState, BaseAgent } from './baseAgent';
 
 function clamp(x: number, lo: number, hi: number): number {
@@ -290,10 +291,10 @@ export class DigitalDnaAgent implements BaseAgent {
 
       desiredPos = [targetX, predY, predZ];
       desiredVel = [targetVx, 0, 0];
-      // Keep paddle facing +X
+      // Keep palm & fingers facing +X with critically damped response for 18-DoF arm+hand
       wrist1Target = Math.PI / 2 - (obs.q[1] + obs.q[2]);
-      kpScale = 1.65;
-      kdScale = 1.12;
+      kpScale = 1.48;
+      kdScale = 1.42;
     } else if (obs.scenario === 'slosh_cup') {
       const startX = obs.extra.startX ?? 0.54;
       const startY = obs.extra.startY ?? -0.34;
@@ -396,7 +397,7 @@ export class DigitalDnaAgent implements BaseAgent {
     const fNorm = Math.hypot(fx, fy, fz);
     const maxF =
       obs.scenario === 'baseball'
-        ? 340
+        ? 295
         : obs.scenario === 'slosh_cup' && (this.sloshShapingActive || this.adaptationCount > 0)
           ? 145
           : 220;
@@ -406,7 +407,10 @@ export class DigitalDnaAgent implements BaseAgent {
     const fzC = fz * scaleF;
 
     const tau = this.torqueBuf;
-    const baseYawHint = Math.atan2(desiredPos[1], Math.max(0.2, desiredPos[0]));
+    // Account for UR5e lateral shoulder-to-wrist offset (+0.101 m along local Y)
+    const rHoriz = Math.hypot(desiredPos[0], desiredPos[1]);
+    const offsetAngle = Math.asin(clamp(0.101 / Math.max(0.25, rHoriz), -0.6, 0.6));
+    const baseYawHint = Math.atan2(desiredPos[1], Math.max(0.2, desiredPos[0])) - offsetAngle;
     const qHome = [baseYawHint, 0.35, 1.45, wrist1Target, 0.0, wrist3Target];
 
     for (let i = 0; i < 6; i++) {
@@ -419,9 +423,9 @@ export class DigitalDnaAgent implements BaseAgent {
       // Joint posture stabilization + energy-aware damping
       let postureTau = 0;
       if (i === 0) {
-        postureTau = (obs.scenario === 'baseball' ? 18.0 : 4.5) * (qHome[0] - obs.q[0]) - (g.kdJoint * 0.22) * obs.qd[0];
+        postureTau = (obs.scenario === 'baseball' ? 32.0 : 4.5) * (qHome[0] - obs.q[0]) - (g.kdJoint * 0.25) * obs.qd[0];
       } else if (i === 3) {
-        postureTau = 26 * (wrist1Target - obs.q[3]) - 3.6 * obs.qd[3];
+        postureTau = (obs.scenario === 'baseball' ? 16 : 26) * (wrist1Target - obs.q[3]) - 3.4 * obs.qd[3];
       } else if (i === 4) {
         postureTau = 18 * (0 - obs.q[4]) - 2.4 * obs.qd[4];
       } else if (i === 5) {
@@ -436,6 +440,32 @@ export class DigitalDnaAgent implements BaseAgent {
       tau[i] = obs.qfrcBias[i] + jtF + postureTau + dnaResidual;
     }
 
+    // Compute 12-DoF Dexterous Hand Synergy actuation (66.7% of all 18 robot actuators!)
+    let handClosure = 0.0;
+    let handStiffness = 1.0;
+    if (obs.scenario === 'baseball') {
+      const tti = obs.extra.timeToIntercept ?? 0.5;
+      const contacted = (obs.extra.contactDetected ?? 0) > 0.5;
+      // Wide open palm during flight -> snap soft-grasp closure right as ball enters hand!
+      handClosure = contacted || tti < 0.045 ? (this.est.softCatchDamping > 0.25 ? 0.92 : 0.75) : 0.04;
+      handStiffness = this.est.softCatchDamping > 0.25 ? 0.78 : 1.35; // Soft compliant grip on Trial 2+
+    } else if (obs.scenario === 'slosh_cup') {
+      // Cylindrical power grasp scaled to estimated payload mass!
+      handClosure = clamp(0.45 + this.est.payloadMassKg * 0.35, 0.55, 1.0);
+      handStiffness = clamp(0.75 + this.est.payloadMassKg * 0.55, 0.8, 1.65);
+    } else {
+      // Curling: firm precision hold before strike -> release fingers after impulse delivery
+      const struck = (obs.extra.strikeOccurred ?? 0) > 0.5;
+      handClosure = struck ? 0.85 : 0.12;
+      handStiffness = 1.0;
+    }
+    const { handTorques, closure } = computeHandSynergyTorques(
+      obs,
+      handClosure,
+      handStiffness,
+      this.readoutBuf[5]
+    );
+
     const elapsed = performance.now() - t0;
     this.lastInferenceMs = elapsed;
     this.inferenceSamples += 1;
@@ -443,9 +473,11 @@ export class DigitalDnaAgent implements BaseAgent {
 
     return {
       torques: tau,
+      handTorques,
       predictedTargetPos: predictedTarget,
       desiredEePos: desiredPos,
-      commandedImpulseVel
+      commandedImpulseVel,
+      handGraspClosure: closure
     };
   }
 
@@ -545,11 +577,26 @@ export class DigitalDnaAgent implements BaseAgent {
   }
 
   getFootprintStats(): FootprintStats {
+    // Exact FLOPs/step = 2*MACs for W_phys, W_mem, W_elig, W_out + ODE/tanh + 18-DoF synergy control
+    const N = this.neuronCount;
+    const I = this.inputDim;
+    const M = this.memDim;
+    const O = this.outputDim;
+    const neuralFlops = 2 * (N * I + N * M + M * N + O * N) + N * 8 + M * 6 + O * 2;
+    const controlFlops = 580; // 6-DoF operational space + 12-DoF bio-synergy hand PD
+    const flopsPerStep = neuralFlops + controlFlops;
+
     return {
       name: this.name,
+      shortName: 'Digital DNA (Proposed)',
       kind: this.kind,
+      totalDofs: 18,
+      armDofs: 6,
+      handDofs: 12,
       paramCount: this.paramCount,
       sizeKB: this.sizeKB,
+      flopsPerStep,
+      flopsPerSec500Hz: flopsPerStep * 500,
       avgInferenceMs: Number(this.avgInferenceMs.toFixed(4)),
       lastInferenceMs: Number(this.lastInferenceMs.toFixed(4)),
       oneShotCapable: true,

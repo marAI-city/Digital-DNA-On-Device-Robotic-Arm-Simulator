@@ -57,6 +57,8 @@ export interface GeomDescriptor {
 
 export interface PhysicsMetricsState {
   mechanicalEnergyJ: number;
+  armEnergyJ: number;
+  handEnergyJ: number;
   jerkIntegral: number;
   peakImpactN: number;
   currentImpactN: number;
@@ -65,8 +67,8 @@ export interface PhysicsMetricsState {
 }
 
 /**
- * High-frequency (500 Hz) MuJoCo WASM physics engine wrapper with
- * mechanical energy integration, jerk tracking, contact force logging, and Jacobian queries.
+ * High-frequency (500 Hz) MuJoCo WASM physics engine wrapper for the 18-DoF Arm (6) + Dexterous Hand (12),
+ * with separated arm/hand mechanical energy integration, jerk tracking, contact logging, and exact geometric Jacobian.
  */
 export class MujocoEngine {
   public mj!: MainModule;
@@ -75,15 +77,17 @@ export class MujocoEngine {
 
   public readonly dt = 0.002; // 500 Hz
   public readonly armDofCount = 6;
+  public readonly handDofCount = 12;
+  public readonly totalActuatedDofs = 18;
   public eeSiteId = -1;
 
-  private prevQacc = new Float64Array(6);
-  private jacpBuf = new Float64Array(0);
-  private jacrBuf = new Float64Array(0);
+  private prevQacc = new Float64Array(18);
   private contactForceBuf = new Float64Array(6);
 
   public metrics: PhysicsMetricsState = {
     mechanicalEnergyJ: 0,
+    armEnergyJ: 0,
+    handEnergyJ: 0,
     jerkIntegral: 0,
     peakImpactN: 0,
     currentImpactN: 0,
@@ -108,8 +112,6 @@ export class MujocoEngine {
     this.data = data;
 
     this.eeSiteId = this.getSiteId('ee_site');
-    this.jacpBuf = new Float64Array(3 * model.nv);
-    this.jacrBuf = new Float64Array(3 * model.nv);
     this.resetMetrics();
     this.mj.mj_forward(model, data);
   }
@@ -135,6 +137,8 @@ export class MujocoEngine {
     this.prevQacc.fill(0);
     this.metrics = {
       mechanicalEnergyJ: 0,
+      armEnergyJ: 0,
+      handEnergyJ: 0,
       jerkIntegral: 0,
       peakImpactN: 0,
       currentImpactN: 0,
@@ -156,6 +160,14 @@ export class MujocoEngine {
     }
   }
 
+  setHandQpos(q: readonly number[]): void {
+    if (!this.data) return;
+    for (let i = 0; i < Math.min(12, q.length); i++) {
+      this.data.qpos[6 + i] = q[i];
+      this.data.qvel[6 + i] = 0;
+    }
+  }
+
   setArmTorques(torques: Float64Array | readonly number[]): void {
     if (!this.data) return;
     const limits = [150, 150, 150, 28, 28, 28];
@@ -163,6 +175,16 @@ export class MujocoEngine {
       const t = torques[i] ?? 0;
       const lim = limits[i];
       this.data.ctrl[i] = Math.max(-lim, Math.min(lim, Number.isFinite(t) ? t : 0));
+    }
+  }
+
+  setHandTorques(torques: Float64Array | readonly number[]): void {
+    if (!this.data) return;
+    const limits = [3.5, 3.5, 2.5, 3.5, 2.5, 2.0, 3.5, 2.5, 2.0, 3.5, 2.5, 2.0];
+    for (let i = 0; i < 12; i++) {
+      const t = torques[i] ?? 0;
+      const lim = limits[i];
+      this.data.ctrl[6 + i] = Math.max(-lim, Math.min(lim, Number.isFinite(t) ? t : 0));
     }
   }
 
@@ -183,22 +205,27 @@ export class MujocoEngine {
     if (!this.model || !this.data) return;
     this.mj.mj_step(this.model, this.data);
 
-    // 1. Mechanical energy integration: E_mech = integral sum_i |tau_i * qdot_i| dt
-    let power = 0;
+    // 1. Mechanical energy integration across all 18 DoFs (6 Arm + 12 Dexterous Hand)
+    let armPower = 0;
+    let handPower = 0;
     let jerkSq = 0;
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 18; i++) {
       const tau = this.data.qfrc_actuator[i];
       const qd = this.data.qvel[i];
-      power += Math.abs(tau * qd);
+      const p = Math.abs(tau * qd);
+      if (i < 6) armPower += p;
+      else handPower += p;
 
       const qa = this.data.qacc[i];
       if (this.metrics.stepCount > 0) {
         const j = (qa - this.prevQacc[i]) / this.dt;
-        jerkSq += j * j;
+        jerkSq += (i < 6 ? 1.0 : 0.08) * j * j;
       }
       this.prevQacc[i] = qa;
     }
-    this.metrics.mechanicalEnergyJ += power * this.dt;
+    this.metrics.armEnergyJ += armPower * this.dt;
+    this.metrics.handEnergyJ += handPower * this.dt;
+    this.metrics.mechanicalEnergyJ = this.metrics.armEnergyJ + this.metrics.handEnergyJ;
     this.metrics.jerkIntegral += jerkSq * this.dt;
 
     // 2. Contact / impact force logging (ignore floor contacts unless needed; capture max contact norm)
@@ -367,5 +394,18 @@ export class MujocoEngine {
       qfrcBias[i] = this.data.qfrc_bias[i];
     }
     return { q, qd, qfrcBias };
+  }
+
+  getHandState(): { handQ: Float64Array; handQd: Float64Array; handQfrcBias: Float64Array } {
+    const handQ = new Float64Array(12);
+    const handQd = new Float64Array(12);
+    const handQfrcBias = new Float64Array(12);
+    if (!this.data) return { handQ, handQd, handQfrcBias };
+    for (let i = 0; i < 12; i++) {
+      handQ[i] = this.data.qpos[6 + i];
+      handQd[i] = this.data.qvel[6 + i];
+      handQfrcBias[i] = this.data.qfrc_bias[6 + i];
+    }
+    return { handQ, handQd, handQfrcBias };
   }
 }

@@ -565,6 +565,109 @@ button.rec-btn.recording {
   gap: 8px;
 }
 
+.bench-highlight-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.bench-kpi {
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.08));
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  border-radius: 9px;
+  padding: 9px 11px;
+}
+
+.bench-kpi-title {
+  font-size: 10.5px;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.bench-kpi-big {
+  font-size: 18px;
+  font-weight: 800;
+  color: #34d399;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  margin-top: 2px;
+}
+
+.bench-kpi-sub {
+  font-size: 11px;
+  color: #bae6fd;
+  margin-top: 3px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+.bench-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+
+.bench-table th,
+.bench-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.bench-table th {
+  color: var(--text-muted);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  background: rgba(15, 23, 42, 0.7);
+}
+
+.bench-table tr.row-proposed {
+  background: rgba(16, 185, 129, 0.14);
+  font-weight: 600;
+}
+
+.bench-table tr.row-proposed td {
+  border-top: 1px solid rgba(16, 185, 129, 0.45);
+  border-bottom: 1px solid rgba(16, 185, 129, 0.45);
+}
+
+.mini-savings-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.mini-saving-pill {
+  background: rgba(16, 185, 129, 0.11);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  border-radius: 7px;
+  padding: 5px 6px;
+  text-align: center;
+}
+
+.mini-saving-pill .lbl {
+  font-size: 9.5px;
+  color: var(--text-muted);
+}
+
+.mini-saving-pill .val {
+  font-size: 12px;
+  font-weight: 800;
+  color: #34d399;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+.mini-saving-pill .sub {
+  font-size: 9.5px;
+  color: #7dd3fc;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+button.accent-gold {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(16, 185, 129, 0.22));
+  border-color: rgba(245, 158, 11, 0.7);
+  color: #fde68a;
+}
+
 @media (max-width: 1180px) {
   body { overflow: auto; }
   #app { height: auto; }

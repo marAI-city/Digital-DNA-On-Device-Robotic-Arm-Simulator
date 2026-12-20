@@ -5,23 +5,22 @@
 [![Physics](https://img.shields.io/badge/Physics-MuJoCo%20WASM%20500Hz-10b981)](https://mujoco.org/)
 [![Target Journal](https://img.shields.io/badge/Target%20Journal-JCDE%20(Oxford)-f97316)](https://academic.oup.com/jcde/pages/general-instructions)
 
-A **zero-server, 100% client-side 3D robotic arm simulation testbed** built on **MuJoCo WASM + Three.js**, paired with an offline **Google Colab** Digital DNA evolution & benchmarking notebook, targeting publication in the *Journal of Computational Design and Engineering (JCDE)*.
+> **📘 학부 1학년도 3분 만에 따라하는 실행 가이드:** [HOW_TO_RUN.md](./HOW_TO_RUN.md)
 
-The testbed demonstrates an ultra-lightweight, non-Transformer, on-device **Digital DNA Rich Micro-Neuron** controller (**727 parameters, ~5.3 KB JSON genome, <0.01 ms/step inference**) that adapts in **one shot** using physical discrepancy hints and real-time Korean/English natural-language neuromodulation—with **zero cloud APIs, zero runtime LLMs, and zero backpropagation**.
+A **zero-server, 100% client-side 3D 18-DoF Robotic Arm (6-DoF) + 4-Finger Dexterous Hand (12-DoF) simulation testbed** built on **MuJoCo WASM + Three.js**, paired with an offline **Google Colab** Digital DNA evolution & 3D video benchmarking notebook, targeting publication in the *Journal of Computational Design and Engineering (JCDE)*.
+
+In humanoid and cobot manipulation, **the dexterous robotic hand accounts for the majority of actuators (12 of 18 DoFs = 66.7%)**. This testbed demonstrates an ultra-lightweight, non-Transformer, on-device **Digital DNA Bio-Synergy Rich Micro-Neuron** controller (**727 parameters, 5.28 KB JSON genome, 2.05 KFLOPs/step, <0.01 ms/step inference**) that controls all 18 actuators and adapts in **one shot** using physical discrepancy hints and real-time Korean/English natural-language neuromodulation—with **zero cloud APIs, zero runtime LLMs, and zero backpropagation**.
 
 ---
 
-## JCDE Research Positioning: VLA / Diffusion / RL vs. Digital DNA
+## JCDE Lightweighting & FLOPs Positioning (18-DoF Arm 6 + Hand 12)
 
-| Dimension | Cloud VLA / Diffusion Policy | Online RL / Fine-Tuning (PPO/SAC) | Static Baseline MLP | **Proposed Digital DNA (Rich Micro-Neuron)** |
-| :--- | :---: | :---: | :---: | :---: |
-| **Parameter Count** | ~7B (FP16) | 100K – 2M | ~151K | **727 params** |
-| **Model Footprint** | ~14 GB | 0.5 – 8 MB | ~605 KB | **~5.3 KB JSON** |
-| **Control Latency** | 50 – 150 ms (action chunking) | 0.2 – 2.0 ms | ~0.25 ms | **~0.005 ms (<0.05 ms)** |
-| **Adaptation Speed** | Slow / prompt-bound | 100s – 1,000s episodes | None (fixed) | **1-Shot (Trial 1 → Trial 2)** |
-| **Backprop at Runtime** | N/A / Cloud GPU | Required | N/A | **None (Local Physics Plasticity)** |
-| **Edge / MCU Deployable** | No (Server GPU) | Limited | Partial | **Yes (100% Browser / MCU-class)** |
-| **Human-in-the-Loop (HITL)** | Heavy LLM call | Reward shaping | None | **Zero-API Ko/En Neuromod Codec** |
+| Control Model (18-DoF) | Parameters | Model Size | FLOPs / Step | Latency | Param Lightweighting vs. Baseline | FLOPs Reduction vs. Baseline | 1-Shot Adapt |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **⭐ Proposed: Digital DNA (Bio-Synergy)** | **727** | **5.28 KB** | **2.05 KFLOPs** | **~0.007 ms** | **Baseline (1×)** | **Baseline (1×)** | **Yes (T1→T2)** |
+| **Baseline 1: Static 3-Layer MLP (18-DoF)** | 166,674 | 651.1 KB | 332.6 KFLOPs | ~0.30 ms | **-99.56% (229×)** | **-99.38% (162×)** | No |
+| **Baseline 2: Edge Diffusion / ACT (12M)** | 12.0 M | 48.0 MB | 2.40 GFLOPs | 35 ms | **-99.9939% (16,506×)** | **-99.99991% (1.17M×)** | No |
+| **Baseline 3: Cloud VLA Foundation (7B)** | 7.0 B | 14.0 GB | 14.0 TFLOPs | 100 ms | **-99.99999% (9.63M×)** | **-99.99999% (6.84B×)** | Prompt-only |
 
 ---
 

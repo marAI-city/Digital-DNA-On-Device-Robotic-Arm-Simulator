@@ -86,9 +86,11 @@ export class VlaLatencyAgent implements BaseAgent {
         releaseTime: t + delayS,
         action: {
           torques: laggedTorques,
+          handTorques: new Float64Array(computed.handTorques),
           predictedTargetPos: computed.predictedTargetPos,
           desiredEePos: computed.desiredEePos,
-          commandedImpulseVel: laggedImpulse
+          commandedImpulseVel: laggedImpulse,
+          handGraspClosure: computed.handGraspClosure
         }
       });
     }
@@ -102,6 +104,7 @@ export class VlaLatencyAgent implements BaseAgent {
       // Waiting for first VLA inference chunk -> hold gravity bias only (robot freezes during initial lag!)
       return {
         torques: new Float64Array(obs.qfrcBias),
+        handTorques: new Float64Array(obs.handQfrcBias),
         desiredEePos: [...obs.eePos]
       };
     }
@@ -111,11 +114,17 @@ export class VlaLatencyAgent implements BaseAgent {
     for (let i = 0; i < 6; i++) {
       out[i] = this.activeAction.torques[i] - 2.2 * obs.qd[i];
     }
+    const handOut = new Float64Array(12);
+    for (let i = 0; i < 12; i++) {
+      handOut[i] = Math.max(-1.6, Math.min(1.6, this.activeAction.handTorques[i] * 0.45 - 0.18 * obs.handQd[i]));
+    }
     return {
       torques: out,
+      handTorques: handOut,
       predictedTargetPos: this.activeAction.predictedTargetPos,
       desiredEePos: this.activeAction.desiredEePos,
-      commandedImpulseVel: this.activeAction.commandedImpulseVel
+      commandedImpulseVel: this.activeAction.commandedImpulseVel,
+      handGraspClosure: this.activeAction.handGraspClosure
     };
   }
 
@@ -129,11 +138,19 @@ export class VlaLatencyAgent implements BaseAgent {
   }
 
   getFootprintStats(): FootprintStats {
+    const flopsPerStep = 14_000_000_000_000; // ~14 TFLOPs per 7B VLA forward pass (~2*7B * 1000 tokens)
+    const hz = Math.max(5, Math.round(1000 / this.latencyMs));
     return {
       name: this.name,
+      shortName: 'Cloud VLA (7B)',
       kind: this.kind,
+      totalDofs: 18,
+      armDofs: 6,
+      handDofs: 12,
       paramCount: 7_000_000_000, // 7B VLA reference scale
       sizeKB: 14_000_000,        // ~14 GB FP16 reference scale
+      flopsPerStep,
+      flopsPerSec500Hz: flopsPerStep * hz,
       avgInferenceMs: this.latencyMs,
       lastInferenceMs: this.latencyMs,
       oneShotCapable: false,
