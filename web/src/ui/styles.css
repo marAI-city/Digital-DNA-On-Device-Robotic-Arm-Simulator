@@ -157,10 +157,13 @@ html, body {
   position: absolute;
   top: 10px;
   left: 10px;
+  max-width: calc(100% - 268px);
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 5px;
   pointer-events: none;
+  z-index: 2;
 }
 
 .hud-chip {
@@ -170,8 +173,11 @@ html, body {
   padding: 4px 8px;
   font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-size: 11px;
+  line-height: 1.35;
   color: var(--text-main);
   backdrop-filter: blur(4px);
+  max-width: 100%;
+  word-break: break-word;
 }
 
 .hud-chip.warn {
@@ -186,6 +192,7 @@ html, body {
   right: 10px;
   display: flex;
   gap: 5px;
+  z-index: 3;
 }
 
 .viewport-legend {

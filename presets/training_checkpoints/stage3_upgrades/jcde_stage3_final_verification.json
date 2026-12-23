@@ -63,8 +63,8 @@
       "DNA_E_J": 79.72,
       "Classical_0p": "0/20 (0%)",
       "Classical_E_J": 49.79,
-      "StdMLP_5900p": "5/20 (25%)",
-      "MLP_E_J": 79.04
+      "StdMLP_5900p": "12/20 (60%)",
+      "MLP_E_J": 92.46
     },
     {
       "Task": "baseball",
@@ -73,8 +73,8 @@
       "DNA_E_J": 91.68,
       "Classical_0p": "0/20 (0%)",
       "Classical_E_J": 57.03,
-      "StdMLP_5900p": "6/20 (30%)",
-      "MLP_E_J": 87.25
+      "StdMLP_5900p": "12/20 (60%)",
+      "MLP_E_J": 115.46
     },
     {
       "Task": "baseball",
@@ -83,8 +83,8 @@
       "DNA_E_J": 96.43,
       "Classical_0p": "0/20 (0%)",
       "Classical_E_J": 59.61,
-      "StdMLP_5900p": "7/20 (35%)",
-      "MLP_E_J": 92.86
+      "StdMLP_5900p": "12/20 (60%)",
+      "MLP_E_J": 121.49
     },
     {
       "Task": "bin_sorting",
@@ -94,7 +94,7 @@
       "Classical_0p": "4/20 (20%)",
       "Classical_E_J": 76.58,
       "StdMLP_5900p": "0/20 (0%)",
-      "MLP_E_J": 33.16
+      "MLP_E_J": 52.13
     },
     {
       "Task": "bin_sorting",
@@ -104,7 +104,7 @@
       "Classical_0p": "0/20 (0%)",
       "Classical_E_J": 73.28,
       "StdMLP_5900p": "0/20 (0%)",
-      "MLP_E_J": 33.75
+      "MLP_E_J": 52.09
     },
     {
       "Task": "bin_sorting",
@@ -114,7 +114,7 @@
       "Classical_0p": "2/20 (10%)",
       "Classical_E_J": 76.81,
       "StdMLP_5900p": "0/20 (0%)",
-      "MLP_E_J": 35.04
+      "MLP_E_J": 48.85
     }
   ]
 }

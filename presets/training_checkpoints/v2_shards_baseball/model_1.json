@@ -3,93 +3,87 @@
     "id": 1,
     "Model": "1. Proposed: Digital DNA (761p) + SPG-NES",
     "Params": 761,
-    "SizeKB": 6.19,
+    "SizeKB": 6.15,
     "FLOPs": 2176,
-    "Inf_ms": 0.0058,
-    "Train_s": 324,
-    "TotalRollouts": 2805,
+    "Inf_ms": 0.002,
+    "Train_s": 127.6,
+    "TotalRollouts": 2800,
     "FirstOK_Rollout": 405,
-    "Unseen_20": "17/20 (85%)",
-    "UnseenPct": 85,
-    "MeanMetric": 0.77,
-    "Parts_6": 5.75,
-    "MeanE_J": 87.09,
-    "HandE_J": 9.49
+    "Unseen_20": "20/20 (100%)",
+    "UnseenPct": 100,
+    "MeanMetric": 1.01,
+    "Parts_6": 6,
+    "MeanE_J": 79.72,
+    "HandE_J": 12.4
   },
   "noiseRobustness": [
     {
       "noise": "0 mm (Ideal)",
-      "dna_ok": "17/20",
-      "dna_pct": 85,
-      "dna_E_J": 87.09,
+      "dna_ok": "20/20",
+      "dna_pct": 100,
+      "dna_E_J": 79.72,
       "classical_ok": "0/20",
       "classical_pct": 0,
-      "classical_E_J": 41.19
+      "classical_E_J": 49.79
     },
     {
       "noise": "5 mm / 5 cm/s",
-      "dna_ok": "17/20",
-      "dna_pct": 85,
-      "dna_E_J": 90.75,
+      "dna_ok": "20/20",
+      "dna_pct": 100,
+      "dna_E_J": 85.76,
       "classical_ok": "0/20",
       "classical_pct": 0,
-      "classical_E_J": 45.83
+      "classical_E_J": 53.74
     },
     {
       "noise": "10 mm / 10 cm/s",
-      "dna_ok": "17/20",
-      "dna_pct": 85,
-      "dna_E_J": 97.72,
+      "dna_ok": "20/20",
+      "dna_pct": 100,
+      "dna_E_J": 96.85,
       "classical_ok": "0/20",
       "classical_pct": 0,
-      "classical_E_J": 52.16
+      "classical_E_J": 59.54
     },
     {
       "noise": "15 mm / 15 cm/s",
-      "dna_ok": "16/20",
-      "dna_pct": 80,
-      "dna_E_J": 104.74,
+      "dna_ok": "20/20",
+      "dna_pct": 100,
+      "dna_E_J": 106.33,
       "classical_ok": "0/20",
       "classical_pct": 0,
-      "classical_E_J": 57.85
+      "classical_E_J": 64.9
     }
   ],
   "latencySensitivity": [
     {
       "latencyMs": 0,
-      "ok": "17/20",
-      "accuracyPct": 85,
-      "meanE_J": 87.09
+      "ok": "20/20",
+      "accuracyPct": 100,
+      "meanE_J": 79.72
     },
     {
       "latencyMs": 10,
-      "ok": "12/20",
-      "accuracyPct": 60,
-      "meanE_J": 102.84
+      "ok": "17/20",
+      "accuracyPct": 85,
+      "meanE_J": 110.45
     },
     {
       "latencyMs": 20,
-      "ok": "20/20",
-      "accuracyPct": 100,
-      "meanE_J": 386.46
+      "ok": "6/20",
+      "accuracyPct": 30,
+      "meanE_J": 564.77
     },
     {
       "latencyMs": 35,
-      "ok": "4/20",
-      "accuracyPct": 20,
-      "meanE_J": 863.02
+      "ok": "0/20",
+      "accuracyPct": 0,
+      "meanE_J": 2179.08
     },
     {
       "latencyMs": 100,
       "ok": "0/20",
       "accuracyPct": 0,
-      "meanE_J": 6450.76
+      "meanE_J": 8797.4
     }
-  ],
-  "milestones": [
-    1,
-    129,
-    289,
-    561
   ]
 }

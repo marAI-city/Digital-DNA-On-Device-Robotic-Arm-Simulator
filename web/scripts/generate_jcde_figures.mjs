@@ -81,8 +81,9 @@ function buildFig1Svg() {
     return g;
   };
 
-  const binBestE = s3Bin.seeds[0]?.meanE_J ?? 62.6;
-  const binEnergySavePct = Math.round((1 - binBestE / 85.45) * 100);
+  const binBestE = bin7.comparisonTable[0]?.MeanE_J ?? s3Bin.seeds[0]?.meanE_J ?? 69.21;
+  const fsmBinE = bin7.comparisonTable[1]?.MeanE_J ?? 76.58;
+  const binEnergySavePct = Math.round((1 - binBestE / fsmBinE) * 100);
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Segoe UI, Arial, sans-serif">
   <rect width="${W}" height="${H}" fill="#ffffff"/>
@@ -212,8 +213,8 @@ function buildFig3Svg() {
       body += `<text x="${xs[i]}" y="${y + dy}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${color}">${r.accuracyPct}%</text>`;
     });
   };
-  plotAcc(bLat, '#0284c7', '', -11);
-  plotAcc(sLat, '#0d9488', '5,3', (r, i) => (i === 4 ? -24 : r.accuracyPct <= 10 ? -11 : 17));
+  plotAcc(bLat, '#0284c7', '', (r, i) => (i >= 3 ? -10 : -11));
+  plotAcc(sLat, '#0d9488', '5,3', (r, i) => (i === 0 ? 17 : i >= 3 ? -24 : -11));
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Segoe UI, Arial, sans-serif">

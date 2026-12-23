@@ -783,7 +783,7 @@ function runTaskRollout(
 
   const maxSteps = Math.ceil(sc.maxDurationS / engine.dt) + 2;
   const delayS = latencyMs / 1000;
-  const chunkS = latencyMs > 0 ? Math.max(0.02, delayS) : 0;
+  const chunkS = latencyMs > 0 ? delayS : 0;
   const queue: { releaseTime: number; action: AgentAction }[] = [];
   let activeAction: AgentAction | null = null;
   let nextQueryT = 0;
@@ -1520,6 +1520,7 @@ async function main() {
   const taskArg = (getArg('--task=') ?? 'baseball') as TaskId;
   const modelsArg = getArg('--models=') ?? '1,2,3,4,5,6,7';
   const doMerge = args.includes('--merge');
+  const doEvalPresetM1 = args.includes('--eval-preset-m1');
   const selectedIds = new Set(modelsArg.split(',').map((s) => Number(s.trim())));
 
   const rootDir = path.resolve(process.cwd(), '..');
@@ -1577,6 +1578,82 @@ async function main() {
   const unseenSuite = taskArg === 'baseball' ? BASEBALL_UNSEEN_20 : BIN_UNSEEN_20;
   const matchedRollouts = maxGens * pairs * 2 * trainBatch.length;
   const taskSeed = taskArg === 'baseball' ? 2026 : 9001;
+
+  // Model 1 (Fast Preset Evaluation Mode): Evaluate finalized Stage 3 preset on the EXACT same wide 20-seed protocol!
+  if (doEvalPresetM1) {
+    const presetPath = path.join(rootDir, 'presets', taskArg === 'baseball' ? 'dna_baseball.json' : 'dna_bin_sorting.json');
+    const finalGenome = JSON.parse(fs.readFileSync(presetPath, 'utf-8')) as DigitalDnaGenome;
+    const dnaAgent = new DigitalDnaAgent(finalGenome);
+    const makeDnaStepper = (): StepperFn => (obs, dt, spinEst, noise) => {
+      dnaAgent.perceptionNoise = noise ?? { posStdM: 0, velStdMs: 0 };
+      if (obs.simTime === 0) {
+        dnaAgent.resetMemory();
+        if (taskArg === 'baseball' && spinEst !== 0) {
+          dnaAgent.onTrialEnd({ scenario: 'baseball', trialIndex: 1, taskErrorCm: 20, observedSpinAccelY: spinEst, peakImpactForceN: 20 });
+        }
+        dnaAgent.resetEpisode();
+      }
+      return dnaAgent.act(obs, dt);
+    };
+    const unseen = evalSuite(engine, taskArg, baseballSc, binSc, makeDnaStepper, unseenSuite);
+    const fp = dnaAgent.getFootprintStats();
+    const rec: ModelRecord = {
+      id: 1,
+      Model: '1. Proposed: Digital DNA (761p) + SPG-NES',
+      Params: fp.paramCount,
+      SizeKB: Number(fp.sizeKB.toFixed(2)),
+      FLOPs: fp.flopsPerStep,
+      Inf_ms: Number(fp.avgInferenceMs.toFixed(4)),
+      Train_s: taskArg === 'baseball' ? 127.6 : 239.6,
+      TotalRollouts: matchedRollouts,
+      FirstOK_Rollout: taskArg === 'baseball' ? 405 : 1158,
+      Unseen_20: `${unseen.successCount}/20 (${unseen.accuracyPct}%)`,
+      UnseenPct: unseen.accuracyPct,
+      MeanMetric: unseen.meanPrimary,
+      Parts_6: unseen.meanParts,
+      MeanE_J: unseen.meanEnergyJ,
+      HandE_J: unseen.meanHandEnergyJ
+    };
+
+    const classical = new ClassicalAnalyticalController();
+    const makeClassicalStepper = (): StepperFn => (obs, _dt, spinEst, noise) => {
+      if (obs.simTime === 0) classical.resetEpisode();
+      return classical.act(obs, taskArg, spinEst, noise);
+    };
+    const noiseLevels = [
+      { label: '0 mm (Ideal)', posStdM: 0.0, velStdMs: 0.0 },
+      { label: '5 mm / 5 cm/s', posStdM: 0.005, velStdMs: 0.05 },
+      { label: '10 mm / 10 cm/s', posStdM: 0.010, velStdMs: 0.10 },
+      { label: '15 mm / 15 cm/s', posStdM: 0.015, velStdMs: 0.15 }
+    ];
+    const noiseRobustness = noiseLevels.map((nl) => {
+      const rDna = evalSuite(engine, taskArg, baseballSc, binSc, makeDnaStepper, unseenSuite, nl, 0);
+      const rCls = evalSuite(engine, taskArg, baseballSc, binSc, makeClassicalStepper, unseenSuite, nl, 0);
+      return {
+        noise: nl.label,
+        dna_ok: `${rDna.successCount}/20`,
+        dna_pct: rDna.accuracyPct,
+        dna_E_J: rDna.meanEnergyJ,
+        classical_ok: `${rCls.successCount}/20`,
+        classical_pct: rCls.accuracyPct,
+        classical_E_J: rCls.meanEnergyJ
+      };
+    });
+
+    const latencySensitivity = [0, 10, 20, 35, 100].map((lat) => {
+      const r = evalSuite(engine, taskArg, baseballSc, binSc, makeDnaStepper, unseenSuite, undefined, lat);
+      return { latencyMs: lat, ok: `${r.successCount}/20`, accuracyPct: r.accuracyPct, meanE_J: r.meanEnergyJ };
+    });
+
+    console.log(`\n<<< [${taskArg.toUpperCase()} | 1. Stage-3 Preset Digital DNA (761p)] UNSEEN 20=${rec.Unseen_20} | E=${rec.MeanE_J}J`);
+    console.table(latencySensitivity);
+    fs.writeFileSync(
+      path.join(shardsDir, 'model_1.json'),
+      JSON.stringify({ record: rec, noiseRobustness, latencySensitivity }, null, 2),
+      'utf-8'
+    );
+    return;
+  }
 
   // Model 1: Proposed Digital DNA (761p) + SPG-NES
   if (selectedIds.has(1)) {

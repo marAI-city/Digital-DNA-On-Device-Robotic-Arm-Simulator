@@ -3,17 +3,17 @@
     "id": 7,
     "Model": "7. Ablation: Digital DNA (761p) + Sparse RL",
     "Params": 761,
-    "SizeKB": 6.19,
+    "SizeKB": 6.18,
     "FLOPs": 2176,
-    "Inf_ms": 0.002,
-    "Train_s": 320.6,
+    "Inf_ms": 0.0036,
+    "Train_s": 367.1,
     "TotalRollouts": 2805,
-    "FirstOK_Rollout": 725,
-    "Unseen_20": "16/20 (80%)",
-    "UnseenPct": 80,
-    "MeanMetric": 0.72,
-    "Parts_6": 5.6,
-    "MeanE_J": 65.13,
-    "HandE_J": 9.25
+    "FirstOK_Rollout": 325,
+    "Unseen_20": "6/20 (30%)",
+    "UnseenPct": 30,
+    "MeanMetric": 0.36,
+    "Parts_6": 3.1,
+    "MeanE_J": 65.06,
+    "HandE_J": 5.31
   }
 }

@@ -5,15 +5,15 @@
     "Params": 5896,
     "SizeKB": 23.03,
     "FLOPs": 12296,
-    "Inf_ms": 0.0174,
-    "Train_s": 598.1,
+    "Inf_ms": 0.0097,
+    "Train_s": 803.3,
     "TotalRollouts": 3348,
-    "FirstOK_Rollout": "NONE",
-    "Unseen_20": "0/20 (0%)",
-    "UnseenPct": 0,
-    "MeanMetric": 0,
-    "Parts_6": 0,
-    "MeanE_J": 15.56,
-    "HandE_J": 0.53
+    "FirstOK_Rollout": 1037,
+    "Unseen_20": "4/20 (20%)",
+    "UnseenPct": 20,
+    "MeanMetric": 11.93,
+    "Parts_6": 1.85,
+    "MeanE_J": 22.72,
+    "HandE_J": 1.3
   }
 }

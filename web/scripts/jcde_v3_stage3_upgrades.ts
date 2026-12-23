@@ -685,13 +685,17 @@ function trainClosedLoopDigitalDna(opts: {
 // Standalone Zero-Dependency C99 MCU Firmware Generator (edge_c/digital_dna_mcu.h)
 // ============================================================
 function generateEdgeC99Header(baseballG: DigitalDnaGenome, binG: DigitalDnaGenome): string {
-  const fmtF32 = (arr: number[]) => arr.map((v) => `${Number(v.toFixed(5))}f`).join(', ');
+  const fmtFloatLit = (v: number, digits = 5) => {
+    const s = String(Number(v.toFixed(digits)));
+    return s.includes('.') || s.includes('e') || s.includes('E') ? `${s}f` : `${s}.0f`;
+  };
+  const fmtF32 = (arr: number[]) => arr.map((v) => fmtFloatLit(v, 5)).join(', ');
   const fmtI8 = (arr: number[]) => {
     let maxAbs = 1e-6;
     for (const v of arr) if (Math.abs(v) > maxAbs) maxAbs = Math.abs(v);
     const scale = maxAbs / 127;
     const vals = arr.map((v) => clamp(Math.round(v / scale), -127, 127));
-    return { scale: Number(scale.toFixed(7)), data: vals.join(', ') };
+    return { scale: fmtFloatLit(scale, 7), data: vals.join(', ') };
   };
 
   const emitGenomeBlock = (prefix: string, g: DigitalDnaGenome) => {
@@ -711,15 +715,30 @@ static const float ${prefix}_BETA[8]     = { ${fmtF32(g.weights.beta_mem)} };
 static const float ${prefix}_W_OUT[128]  = { ${fmtF32(g.weights.W_out)} };
 static const float ${prefix}_B_OUT[8]    = { ${fmtF32(g.weights.b_out)} };
 
+static const DigitalDnaWeightsF32 ${prefix}_F32 = {
+  ${prefix}_W_PHYS, ${prefix}_W_MEM, ${prefix}_B_SOMA, ${prefix}_TAU_M,
+  ${prefix}_W_ELIG, ${prefix}_ALPHA, ${prefix}_BETA, ${prefix}_W_OUT, ${prefix}_B_OUT
+};
+
 /* Symmetric INT8 Quantized Synaptic Weights (4x smaller Flash: 761 bytes total!) */
-static const float  ${prefix}_Q_SCALE_PHYS = ${qPhys.scale}f;
+static const float  ${prefix}_Q_SCALE_PHYS = ${qPhys.scale};
 static const int8_t ${prefix}_Q_W_PHYS[288] = { ${qPhys.data} };
-static const float  ${prefix}_Q_SCALE_MEM  = ${qMem.scale}f;
+static const float  ${prefix}_Q_SCALE_MEM  = ${qMem.scale};
 static const int8_t ${prefix}_Q_W_MEM[128]  = { ${qMem.data} };
-static const float  ${prefix}_Q_SCALE_ELIG = ${qElig.scale}f;
+static const float  ${prefix}_Q_SCALE_ELIG = ${qElig.scale};
 static const int8_t ${prefix}_Q_W_ELIG[128] = { ${qElig.data} };
-static const float  ${prefix}_Q_SCALE_OUT  = ${qOut.scale}f;
+static const float  ${prefix}_Q_SCALE_OUT  = ${qOut.scale};
 static const int8_t ${prefix}_Q_W_OUT[128]  = { ${qOut.data} };
+
+static const DigitalDnaWeightsI8 ${prefix}_I8 = {
+  ${prefix}_Q_W_PHYS, ${qPhys.scale},
+  ${prefix}_Q_W_MEM,  ${qMem.scale},
+  ${prefix}_B_SOMA,   ${prefix}_TAU_M,
+  ${prefix}_Q_W_ELIG, ${qElig.scale},
+  ${prefix}_ALPHA,    ${prefix}_BETA,
+  ${prefix}_Q_W_OUT,  ${qOut.scale},
+  ${prefix}_B_OUT
+};
 `;
   };
 

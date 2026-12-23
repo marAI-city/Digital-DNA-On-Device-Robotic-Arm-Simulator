@@ -96,8 +96,6 @@ export class DashboardApp {
               <select id="scenario-select">
                 <option value="baseball">1. Baseball Grab &amp; Roll Control (5-Finger Human Hand)</option>
                 <option value="bin_sorting">2. Selective Blue-Ball Bin Pick-and-Place (Red/Blue→Bin B)</option>
-                <option value="slosh_cup">3. Slosh Cup Transport (Mass + 5-Finger Grip)</option>
-                <option value="curling">4. Unknown-Friction Curling (Finger Flick)</option>
               </select>
             </div>
             <div class="field">
@@ -232,7 +230,7 @@ export class DashboardApp {
             <div id="chat-log" class="chat-box"></div>
             <div id="quick-hint-chips" class="quick-chips"></div>
             <div class="chat-input-row">
-              <input id="chat-input" type="text" placeholder="자연어 힌트 입력 (예: 바닥이 얼음판이야, 아주 살살 쳐)" />
+              <input id="chat-input" type="text" placeholder="자연어 힌트 입력 (예: 오른쪽으로 많이 휘어져, 부드럽게 받아)" />
               <button id="btn-send-hint" class="primary">Apply</button>
             </div>
             <div class="export-row">
@@ -473,8 +471,8 @@ export class DashboardApp {
       this.lang = this.lang === 'ko' ? 'en' : 'ko';
       this.q<HTMLInputElement>('#chat-input').placeholder =
         this.lang === 'ko'
-          ? '자연어 힌트 입력 (예: 바닥이 얼음판이야, 아주 살살 쳐)'
-          : 'Enter natural-language hint (e.g., Surface is ice, hit very softly)';
+          ? '자연어 힌트 입력 (예: 오른쪽으로 많이 휘어져, 부드럽게 받아)'
+          : 'Enter natural-language hint (e.g., Curves right a lot, soft catch)';
       this.updateQuickHintChips();
     });
 

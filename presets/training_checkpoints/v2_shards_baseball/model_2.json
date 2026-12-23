@@ -5,15 +5,15 @@
     "Params": 0,
     "SizeKB": 0,
     "FLOPs": 850,
-    "Inf_ms": 0.001,
+    "Inf_ms": 0.0029,
     "Train_s": 0,
     "TotalRollouts": 0,
     "FirstOK_Rollout": 0,
     "Unseen_20": "0/20 (0%)",
     "UnseenPct": 0,
     "MeanMetric": 0,
-    "Parts_6": 2.9,
-    "MeanE_J": 41.19,
-    "HandE_J": 10.89
+    "Parts_6": 3.4,
+    "MeanE_J": 49.79,
+    "HandE_J": 11.02
   }
 }

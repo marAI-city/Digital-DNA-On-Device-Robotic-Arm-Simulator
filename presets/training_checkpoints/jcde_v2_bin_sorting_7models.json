@@ -8,18 +8,18 @@
       "id": 1,
       "Model": "1. Proposed: Digital DNA (761p) + SPG-NES",
       "Params": 761,
-      "SizeKB": 6.19,
+      "SizeKB": 6.12,
       "FLOPs": 2176,
-      "Inf_ms": 0.0022,
-      "Train_s": 1027.4,
-      "TotalRollouts": 3366,
+      "Inf_ms": 0.006,
+      "Train_s": 239.6,
+      "TotalRollouts": 3360,
       "FirstOK_Rollout": 1158,
-      "Unseen_20": "6/20 (30%)",
-      "UnseenPct": 30,
-      "MeanMetric": 14.52,
-      "Parts_6": 4.55,
-      "MeanE_J": 66.43,
-      "HandE_J": 13.34
+      "Unseen_20": "18/20 (90%)",
+      "UnseenPct": 90,
+      "MeanMetric": 16.34,
+      "Parts_6": 5.3,
+      "MeanE_J": 69.21,
+      "HandE_J": 14.68
     },
     {
       "id": 2,
@@ -27,16 +27,16 @@
       "Params": 0,
       "SizeKB": 0,
       "FLOPs": 850,
-      "Inf_ms": 0.0009,
+      "Inf_ms": 0.0028,
       "Train_s": 0,
       "TotalRollouts": 0,
       "FirstOK_Rollout": 0,
-      "Unseen_20": "19/20 (95%)",
-      "UnseenPct": 95,
-      "MeanMetric": 29.31,
-      "Parts_6": 5.75,
-      "MeanE_J": 85.33,
-      "HandE_J": 25.6
+      "Unseen_20": "4/20 (20%)",
+      "UnseenPct": 20,
+      "MeanMetric": 12.07,
+      "Parts_6": 4,
+      "MeanE_J": 76.58,
+      "HandE_J": 24.81
     },
     {
       "id": 3,
@@ -44,16 +44,16 @@
       "Params": 1220,
       "SizeKB": 4.77,
       "FLOPs": 3096,
-      "Inf_ms": 0.0075,
-      "Train_s": 1147.1,
+      "Inf_ms": 0.0031,
+      "Train_s": 924.8,
       "TotalRollouts": 3366,
-      "FirstOK_Rollout": 2790,
-      "Unseen_20": "0/20 (0%)",
-      "UnseenPct": 0,
-      "MeanMetric": 3.5,
-      "Parts_6": 5.6,
-      "MeanE_J": 41.75,
-      "HandE_J": 11.83
+      "FirstOK_Rollout": 1254,
+      "Unseen_20": "4/20 (20%)",
+      "UnseenPct": 20,
+      "MeanMetric": 12.14,
+      "Parts_6": 4.4,
+      "MeanE_J": 36.29,
+      "HandE_J": 6.02
     },
     {
       "id": 4,
@@ -61,16 +61,16 @@
       "Params": 1256,
       "SizeKB": 4.91,
       "FLOPs": 3096,
-      "Inf_ms": 0.003,
-      "Train_s": 566,
+      "Inf_ms": 0.0033,
+      "Train_s": 970.4,
       "TotalRollouts": 3366,
-      "FirstOK_Rollout": 1158,
-      "Unseen_20": "11/20 (55%)",
-      "UnseenPct": 55,
-      "MeanMetric": 16.56,
-      "Parts_6": 4.5,
-      "MeanE_J": 61.42,
-      "HandE_J": 7.82
+      "FirstOK_Rollout": 2982,
+      "Unseen_20": "8/20 (40%)",
+      "UnseenPct": 40,
+      "MeanMetric": 10.73,
+      "Parts_6": 4.7,
+      "MeanE_J": 56.55,
+      "HandE_J": 12.77
     },
     {
       "id": 5,
@@ -78,16 +78,16 @@
       "Params": 5896,
       "SizeKB": 23.03,
       "FLOPs": 12296,
-      "Inf_ms": 0.0194,
-      "Train_s": 1172.1,
+      "Inf_ms": 0.0084,
+      "Train_s": 974.3,
       "TotalRollouts": 3366,
-      "FirstOK_Rollout": 2214,
-      "Unseen_20": "13/20 (65%)",
-      "UnseenPct": 65,
-      "MeanMetric": 18.63,
-      "Parts_6": 4.9,
-      "MeanE_J": 67.58,
-      "HandE_J": 9.62
+      "FirstOK_Rollout": "NONE",
+      "Unseen_20": "0/20 (0%)",
+      "UnseenPct": 0,
+      "MeanMetric": 8.92,
+      "Parts_6": 4.65,
+      "MeanE_J": 55.42,
+      "HandE_J": 18.2
     },
     {
       "id": 6,
@@ -95,103 +95,103 @@
       "Params": 5896,
       "SizeKB": 23.03,
       "FLOPs": 12296,
-      "Inf_ms": 0.0174,
-      "Train_s": 598.1,
+      "Inf_ms": 0.0097,
+      "Train_s": 803.3,
       "TotalRollouts": 3348,
-      "FirstOK_Rollout": "NONE",
-      "Unseen_20": "0/20 (0%)",
-      "UnseenPct": 0,
-      "MeanMetric": 0,
-      "Parts_6": 0,
-      "MeanE_J": 15.56,
-      "HandE_J": 0.53
+      "FirstOK_Rollout": 1037,
+      "Unseen_20": "4/20 (20%)",
+      "UnseenPct": 20,
+      "MeanMetric": 11.93,
+      "Parts_6": 1.85,
+      "MeanE_J": 22.72,
+      "HandE_J": 1.3
     },
     {
       "id": 7,
       "Model": "7. Ablation: Digital DNA (761p) + Sparse RL",
       "Params": 761,
-      "SizeKB": 6.18,
+      "SizeKB": 6.19,
       "FLOPs": 2176,
-      "Inf_ms": 0.007,
-      "Train_s": 937.4,
+      "Inf_ms": 0.0024,
+      "Train_s": 892.3,
       "TotalRollouts": 3366,
       "FirstOK_Rollout": 2502,
-      "Unseen_20": "2/20 (10%)",
-      "UnseenPct": 10,
-      "MeanMetric": 12.1,
-      "Parts_6": 3.55,
-      "MeanE_J": 46.32,
-      "HandE_J": 5.31
+      "Unseen_20": "6/20 (30%)",
+      "UnseenPct": 30,
+      "MeanMetric": 20.74,
+      "Parts_6": 4.5,
+      "MeanE_J": 57.05,
+      "HandE_J": 13.48
     }
   ],
   "noiseRobustness": [
     {
       "noise": "0 mm (Ideal)",
-      "dna_ok": "6/20",
-      "dna_pct": 30,
-      "dna_E_J": 66.43,
-      "classical_ok": "19/20",
-      "classical_pct": 95,
-      "classical_E_J": 85.33
+      "dna_ok": "18/20",
+      "dna_pct": 90,
+      "dna_E_J": 69.21,
+      "classical_ok": "4/20",
+      "classical_pct": 20,
+      "classical_E_J": 76.58
     },
     {
       "noise": "5 mm / 5 cm/s",
-      "dna_ok": "6/20",
-      "dna_pct": 30,
-      "dna_E_J": 66.13,
-      "classical_ok": "17/20",
-      "classical_pct": 85,
-      "classical_E_J": 85.41
+      "dna_ok": "18/20",
+      "dna_pct": 90,
+      "dna_E_J": 69.45,
+      "classical_ok": "0/20",
+      "classical_pct": 0,
+      "classical_E_J": 75.05
     },
     {
       "noise": "10 mm / 10 cm/s",
-      "dna_ok": "6/20",
-      "dna_pct": 30,
-      "dna_E_J": 65.88,
-      "classical_ok": "12/20",
-      "classical_pct": 60,
-      "classical_E_J": 85.77
+      "dna_ok": "18/20",
+      "dna_pct": 90,
+      "dna_E_J": 70.44,
+      "classical_ok": "0/20",
+      "classical_pct": 0,
+      "classical_E_J": 74.53
     },
     {
       "noise": "15 mm / 15 cm/s",
-      "dna_ok": "5/20",
-      "dna_pct": 25,
-      "dna_E_J": 68.55,
-      "classical_ok": "7/20",
-      "classical_pct": 35,
-      "classical_E_J": 85.4
+      "dna_ok": "18/20",
+      "dna_pct": 90,
+      "dna_E_J": 72.09,
+      "classical_ok": "0/20",
+      "classical_pct": 0,
+      "classical_E_J": 78.03
     }
   ],
   "latencySensitivity": [
     {
       "latencyMs": 0,
-      "ok": "6/20",
-      "accuracyPct": 30,
-      "meanE_J": 66.43
+      "ok": "18/20",
+      "accuracyPct": 90,
+      "meanE_J": 69.21
     },
     {
       "latencyMs": 10,
-      "ok": "1/20",
-      "accuracyPct": 5,
-      "meanE_J": 44.01
+      "ok": "3/20",
+      "accuracyPct": 15,
+      "meanE_J": 45.23
     },
     {
       "latencyMs": 20,
-      "ok": "2/20",
-      "accuracyPct": 10,
-      "meanE_J": 57.34
+      "ok": "0/20",
+      "accuracyPct": 0,
+      "meanE_J": 46.69
     },
     {
       "latencyMs": 35,
-      "ok": "3/20",
-      "accuracyPct": 15,
-      "meanE_J": 1107.35
+      "ok": "0/20",
+      "accuracyPct": 0,
+      "meanE_J": 489.58
     },
     {
       "latencyMs": 100,
       "ok": "0/20",
       "accuracyPct": 0,
-      "meanE_J": 9474.96
+      "meanE_J": 5531.01
     }
   ]
 }

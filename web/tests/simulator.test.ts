@@ -177,7 +177,7 @@ describe('Digital DNA On-Device Robotic Arm Simulator (MuJoCo WASM Verification)
     expect(qEn).toBeTruthy();
   });
 
-  it('6. 18-DoF Arm+Hand actuators (6 arm + 12 hand), 4-Model Lightweighting % & FLOPs benchmark, and Colab JSON check', () => {
+  it('6. 21-DoF Arm+Hand actuators (6 arm + 15 human 5-finger hand), 4-Model Lightweighting % & FLOPs benchmark, and Colab JSON check', () => {
     const schemaPath = path.resolve(process.cwd(), '../schemas/dna_schema.json');
     const parsedSchema = JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
     expect(parsedSchema.title).toContain('Digital DNA');
@@ -196,7 +196,7 @@ describe('Digital DNA On-Device Robotic Arm Simulator (MuJoCo WASM Verification)
     // Run full 4-model comparative benchmark (Digital DNA vs Static MLP vs Edge Diffusion/ACT vs Cloud VLA 7B)
     sim.setDisturbance({ spinAccelY: 1.0, windDrag: 0.04, ballRestitution: 0.85 });
     const rows = sim.runFullFourModelBenchmark();
-    console.log('\n[18-DoF 4-Model Lightweighting & FLOPs Comparison]');
+    console.log('\n[21-DoF 4-Model Lightweighting & FLOPs Comparison]');
     console.table(
       rows.map((r) => ({
         Model: r.shortName,
