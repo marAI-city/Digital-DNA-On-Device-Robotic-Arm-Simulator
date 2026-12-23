@@ -1,11 +1,11 @@
-export type ScenarioId = 'baseball' | 'slosh_cup' | 'curling';
+export type ScenarioId = 'baseball' | 'bin_sorting' | 'slosh_cup' | 'curling';
 
 export type AgentKind = 'digital_dna' | 'baseline_mlp' | 'diffusion_act' | 'vla_delay';
 
 export interface DigitalDnaGenome {
   schemaVersion: '1.0.0';
   genomeId: string;
-  scenarioHint: 'baseball' | 'slosh_cup' | 'curling' | 'universal';
+  scenarioHint: 'baseball' | 'bin_sorting' | 'slosh_cup' | 'curling' | 'universal';
   description?: string;
   createdAt: string;
   evolutionMeta?: {
@@ -135,6 +135,26 @@ export interface PhysicalDiscrepancy {
   observedSpinAccelY?: number;
   peakImpactForceN?: number;
   lateralErrorM?: number;
+  // Genuine 4-finger physical baseball grab & active control telemetry
+  caughtAndHeld?: boolean;
+  holdDurationS?: number;
+  fingerPartsContacted?: number;
+  minPocketDistCm?: number;
+  closureAtArrival?: number;
+  postContactClosure?: number;
+  insidePocketRatio?: number;
+  openedBeforeCatch?: boolean;
+  opposingGripAchieved?: boolean;
+  controlRollHeld?: boolean;
+  endLocalOffsetCm?: [number, number, number];
+  // Genuine 5-finger Color-Selective Bin Pick-and-Place telemetry
+  ballDropped?: boolean;
+  blueBallPicked?: boolean;
+  blueBallLifted?: boolean;
+  blueBallPlacedInTargetBin?: boolean;
+  redDistractorDisturbed?: boolean;
+  maxBlueLiftCm?: number;
+  blueToTargetBinCm?: number;
   observedPayloadMassKg?: number;
   observedSloshFreqHz?: number;
   maxSloshDeg?: number;

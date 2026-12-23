@@ -1,0 +1,120 @@
+{
+  "quantRows": [
+    {
+      "Task": "baseball",
+      "Precision": "FP64 (Ref)",
+      "FlashBytes": 6088,
+      "SRAMBytes": 168,
+      "Unseen_20": "20/20 (100%)",
+      "MeanE_J": 79.72,
+      "MaxQuantErr": 0
+    },
+    {
+      "Task": "baseball",
+      "Precision": "FP32 (C99 MCU)",
+      "FlashBytes": 3044,
+      "SRAMBytes": 168,
+      "Unseen_20": "20/20 (100%)",
+      "MeanE_J": 79.72,
+      "MaxQuantErr": 0
+    },
+    {
+      "Task": "baseball",
+      "Precision": "INT8 (Symmetric PTQ)",
+      "FlashBytes": 761,
+      "SRAMBytes": 168,
+      "Unseen_20": "20/20 (100%)",
+      "MeanE_J": 79.62,
+      "MaxQuantErr": 0.00772
+    },
+    {
+      "Task": "bin_sorting",
+      "Precision": "FP64 (Ref)",
+      "FlashBytes": 6088,
+      "SRAMBytes": 168,
+      "Unseen_20": "18/20 (90%)",
+      "MeanE_J": 69.21,
+      "MaxQuantErr": 0
+    },
+    {
+      "Task": "bin_sorting",
+      "Precision": "FP32 (C99 MCU)",
+      "FlashBytes": 3044,
+      "SRAMBytes": 168,
+      "Unseen_20": "18/20 (90%)",
+      "MeanE_J": 69.21,
+      "MaxQuantErr": 0
+    },
+    {
+      "Task": "bin_sorting",
+      "Precision": "INT8 (Symmetric PTQ)",
+      "FlashBytes": 761,
+      "SRAMBytes": 168,
+      "Unseen_20": "18/20 (90%)",
+      "MeanE_J": 69.4,
+      "MaxQuantErr": 0.00787
+    }
+  ],
+  "drTable": [
+    {
+      "Task": "baseball",
+      "Regime": "Nominal (1.0x / 0 mm)",
+      "DNA_761p": "20/20 (100%)",
+      "DNA_E_J": 79.72,
+      "Classical_0p": "0/20 (0%)",
+      "Classical_E_J": 49.79,
+      "StdMLP_5900p": "5/20 (25%)",
+      "MLP_E_J": 79.04
+    },
+    {
+      "Task": "baseball",
+      "Regime": "Moderate DR (+25%m, 0.75f, 0.9g, 10mm)",
+      "DNA_761p": "20/20 (100%)",
+      "DNA_E_J": 91.68,
+      "Classical_0p": "0/20 (0%)",
+      "Classical_E_J": 57.03,
+      "StdMLP_5900p": "6/20 (30%)",
+      "MLP_E_J": 87.25
+    },
+    {
+      "Task": "baseball",
+      "Regime": "Severe DR (+40%m, 0.65f, 0.85g, 15mm)",
+      "DNA_761p": "20/20 (100%)",
+      "DNA_E_J": 96.43,
+      "Classical_0p": "0/20 (0%)",
+      "Classical_E_J": 59.61,
+      "StdMLP_5900p": "7/20 (35%)",
+      "MLP_E_J": 92.86
+    },
+    {
+      "Task": "bin_sorting",
+      "Regime": "Nominal (1.0x / 0 mm)",
+      "DNA_761p": "18/20 (90%)",
+      "DNA_E_J": 69.21,
+      "Classical_0p": "4/20 (20%)",
+      "Classical_E_J": 76.58,
+      "StdMLP_5900p": "0/20 (0%)",
+      "MLP_E_J": 33.16
+    },
+    {
+      "Task": "bin_sorting",
+      "Regime": "Moderate DR (+25%m, 0.75f, 0.9g, 10mm)",
+      "DNA_761p": "18/20 (90%)",
+      "DNA_E_J": 69.35,
+      "Classical_0p": "0/20 (0%)",
+      "Classical_E_J": 73.28,
+      "StdMLP_5900p": "0/20 (0%)",
+      "MLP_E_J": 33.75
+    },
+    {
+      "Task": "bin_sorting",
+      "Regime": "Severe DR (+40%m, 0.65f, 0.85g, 15mm)",
+      "DNA_761p": "18/20 (90%)",
+      "DNA_E_J": 69.14,
+      "Classical_0p": "2/20 (10%)",
+      "Classical_E_J": 76.81,
+      "StdMLP_5900p": "0/20 (0%)",
+      "MLP_E_J": 35.04
+    }
+  ]
+}

@@ -114,9 +114,10 @@ export class VlaLatencyAgent implements BaseAgent {
     for (let i = 0; i < 6; i++) {
       out[i] = this.activeAction.torques[i] - 2.2 * obs.qd[i];
     }
-    const handOut = new Float64Array(12);
-    for (let i = 0; i < 12; i++) {
-      handOut[i] = Math.max(-1.6, Math.min(1.6, this.activeAction.handTorques[i] * 0.45 - 0.18 * obs.handQd[i]));
+    const nHand = obs.handQd.length;
+    const handOut = new Float64Array(nHand);
+    for (let i = 0; i < nHand; i++) {
+      handOut[i] = Math.max(-1.6, Math.min(1.6, (this.activeAction.handTorques[i] ?? 0) * 0.45 - 0.18 * obs.handQd[i]));
     }
     return {
       torques: out,
@@ -144,9 +145,9 @@ export class VlaLatencyAgent implements BaseAgent {
       name: this.name,
       shortName: 'Cloud VLA (7B)',
       kind: this.kind,
-      totalDofs: 18,
+      totalDofs: 21,
       armDofs: 6,
-      handDofs: 12,
+      handDofs: 15,
       paramCount: 7_000_000_000, // 7B VLA reference scale
       sizeKB: 14_000_000,        // ~14 GB FP16 reference scale
       flopsPerStep,

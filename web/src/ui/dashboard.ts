@@ -75,11 +75,11 @@ export class DashboardApp {
       <header class="topbar">
         <div class="brand">
           <span class="brand-dot"></span>
-          <h1>Digital DNA On-Device Robotic Arm + 12-DoF Hand Simulator</h1>
-          <span class="brand-sub">18-DoF (Arm 6 + Dexterous Hand 12) · JCDE Lightweighting Testbed</span>
+          <h1>Digital DNA On-Device Robotic Arm + 15-DoF Human Hand Simulator</h1>
+          <span class="brand-sub">21-DoF (Arm 6 + 5-Finger Human Hand 15) · JCDE Lightweighting Testbed</span>
         </div>
         <div class="topbar-badges">
-          <span class="pill" style="color:#7dd3fc;border-color:rgba(56,189,248,0.45);">18 Actuators (Hand 66.7%)</span>
+          <span class="pill" style="color:#7dd3fc;border-color:rgba(56,189,248,0.45);">21 Actuators (Hand 71.4%)</span>
           <span id="status-pill" class="pill live">Initializing...</span>
           <span id="fps-pill" class="pill mono">60 FPS / 500 Hz</span>
           <a href="https://github.com/marAI-city/Digital-DNA-On-Device-Robotic-Arm-Simulator" target="_blank" rel="noreferrer" class="pill" style="text-decoration:none;color:#38bdf8;">GitHub ↗</a>
@@ -92,17 +92,18 @@ export class DashboardApp {
           <section class="panel">
             <div class="panel-title"><span>1. Scenario & Task</span></div>
             <div class="field">
-              <label for="scenario-select">Benchmark Scenario (18-DoF Arm + 4-Finger Hand)</label>
+              <label for="scenario-select">Benchmark Scenario (21-DoF Arm + 5-Finger Human Hand)</label>
               <select id="scenario-select">
-                <option value="baseball">1. Baseball Catch (Spin + 12-DoF Soft Grasp)</option>
-                <option value="slosh_cup">2. Slosh Cup Transport (Mass + 4-Finger Grip)</option>
-                <option value="curling">3. Unknown-Friction Curling (Finger Flick)</option>
+                <option value="baseball">1. Baseball Grab &amp; Roll Control (5-Finger Human Hand)</option>
+                <option value="bin_sorting">2. Selective Blue-Ball Bin Pick-and-Place (Red/Blue→Bin B)</option>
+                <option value="slosh_cup">3. Slosh Cup Transport (Mass + 5-Finger Grip)</option>
+                <option value="curling">4. Unknown-Friction Curling (Finger Flick)</option>
               </select>
             </div>
             <div class="field">
-              <label for="model-select">Control Policy Model (4-Way Comparison)</label>
+              <label for="model-select">Control Policy Model (4-Way Live Demo)</label>
               <select id="model-select">
-                <option value="digital_dna">Proposed: Digital DNA (727p, 5.3 KB, 2.0 KFLOPs)</option>
+                <option value="digital_dna">Proposed: Digital DNA (761p, 6.2 KB, 2.18 KFLOPs)</option>
                 <option value="baseline_mlp">Baseline 1: Static MLP (167K, 651 KB, 333 KFLOPs)</option>
                 <option value="diffusion_act">Baseline 2: Edge Diffusion/ACT (12M, 48 MB, 2.4 GFLOPs)</option>
                 <option value="vla_delay">Baseline 3: Cloud VLA (7B, 14 GB, 14 TFLOPs)</option>
@@ -125,10 +126,11 @@ export class DashboardApp {
           <section class="panel">
             <div class="panel-title"><span>3. Determinism & Custom DNA</span></div>
             <div class="field-row">
-              <label for="seed-input">Deterministic Seed</label>
+              <label for="seed-input">Base Seed (Per-Trial Random)</label>
               <div style="display:flex;gap:5px;">
-                <input id="seed-input" type="number" value="2026" style="width:92px;" />
-                <button id="btn-replay-seed" class="mini">Replay Seed</button>
+                <input id="seed-input" type="number" value="2026" style="width:74px;" />
+                <button id="btn-replay-seed" class="mini">Replay</button>
+                <button id="btn-random-seed" class="mini" title="Pick a fresh random seed & run">🎲</button>
               </div>
             </div>
             <div id="dna-dropzone" class="dropzone" tabindex="0">
@@ -182,15 +184,15 @@ export class DashboardApp {
             <div class="footprint-grid">
               <div class="stat-box">
                 <div class="stat-label">Parameters / Size</div>
-                <div id="stat-params" class="stat-value cyan">727 · 5.28 KB</div>
+                <div id="stat-params" class="stat-value cyan">761 · 6.18 KB</div>
               </div>
               <div class="stat-box">
                 <div class="stat-label">Compute (FLOPs/step)</div>
-                <div id="stat-flops" class="stat-value good">2.05 KFLOPs</div>
+                <div id="stat-flops" class="stat-value good">2.18 KFLOPs</div>
               </div>
               <div class="stat-box">
                 <div class="stat-label">Inference Latency</div>
-                <div id="stat-latency" class="stat-value good">0.006 ms</div>
+                <div id="stat-latency" class="stat-value good">0.005 ms</div>
               </div>
               <div class="stat-box">
                 <div class="stat-label">Last Task Error</div>
@@ -246,7 +248,7 @@ export class DashboardApp {
       <div id="bench-modal-backdrop" class="video-modal-backdrop">
         <div class="video-modal" style="width:min(1040px, 96vw);">
           <div class="video-modal-header">
-            <strong id="bench-modal-title">⚡ End-of-Experiment Lightweighting & FLOPs Summary (18-DoF Arm + 12-DoF Hand)</strong>
+            <strong id="bench-modal-title">⚡ End-of-Experiment Lightweighting & FLOPs Summary (21-DoF Arm + 15-DoF 5-Finger Hand)</strong>
             <button id="btn-close-bench-modal" class="mini">✕ Close</button>
           </div>
           <div id="bench-kpi-cards" class="bench-highlight-grid"></div>
@@ -254,7 +256,7 @@ export class DashboardApp {
             <table class="bench-table">
               <thead>
                 <tr>
-                  <th>Control Model (18-DoF)</th>
+                  <th>Control Model (21-DoF)</th>
                   <th>Params</th>
                   <th>Model Size</th>
                   <th>FLOPs / Step</th>
@@ -417,10 +419,18 @@ export class DashboardApp {
       this.appendChat('sys', this.lang === 'ko' ? 'DNA 기억을 초기 Prior 상태로 리셋했습니다.' : 'Reset Digital DNA memory to fresh priors.');
     });
 
-    // Seed replay
+    // Seed replay & random seed
     this.q('#btn-replay-seed').addEventListener('click', () => {
       const val = Number(this.q<HTMLInputElement>('#seed-input').value) || 2026;
       this.sim.seed = val;
+      this.sim.resetMemory();
+      this.charts.update([]);
+      this.sim.runNextTrial();
+    });
+    this.q('#btn-random-seed').addEventListener('click', () => {
+      const randSeed = Math.floor(1000 + Math.random() * 8900);
+      this.q<HTMLInputElement>('#seed-input').value = String(randSeed);
+      this.sim.seed = randSeed;
       this.sim.resetMemory();
       this.charts.update([]);
       this.sim.runNextTrial();
@@ -563,6 +573,10 @@ export class DashboardApp {
           <div class="field-row"><label>Ball Restitution</label><span id="val-rest" class="mono">${d.ballRestitution.toFixed(2)}</span></div>
           <input id="sl-rest" type="range" min="0.35" max="0.95" step="0.05" value="${d.ballRestitution}" />
         </div>
+        <div class="field">
+          <div class="field-row"><label>Upstream Vision Noise (σ)</label><span id="val-vnoise" class="mono">${this.sim.perceptionNoiseMm} mm</span></div>
+          <input id="sl-vnoise" type="range" min="0" max="15" step="5" value="${this.sim.perceptionNoiseMm}" />
+        </div>
       `;
       this.q<HTMLInputElement>('#sl-spin').addEventListener('input', (e) => {
         const v = Number((e.target as HTMLInputElement).value);
@@ -578,6 +592,44 @@ export class DashboardApp {
         const v = Number((e.target as HTMLInputElement).value);
         this.q('#val-rest').textContent = v.toFixed(2);
         this.sim.setDisturbance({ ballRestitution: v });
+      });
+      this.q<HTMLInputElement>('#sl-vnoise').addEventListener('input', (e) => {
+        const v = Number((e.target as HTMLInputElement).value);
+        this.q('#val-vnoise').textContent = `${v} mm`;
+        this.sim.setPerceptionNoiseMm(v);
+        this.updatePhysicsMonitor();
+      });
+    } else if (sc === 'bin_sorting') {
+      container.innerHTML = `
+        <div class="field">
+          <div class="field-row"><label>Task Objective</label><span class="mono" style="color:#38bdf8;">Pick BLUE → Bin B</span></div>
+          <div style="font-size:11px;color:#94a3b8;line-height:1.4;">Source Bin A contains 1 BLUE target + 2 RED distractors (randomized per seed). Pure 5-finger contact, zero weld cheats.</div>
+        </div>
+        <div class="preset-row" style="margin-top:6px;">
+          <button class="mini" data-vnoise="0">0 mm (Ideal)</button>
+          <button class="mini" data-vnoise="5">5 mm</button>
+          <button class="mini" data-vnoise="10">10 mm</button>
+          <button class="mini" data-vnoise="15">15 mm</button>
+        </div>
+        <div class="field" style="margin-top:6px;">
+          <div class="field-row"><label>Upstream Vision Noise (σ)</label><span id="val-vnoise-bin" class="mono">${this.sim.perceptionNoiseMm} mm</span></div>
+          <input id="sl-vnoise-bin" type="range" min="0" max="15" step="5" value="${this.sim.perceptionNoiseMm}" />
+        </div>
+      `;
+      container.querySelectorAll<HTMLButtonElement>('[data-vnoise]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const v = Number(btn.dataset.vnoise);
+          this.q<HTMLInputElement>('#sl-vnoise-bin').value = String(v);
+          this.q('#val-vnoise-bin').textContent = `${v} mm`;
+          this.sim.setPerceptionNoiseMm(v);
+          this.updatePhysicsMonitor();
+        });
+      });
+      this.q<HTMLInputElement>('#sl-vnoise-bin').addEventListener('input', (e) => {
+        const v = Number((e.target as HTMLInputElement).value);
+        this.q('#val-vnoise-bin').textContent = `${v} mm`;
+        this.sim.setPerceptionNoiseMm(v);
+        this.updatePhysicsMonitor();
       });
     } else if (sc === 'slosh_cup') {
       container.innerHTML = `
@@ -644,14 +696,18 @@ export class DashboardApp {
       this.lang === 'ko'
         ? sc === 'baseball'
           ? ['오른쪽으로 많이 휘어져, 부드럽게 받아', '왼쪽으로 커브가 심해, 쿠션 줘']
-          : sc === 'slosh_cup'
-            ? ['컵이 아주 무거워, 천천히 옮겨', '출렁이지 않게 조심해서 천천히']
-            : ['바닥이 얼음판이야, 아주 살살 쳐', '고무매트야, 더 세게 쳐']
+          : sc === 'bin_sorting'
+            ? ['파란 공만 천천히 잡아 Bin B로 옮겨', '빨간 공 건드리지 말고 높이 들어 올려']
+            : sc === 'slosh_cup'
+              ? ['컵이 아주 무거워, 천천히 옮겨', '출렁이지 않게 조심해서 천천히']
+              : ['바닥이 얼음판이야, 아주 살살 쳐', '고무매트야, 더 세게 쳐']
         : sc === 'baseball'
           ? ['Curves right a lot, soft catch', 'Strong left spin, absorb impact']
-          : sc === 'slosh_cup'
-            ? ['Cup is very heavy, move slowly', 'Be careful, avoid spilling']
-            : ['Surface is ice, hit very softly', 'Rubber mat, hit harder'];
+          : sc === 'bin_sorting'
+            ? ['Pick only the BLUE ball to Bin B', 'Lift high over walls, avoid RED balls']
+            : sc === 'slosh_cup'
+              ? ['Cup is very heavy, move slowly', 'Be careful, avoid spilling']
+              : ['Surface is ice, hit very softly', 'Rubber mat, hit harder'];
 
     wrap.innerHTML = '';
     for (const h of hints) {
@@ -672,7 +728,7 @@ export class DashboardApp {
     const badge = this.q<HTMLElement>('#adapt-badge');
     if (fp.oneShotCapable) {
       const internal = this.sim.getAgent().getInternalState();
-      badge.textContent = `18-DoF · 1-Shot: ${internal.adaptationCount}`;
+      badge.textContent = `21-DoF · 1-Shot: ${internal.adaptationCount}`;
       badge.style.color = '#10b981';
     } else {
       badge.textContent = fp.latencyInjectionMs > 0 ? `Delay ${fp.latencyInjectionMs}ms` : 'Static (No Adapt)';
@@ -686,7 +742,7 @@ export class DashboardApp {
       .map(
         (r) => `
         <div class="mini-saving-pill" title="Digital DNA vs. ${r.name}">
-          <div class="lbl">vs ${r.shortName.replace(' (18-DoF)', '')}</div>
+          <div class="lbl">vs ${r.shortName.replace(' (21-DoF)', '').replace(' (18-DoF)', '')}</div>
           <div class="val">-${r.paramReductionPct}%</div>
           <div class="sub">FLOPs -${r.flopsReductionPct}%</div>
         </div>`
@@ -735,8 +791,8 @@ export class DashboardApp {
       })
       .join('');
 
-    this.q('#bench-modal-title').textContent = `⚡ Lightweighting & FLOPs Summary — ${this.sim.getScenario().name} (18-DoF: Arm 6 + Hand 12)`;
-    this.q('#bench-modal-note').textContent = `시드 ${this.sim.seed} · 500 Hz MuJoCo WASM 실측 · 전체 18개 액추에이터 중 12개(66.7%)가 4지 다관절 로봇 손`;
+    this.q('#bench-modal-title').textContent = `⚡ Lightweighting & FLOPs Summary — ${this.sim.getScenario().name} (21-DoF: Arm 6 + 5-Finger Hand 15)`;
+    this.q('#bench-modal-note').textContent = `시드 ${this.sim.seed} · 500 Hz MuJoCo WASM 실측 · 전체 21개 액추에이터 중 15개(71.4%)가 인간형 5손가락 로봇 손`;
   }
 
   private updatePhysicsMonitor(): void {
@@ -751,6 +807,15 @@ export class DashboardApp {
       const dampMatch = Math.max(0, 100 - Math.abs(est.softCatchDamping - truth.softCatchDamping) * 75);
       rows.push(['Magnus Spin a_y', `${est.spinAccelY.toFixed(2)} m/s²`, `${truth.spinAccelY.toFixed(2)} m/s²`, spinMatch]);
       rows.push(['Soft-Catch Damp', est.softCatchDamping.toFixed(2), truth.softCatchDamping.toFixed(2), dampMatch]);
+      rows.push(['Vision Noise σ', `${this.sim.perceptionNoiseMm} mm`, '0–15 mm', Math.max(20, 100 - this.sim.perceptionNoiseMm * 4)]);
+    } else if (sc === 'bin_sorting') {
+      const last = this.sim.trialHistory[this.sim.trialHistory.length - 1];
+      const d = last?.discrepancy;
+      const liftCm = d?.maxBlueLiftCm ?? 0;
+      const redOk = d ? !d.redDistractorDisturbed : true;
+      rows.push(['Blue Ball Lift', `${liftCm.toFixed(1)} cm`, '≥ 13.0 cm', Math.min(100, (liftCm / 15) * 100)]);
+      rows.push(['Red Distractors', redOk ? 'Intact (Bin A)' : 'Disturbed', 'Intact (2/2)', redOk ? 100 : 15]);
+      rows.push(['Vision Noise σ', `${this.sim.perceptionNoiseMm} mm`, '0–15 mm', Math.max(20, 100 - this.sim.perceptionNoiseMm * 4)]);
     } else if (sc === 'slosh_cup') {
       const massMatch = Math.max(0, 100 - Math.abs(est.payloadMassKg - truth.payloadMassKg) * 65);
       const freqMatch = Math.max(0, 100 - Math.abs(est.sloshFreqHz - truth.sloshFreqHz) * 60);
@@ -785,10 +850,11 @@ export class DashboardApp {
     errEl.textContent = `${m.taskErrorCm.toFixed(1)} cm`;
     errEl.className = `stat-value ${m.success ? 'good' : 'warn'}`;
 
+    const cfgSummary = this.sim.getScenario().getTrialConfigSummary?.();
     const summary =
       this.lang === 'ko'
-        ? `Trial ${m.trialIndex} 완료 · 오차 ${m.taskErrorCm.toFixed(1)} cm · 에너지 ${m.mechanicalEnergyJ.toFixed(1)} J (팔 ${m.armEnergyJ.toFixed(1)} J + 손12DoF ${m.handEnergyJ.toFixed(1)} J) · 연산 ${formatFlops(m.flopsPerStep)}/step · ${m.success ? '성공 ✓' : '조정 필요'}`
-        : `Trial ${m.trialIndex} done · Err ${m.taskErrorCm.toFixed(1)} cm · E ${m.mechanicalEnergyJ.toFixed(1)} J (Arm ${m.armEnergyJ.toFixed(1)} + Hand ${m.handEnergyJ.toFixed(1)}) · ${formatFlops(m.flopsPerStep)}/step`;
+        ? `Trial ${m.trialIndex} 완료 · 오차 ${m.taskErrorCm.toFixed(1)} cm · 에너지 ${m.mechanicalEnergyJ.toFixed(1)} J (팔 ${m.armEnergyJ.toFixed(1)} J + 손15DoF ${m.handEnergyJ.toFixed(1)} J) · 연산 ${formatFlops(m.flopsPerStep)}/step · ${m.success ? '성공 ✓' : '조정 필요'}${cfgSummary ? ` | ${cfgSummary}` : ''}`
+        : `Trial ${m.trialIndex} done · Err ${m.taskErrorCm.toFixed(1)} cm · E ${m.mechanicalEnergyJ.toFixed(1)} J (Arm ${m.armEnergyJ.toFixed(1)} + Hand15 ${m.handEnergyJ.toFixed(1)}) · ${formatFlops(m.flopsPerStep)}/step${cfgSummary ? ` | ${cfgSummary}` : ''}`;
     this.appendChat('sys', summary);
 
     // At the end of Trial 2 (or 5-trial batch), highlight lightweighting % & FLOPs savings vs. 3 baselines!
@@ -800,7 +866,7 @@ export class DashboardApp {
       if (mlp && diff && vla) {
         this.appendChat(
           'sys',
-          `⚡ 경량화 요약 (18-DoF 팔+손): vs MLP(-${mlp.paramReductionPct}% Params / -${mlp.flopsReductionPct}% FLOPs) · vs Diffusion/ACT(-${diff.paramReductionPct}% / -${diff.flopsReductionPct}%) · vs 7B VLA(-${vla.paramReductionPct}% / -${vla.flopsReductionPct}%). 상단 [📊 4-Model Report]로 전체 비교표를 확인하세요!`
+          `⚡ 경량화 요약 (21-DoF 팔+5손가락): vs MLP(-${mlp.paramReductionPct}% Params / -${mlp.flopsReductionPct}% FLOPs) · vs Diffusion/ACT(-${diff.paramReductionPct}% / -${diff.flopsReductionPct}%) · vs 7B VLA(-${vla.paramReductionPct}% / -${vla.flopsReductionPct}%). 상단 [📊 4-Model Report]로 전체 비교표를 확인하세요!`
         );
       }
     }
@@ -879,14 +945,18 @@ export class DashboardApp {
   private updateLiveHud(overlay: RenderTelemetryOverlay): void {
     const m = this.sim.engine.metrics;
     const activeTrial = this.sim.isRunning ? this.sim.trialIndex + 1 : this.sim.trialIndex;
-    this.q('#hud-sim-line').textContent = `Trial #${activeTrial} · t = ${m.simTime.toFixed(3)} s · ${this.sim.getAgent().name}`;
+    const cfg = this.sim.getScenario().getTrialConfigSummary?.();
+    this.q('#hud-sim-line').textContent = `Trial #${activeTrial} · t = ${m.simTime.toFixed(3)} s · ${this.sim.getAgent().name}${cfg ? ` · ${cfg}` : ''}`;
 
     if (this.sim.activeScenarioId === 'slosh_cup') {
       const tiltDeg = (Math.hypot(overlay.sloshAngles[0], overlay.sloshAngles[1]) * 180) / Math.PI;
-      this.q('#hud-metric-line').textContent = `E_mech: ${m.mechanicalEnergyJ.toFixed(1)} J (Arm ${m.armEnergyJ.toFixed(1)} + Hand12 ${m.handEnergyJ.toFixed(1)}) · Tilt: ${tiltDeg.toFixed(1)}°`;
+      this.q('#hud-metric-line').textContent = `E_mech: ${m.mechanicalEnergyJ.toFixed(1)} J (Arm ${m.armEnergyJ.toFixed(1)} + Hand15 ${m.handEnergyJ.toFixed(1)}) · Tilt: ${tiltDeg.toFixed(1)}°`;
       this.q<HTMLElement>('#hud-spill-alert').style.display = overlay.sloshSpilling ? 'block' : 'none';
     } else {
-      this.q('#hud-metric-line').textContent = `E_mech: ${m.mechanicalEnergyJ.toFixed(1)} J (Arm ${m.armEnergyJ.toFixed(1)} + Hand12 ${m.handEnergyJ.toFixed(1)}) · Impact: ${m.peakImpactN.toFixed(1)} N`;
+      this.q('#hud-metric-line').textContent =
+        this.sim.activeScenarioId === 'baseball' || this.sim.activeScenarioId === 'bin_sorting'
+          ? `E_mech: ${m.mechanicalEnergyJ.toFixed(1)} J (Arm ${m.armEnergyJ.toFixed(1)} + Hand15 ${m.handEnergyJ.toFixed(1)}) · Hand Touch: ${m.handContact.activePartsCount}/6 · Force: ${m.handContact.totalHandForceN.toFixed(1)} N`
+          : `E_mech: ${m.mechanicalEnergyJ.toFixed(1)} J (Arm ${m.armEnergyJ.toFixed(1)} + Hand15 ${m.handEnergyJ.toFixed(1)}) · Impact: ${m.peakImpactN.toFixed(1)} N`;
       this.q<HTMLElement>('#hud-spill-alert').style.display = 'none';
     }
   }
@@ -901,15 +971,23 @@ export class DashboardApp {
         const m = this.sim.engine.metrics;
         const curTrial = this.sim.isRunning ? this.sim.trialIndex + 1 : Math.max(1, this.sim.trialIndex);
         const last = this.sim.trialHistory[this.sim.trialHistory.length - 1];
+        const customHud = (window as unknown as { __videoHudOverride?: { title?: string; tag?: string; color?: string } }).__videoHudOverride;
         const statusTag =
-          curTrial === 1
+          customHud?.tag ??
+          (curTrial === 1
             ? 'TRIAL 1 · UNADAPTED'
-            : `TRIAL ${curTrial} · 1-SHOT ADAPTED`;
-        const statusColor = curTrial === 1 ? '#f97316' : '#10b981';
-        const lastErrStr = last ? ` | Last Err: ${last.taskErrorCm.toFixed(1)} cm` : '';
+            : `TRIAL ${curTrial} · 1-SHOT ADAPTED`);
+        const statusColor = customHud?.color ?? (curTrial === 1 ? '#f97316' : '#10b981');
+        const touchStr =
+          this.sim.activeScenarioId === 'baseball'
+            ? ` | Touch:${m.handContact.activePartsCount}/6`
+            : '';
+        const lastErrStr = last
+          ? ` | Last:${last.success ? 'CAUGHT' : `${last.taskErrorCm.toFixed(1)}cm`}`
+          : '';
         this.videoRecorder.captureFrame(this.renderer.renderer.domElement, {
-          title: `Digital DNA 3D Simulator — ${this.sim.getScenario().name}`,
-          subtitle: `Trial #${curTrial} | t=${m.simTime.toFixed(2)}s | E_mech=${m.mechanicalEnergyJ.toFixed(1)}J | ${this.sim.getAgent().name}${lastErrStr}`,
+          title: customHud?.title ?? `Digital DNA 3D Simulator — ${this.sim.getScenario().name}`,
+          subtitle: `Trial #${curTrial} | t=${m.simTime.toFixed(2)}s | E=${m.mechanicalEnergyJ.toFixed(1)}J (Hand ${m.handEnergyJ.toFixed(1)}J)${touchStr}${lastErrStr}`,
           statusTag,
           statusColor
         });

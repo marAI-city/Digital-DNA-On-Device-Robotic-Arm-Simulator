@@ -184,6 +184,9 @@ export class SceneRenderer {
       if (this.activeScenario === 'curling') {
         this.camera.position.set(1.15, -1.75, 1.35);
         this.controls.target.set(1.15, 0.0, 0.35);
+      } else if (this.activeScenario === 'bin_sorting') {
+        this.camera.position.set(1.38, -0.78, 0.92);
+        this.controls.target.set(0.56, 0.01, 0.32);
       } else if (this.activeScenario === 'slosh_cup') {
         this.camera.position.set(1.45, -1.15, 1.05);
         this.controls.target.set(0.45, 0.0, 0.48);
@@ -192,15 +195,18 @@ export class SceneRenderer {
         this.controls.target.set(0.95, 0.0, 0.58);
       }
     } else if (preset === 'closeup') {
-      if (this.activeScenario === 'slosh_cup') {
+      if (this.activeScenario === 'bin_sorting') {
+        this.camera.position.set(1.18, -0.58, 0.78);
+        this.controls.target.set(0.56, 0.01, 0.34);
+      } else if (this.activeScenario === 'slosh_cup') {
         this.camera.position.set(1.05, -0.58, 0.72);
         this.controls.target.set(0.54, 0.0, 0.52);
       } else if (this.activeScenario === 'curling') {
         this.camera.position.set(1.1, -0.78, 0.62);
         this.controls.target.set(0.65, 0.0, 0.34);
       } else {
-        this.camera.position.set(1.05, -0.82, 0.85);
-        this.controls.target.set(0.58, 0.0, 0.68);
+        this.camera.position.set(1.22, -0.88, 0.90);
+        this.controls.target.set(0.58, 0.14, 0.70);
       }
     } else {
       // side view

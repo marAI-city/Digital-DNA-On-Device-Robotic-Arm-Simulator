@@ -1,0 +1,197 @@
+{
+  "version": "JCDE-v2-7Model-20Unseen",
+  "task": "bin_sorting",
+  "robot": "21-DoF UR5e Arm (6) + Anatomical 5-Finger Human Hand (15 = 71.4% Hand)",
+  "unseenSeeds": 20,
+  "comparisonTable": [
+    {
+      "id": 1,
+      "Model": "1. Proposed: Digital DNA (761p) + SPG-NES",
+      "Params": 761,
+      "SizeKB": 6.19,
+      "FLOPs": 2176,
+      "Inf_ms": 0.0022,
+      "Train_s": 1027.4,
+      "TotalRollouts": 3366,
+      "FirstOK_Rollout": 1158,
+      "Unseen_20": "6/20 (30%)",
+      "UnseenPct": 30,
+      "MeanMetric": 14.52,
+      "Parts_6": 4.55,
+      "MeanE_J": 66.43,
+      "HandE_J": 13.34
+    },
+    {
+      "id": 2,
+      "Model": "2. Classical: Analytical Bio-Impedance / FSM (0p)",
+      "Params": 0,
+      "SizeKB": 0,
+      "FLOPs": 850,
+      "Inf_ms": 0.0009,
+      "Train_s": 0,
+      "TotalRollouts": 0,
+      "FirstOK_Rollout": 0,
+      "Unseen_20": "19/20 (95%)",
+      "UnseenPct": 95,
+      "MeanMetric": 29.31,
+      "Parts_6": 5.75,
+      "MeanE_J": 85.33,
+      "HandE_J": 25.6
+    },
+    {
+      "id": 3,
+      "Model": "3. Recurrent: Compact GRU (1.2K) + SPG-NES",
+      "Params": 1220,
+      "SizeKB": 4.77,
+      "FLOPs": 3096,
+      "Inf_ms": 0.0075,
+      "Train_s": 1147.1,
+      "TotalRollouts": 3366,
+      "FirstOK_Rollout": 2790,
+      "Unseen_20": "0/20 (0%)",
+      "UnseenPct": 0,
+      "MeanMetric": 3.5,
+      "Parts_6": 5.6,
+      "MeanE_J": 41.75,
+      "HandE_J": 11.83
+    },
+    {
+      "id": 4,
+      "Model": "4. Compact FF: Compact MLP (1.3K) + SPG-NES",
+      "Params": 1256,
+      "SizeKB": 4.91,
+      "FLOPs": 3096,
+      "Inf_ms": 0.003,
+      "Train_s": 566,
+      "TotalRollouts": 3366,
+      "FirstOK_Rollout": 1158,
+      "Unseen_20": "11/20 (55%)",
+      "UnseenPct": 55,
+      "MeanMetric": 16.56,
+      "Parts_6": 4.5,
+      "MeanE_J": 61.42,
+      "HandE_J": 7.82
+    },
+    {
+      "id": 5,
+      "Model": "5. Large FF: Standard MLP (5.9K) + SPG-NES",
+      "Params": 5896,
+      "SizeKB": 23.03,
+      "FLOPs": 12296,
+      "Inf_ms": 0.0194,
+      "Train_s": 1172.1,
+      "TotalRollouts": 3366,
+      "FirstOK_Rollout": 2214,
+      "Unseen_20": "13/20 (65%)",
+      "UnseenPct": 65,
+      "MeanMetric": 18.63,
+      "Parts_6": 4.9,
+      "MeanE_J": 67.58,
+      "HandE_J": 9.62
+    },
+    {
+      "id": 6,
+      "Model": "6. Baseline: Standard MLP (5.9K) + PPO-Clip (RL)",
+      "Params": 5896,
+      "SizeKB": 23.03,
+      "FLOPs": 12296,
+      "Inf_ms": 0.0174,
+      "Train_s": 598.1,
+      "TotalRollouts": 3348,
+      "FirstOK_Rollout": "NONE",
+      "Unseen_20": "0/20 (0%)",
+      "UnseenPct": 0,
+      "MeanMetric": 0,
+      "Parts_6": 0,
+      "MeanE_J": 15.56,
+      "HandE_J": 0.53
+    },
+    {
+      "id": 7,
+      "Model": "7. Ablation: Digital DNA (761p) + Sparse RL",
+      "Params": 761,
+      "SizeKB": 6.18,
+      "FLOPs": 2176,
+      "Inf_ms": 0.007,
+      "Train_s": 937.4,
+      "TotalRollouts": 3366,
+      "FirstOK_Rollout": 2502,
+      "Unseen_20": "2/20 (10%)",
+      "UnseenPct": 10,
+      "MeanMetric": 12.1,
+      "Parts_6": 3.55,
+      "MeanE_J": 46.32,
+      "HandE_J": 5.31
+    }
+  ],
+  "noiseRobustness": [
+    {
+      "noise": "0 mm (Ideal)",
+      "dna_ok": "6/20",
+      "dna_pct": 30,
+      "dna_E_J": 66.43,
+      "classical_ok": "19/20",
+      "classical_pct": 95,
+      "classical_E_J": 85.33
+    },
+    {
+      "noise": "5 mm / 5 cm/s",
+      "dna_ok": "6/20",
+      "dna_pct": 30,
+      "dna_E_J": 66.13,
+      "classical_ok": "17/20",
+      "classical_pct": 85,
+      "classical_E_J": 85.41
+    },
+    {
+      "noise": "10 mm / 10 cm/s",
+      "dna_ok": "6/20",
+      "dna_pct": 30,
+      "dna_E_J": 65.88,
+      "classical_ok": "12/20",
+      "classical_pct": 60,
+      "classical_E_J": 85.77
+    },
+    {
+      "noise": "15 mm / 15 cm/s",
+      "dna_ok": "5/20",
+      "dna_pct": 25,
+      "dna_E_J": 68.55,
+      "classical_ok": "7/20",
+      "classical_pct": 35,
+      "classical_E_J": 85.4
+    }
+  ],
+  "latencySensitivity": [
+    {
+      "latencyMs": 0,
+      "ok": "6/20",
+      "accuracyPct": 30,
+      "meanE_J": 66.43
+    },
+    {
+      "latencyMs": 10,
+      "ok": "1/20",
+      "accuracyPct": 5,
+      "meanE_J": 44.01
+    },
+    {
+      "latencyMs": 20,
+      "ok": "2/20",
+      "accuracyPct": 10,
+      "meanE_J": 57.34
+    },
+    {
+      "latencyMs": 35,
+      "ok": "3/20",
+      "accuracyPct": 15,
+      "meanE_J": 1107.35
+    },
+    {
+      "latencyMs": 100,
+      "ok": "0/20",
+      "accuracyPct": 0,
+      "meanE_J": 9474.96
+    }
+  ]
+}

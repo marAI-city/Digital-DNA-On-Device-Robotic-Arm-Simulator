@@ -55,6 +55,19 @@ export interface GeomDescriptor {
   rgba: [number, number, number, number];
 }
 
+export interface HandContactState {
+  totalHandForceN: number;
+  palmForceN: number;
+  thumbForceN: number;
+  indexForceN: number;
+  middleForceN: number;
+  ringForceN: number;
+  pinkyForceN: number;
+  activePartsMask: number; // bit0=palm, bit1=thumb, bit2=index, bit3=middle, bit4=ring, bit5=pinky
+  activePartsCount: number;
+  ballFloorContact: boolean;
+}
+
 export interface PhysicsMetricsState {
   mechanicalEnergyJ: number;
   armEnergyJ: number;
@@ -64,6 +77,7 @@ export interface PhysicsMetricsState {
   currentImpactN: number;
   stepCount: number;
   simTime: number;
+  handContact: HandContactState;
 }
 
 /**
@@ -77,12 +91,16 @@ export class MujocoEngine {
 
   public readonly dt = 0.002; // 500 Hz
   public readonly armDofCount = 6;
-  public readonly handDofCount = 12;
-  public readonly totalActuatedDofs = 18;
+  public readonly handDofCount = 15;
+  public readonly totalActuatedDofs = 21;
   public eeSiteId = -1;
 
-  private prevQacc = new Float64Array(18);
+  private prevQacc = new Float64Array(21);
   private contactForceBuf = new Float64Array(6);
+  private lastLoadedXml = '';
+  // Precomputed geom category table for zero-allocation 500 Hz tactile contact decoding:
+  // 0=other, 1=floor, 2=baseball, 10=palm, 11=thumb, 12=index, 13=middle, 14=ring, 15=pinky
+  private geomCategory = new Uint8Array(0);
 
   public metrics: PhysicsMetricsState = {
     mechanicalEnergyJ: 0,
@@ -92,7 +110,19 @@ export class MujocoEngine {
     peakImpactN: 0,
     currentImpactN: 0,
     stepCount: 0,
-    simTime: 0
+    simTime: 0,
+    handContact: {
+      totalHandForceN: 0,
+      palmForceN: 0,
+      thumbForceN: 0,
+      indexForceN: 0,
+      middleForceN: 0,
+      ringForceN: 0,
+      pinkyForceN: 0,
+      activePartsMask: 0,
+      activePartsCount: 0,
+      ballFloorContact: false
+    }
   };
 
   async init(): Promise<void> {
@@ -100,6 +130,12 @@ export class MujocoEngine {
   }
 
   loadXml(xml: string, filename = 'scene.xml'): void {
+    if (this.model && this.data && this.lastLoadedXml === xml) {
+      this.mj.mj_resetData(this.model, this.data);
+      this.resetMetrics();
+      this.mj.mj_forward(this.model, this.data);
+      return;
+    }
     this.disposeModel();
     const path = `/working/${filename}`;
     this.mj.FS.writeFile(path, xml);
@@ -110,13 +146,34 @@ export class MujocoEngine {
     const data = new this.mj.MjData(model);
     this.model = model;
     this.data = data;
+    this.lastLoadedXml = xml;
 
     this.eeSiteId = this.getSiteId('ee_site');
+    this.buildGeomCategoryTable();
     this.resetMetrics();
     this.mj.mj_forward(model, data);
   }
 
+  private buildGeomCategoryTable(): void {
+    if (!this.model) return;
+    const n = this.model.ngeom;
+    this.geomCategory = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+      const name = this.mj.mj_id2name(this.model, this.mj.mjtObj.mjOBJ_GEOM.value, i) || '';
+      if (name === 'floor') this.geomCategory[i] = 1;
+      else if (name === 'baseball_geom' || name === 'blue_ball_geom') this.geomCategory[i] = 2;
+      else if (name.startsWith('red_ball_')) this.geomCategory[i] = 3;
+      else if (name.startsWith('palm_')) this.geomCategory[i] = 10;
+      else if (name.startsWith('thumb_')) this.geomCategory[i] = 11;
+      else if (name.startsWith('index_')) this.geomCategory[i] = 12;
+      else if (name.startsWith('middle_')) this.geomCategory[i] = 13;
+      else if (name.startsWith('ring_')) this.geomCategory[i] = 14;
+      else if (name.startsWith('pinky_')) this.geomCategory[i] = 15;
+    }
+  }
+
   disposeModel(): void {
+    this.lastLoadedXml = '';
     if (this.data) {
       this.data.delete();
       this.data = null;
@@ -143,7 +200,19 @@ export class MujocoEngine {
       peakImpactN: 0,
       currentImpactN: 0,
       stepCount: 0,
-      simTime: 0
+      simTime: 0,
+      handContact: {
+        totalHandForceN: 0,
+        palmForceN: 0,
+        thumbForceN: 0,
+        indexForceN: 0,
+        middleForceN: 0,
+        ringForceN: 0,
+        pinkyForceN: 0,
+        activePartsMask: 0,
+        activePartsCount: 0,
+        ballFloorContact: false
+      }
     };
   }
 
@@ -162,7 +231,7 @@ export class MujocoEngine {
 
   setHandQpos(q: readonly number[]): void {
     if (!this.data) return;
-    for (let i = 0; i < Math.min(12, q.length); i++) {
+    for (let i = 0; i < Math.min(this.handDofCount, q.length); i++) {
       this.data.qpos[6 + i] = q[i];
       this.data.qvel[6 + i] = 0;
     }
@@ -180,8 +249,8 @@ export class MujocoEngine {
 
   setHandTorques(torques: Float64Array | readonly number[]): void {
     if (!this.data) return;
-    const limits = [3.5, 3.5, 2.5, 3.5, 2.5, 2.0, 3.5, 2.5, 2.0, 3.5, 2.5, 2.0];
-    for (let i = 0; i < 12; i++) {
+    const limits = [4.5, 4.5, 3.5, 4.5, 3.5, 2.8, 4.5, 3.5, 2.8, 4.5, 3.5, 2.8, 4.0, 3.2, 2.5];
+    for (let i = 0; i < this.handDofCount; i++) {
       const t = torques[i] ?? 0;
       const lim = limits[i];
       this.data.ctrl[6 + i] = Math.max(-lim, Math.min(lim, Number.isFinite(t) ? t : 0));
@@ -205,11 +274,11 @@ export class MujocoEngine {
     if (!this.model || !this.data) return;
     this.mj.mj_step(this.model, this.data);
 
-    // 1. Mechanical energy integration across all 18 DoFs (6 Arm + 12 Dexterous Hand)
+    // 1. Mechanical energy integration across all 21 DoFs (6 Arm + 15 Human 5-Finger Hand)
     let armPower = 0;
     let handPower = 0;
     let jerkSq = 0;
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < this.totalActuatedDofs; i++) {
       const tau = this.data.qfrc_actuator[i];
       const qd = this.data.qvel[i];
       const p = Math.abs(tau * qd);
@@ -228,29 +297,110 @@ export class MujocoEngine {
     this.metrics.mechanicalEnergyJ = this.metrics.armEnergyJ + this.metrics.handEnergyJ;
     this.metrics.jerkIntegral += jerkSq * this.dt;
 
-    // 2. Contact / impact force logging (ignore floor contacts unless needed; capture max contact norm)
-    let maxContactForce = 0;
+    // 2. Real MuJoCo contact / tactile force logging (per hand part: palm, thumb, index, middle, ring, pinky)
+    let maxHandContactForce = 0;
+    let totalHandForceN = 0;
+    let palmForceN = 0;
+    let thumbForceN = 0;
+    let indexForceN = 0;
+    let middleForceN = 0;
+    let ringForceN = 0;
+    let pinkyForceN = 0;
+    let activePartsMask = 0;
+    let ballFloorContact = false;
+
     const ncon = this.data.ncon;
     if (ncon > 0) {
+      const contactList = this.data.contact;
       for (let c = 0; c < ncon; c++) {
-        this.contactForceBuf.fill(0);
+        let con: ReturnType<typeof contactList.get> | null = null;
         try {
-          this.mj.mj_contactForce(this.model, this.data, c, this.contactForceBuf);
-          const fn = Math.hypot(
-            this.contactForceBuf[0],
-            this.contactForceBuf[1],
-            this.contactForceBuf[2]
-          );
-          if (fn > maxContactForce) maxContactForce = fn;
+          con = contactList.get(c);
+          if (!con) continue;
+          const cat1 = this.geomCategory[con.geom1] ?? 0;
+          const cat2 = this.geomCategory[con.geom2] ?? 0;
+
+          if ((cat1 === 2 && cat2 === 1) || (cat2 === 2 && cat1 === 1)) {
+            ballFloorContact = true;
+            continue;
+          }
+
+          // Emscripten WASM mj_contactForce does not copy output back to JS TypedArrays;
+          // read exact constraint force directly from data.efc_force via con.efc_address!
+          // For MuJoCo default pyramidal cone (condim=3), normal force = sum of 4 pyramid edges.
+          let fn = 0;
+          const adr = con.efc_address;
+          if (adr >= 0 && adr + 3 < this.data.efc_force.length) {
+            const dim = con.dim || 3;
+            const edges = dim === 1 ? 1 : (dim - 1) * 2;
+            for (let k = 0; k < edges && adr + k < this.data.efc_force.length; k++) {
+              const f = this.data.efc_force[adr + k];
+              if (f > 0) fn += f;
+            }
+          }
+          // Even for soft grazing contact where efc_force is small, detect true geometric contact
+          const isTouching = con.dist <= 0.002 || fn > 0.05;
+
+          const handCat = cat1 === 2 && cat2 >= 10 ? cat2 : cat2 === 2 && cat1 >= 10 ? cat1 : 0;
+          if (handCat >= 10 && isTouching) {
+            const effFn = Math.max(fn, 0.1);
+            totalHandForceN += effFn;
+            if (effFn > maxHandContactForce) maxHandContactForce = effFn;
+            if (handCat === 10) {
+              palmForceN += effFn;
+              activePartsMask |= 1;
+            } else if (handCat === 11) {
+              thumbForceN += effFn;
+              activePartsMask |= 2;
+            } else if (handCat === 12) {
+              indexForceN += effFn;
+              activePartsMask |= 4;
+            } else if (handCat === 13) {
+              middleForceN += effFn;
+              activePartsMask |= 8;
+            } else if (handCat === 14) {
+              ringForceN += effFn;
+              activePartsMask |= 16;
+            } else if (handCat === 15) {
+              pinkyForceN += effFn;
+              activePartsMask |= 32;
+            }
+          }
         } catch {
           // ignore if contact index unavailable
+        } finally {
+          if (con && typeof (con as unknown as { delete?: () => void }).delete === 'function') {
+            (con as unknown as { delete: () => void }).delete();
+          }
         }
       }
+      if (contactList && typeof (contactList as unknown as { delete?: () => void }).delete === 'function') {
+        (contactList as unknown as { delete: () => void }).delete();
+      }
     }
-    this.metrics.currentImpactN = maxContactForce;
-    if (maxContactForce > this.metrics.peakImpactN) {
-      this.metrics.peakImpactN = maxContactForce;
+
+    let activePartsCount = 0;
+    for (let b = 0; b < 6; b++) {
+      if ((activePartsMask & (1 << b)) !== 0) activePartsCount += 1;
     }
+
+    this.metrics.handContact = {
+      totalHandForceN,
+      palmForceN,
+      thumbForceN,
+      indexForceN,
+      middleForceN,
+      ringForceN,
+      pinkyForceN,
+      activePartsMask,
+      activePartsCount,
+      ballFloorContact
+    };
+    this.metrics.currentImpactN = totalHandForceN;
+    if (totalHandForceN > this.metrics.peakImpactN) {
+      this.metrics.peakImpactN = totalHandForceN;
+    }
+    void maxHandContactForce;
 
     this.metrics.stepCount += 1;
     this.metrics.simTime = this.data.time;
@@ -397,11 +547,12 @@ export class MujocoEngine {
   }
 
   getHandState(): { handQ: Float64Array; handQd: Float64Array; handQfrcBias: Float64Array } {
-    const handQ = new Float64Array(12);
-    const handQd = new Float64Array(12);
-    const handQfrcBias = new Float64Array(12);
+    const n = this.handDofCount;
+    const handQ = new Float64Array(n);
+    const handQd = new Float64Array(n);
+    const handQfrcBias = new Float64Array(n);
     if (!this.data) return { handQ, handQd, handQfrcBias };
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < n; i++) {
       handQ[i] = this.data.qpos[6 + i];
       handQd[i] = this.data.qvel[6 + i];
       handQfrcBias[i] = this.data.qfrc_bias[6 + i];

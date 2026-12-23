@@ -1,0 +1,19 @@
+{
+  "record": {
+    "id": 6,
+    "Model": "6. Baseline: Standard MLP (5.9K) + PPO-Clip (RL)",
+    "Params": 5896,
+    "SizeKB": 23.03,
+    "FLOPs": 12296,
+    "Inf_ms": 0.0169,
+    "Train_s": 368.8,
+    "TotalRollouts": 2790,
+    "FirstOK_Rollout": "NONE",
+    "Unseen_20": "0/20 (0%)",
+    "UnseenPct": 0,
+    "MeanMetric": 0,
+    "Parts_6": 3.6,
+    "MeanE_J": 37.02,
+    "HandE_J": 0.91
+  }
+}

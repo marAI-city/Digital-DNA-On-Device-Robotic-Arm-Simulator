@@ -1,0 +1,47 @@
+{
+  "task": "bin_sorting",
+  "trainingMethod": "Stage 3 Closed-Loop Domain-Randomized SPG-NES + L2 Regularization",
+  "seeds": [
+    {
+      "seed": 9102,
+      "trainSeconds": 241.3,
+      "unseenOk": "18/20",
+      "unseenPct": 90,
+      "meanE_J": 69.21,
+      "meanHandE_J": 14.68,
+      "meanParts": 5.3,
+      "meanMetric": 16.34
+    },
+    {
+      "seed": 9103,
+      "trainSeconds": 236.1,
+      "unseenOk": "16/20",
+      "unseenPct": 80,
+      "meanE_J": 80.55,
+      "meanHandE_J": 23.18,
+      "meanParts": 5.55,
+      "meanMetric": 14.06
+    },
+    {
+      "seed": 9101,
+      "trainSeconds": 241.3,
+      "unseenOk": "14/20",
+      "unseenPct": 70,
+      "meanE_J": 62.47,
+      "meanHandE_J": 15.06,
+      "meanParts": 4.7,
+      "meanMetric": 16.89
+    }
+  ],
+  "meanAccuracyPct": 80,
+  "stdAccuracyPct": 8.2,
+  "meanEnergyJ": 70.74,
+  "stdEnergyJ": 7.46,
+  "bestAccuracyPct": 90,
+  "bestSeed": 9102,
+  "bestMilestones": [
+    1,
+    121,
+    241
+  ]
+}

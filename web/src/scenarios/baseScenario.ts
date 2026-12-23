@@ -32,11 +32,12 @@ export interface BaseScenario {
   getPhysicalHints(): PhysicalDiscrepancy;
   getTrueHiddenParams(): LatentPhysicsEstimate;
   getRenderOverlay(predictedTarget?: [number, number, number]): RenderTelemetryOverlay;
+  getTrialConfigSummary?(): string;
 }
 
 export const DEFAULT_DISTURBANCE: DisturbanceParams = {
-  spinAccelY: 2.8,
-  windDrag: 0.08,
+  spinAccelY: 1.0,
+  windDrag: 0.04,
   ballRestitution: 0.85,
   payloadMultiplier: 2.8,
   sloshDamping: 0.06,

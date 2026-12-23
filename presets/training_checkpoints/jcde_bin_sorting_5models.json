@@ -1,0 +1,139 @@
+{
+  "robot": "21-DoF UR5e Arm (6) + Anatomical 5-Finger Human Hand (15 = 71.4% Hand)",
+  "perceptionBoundary": "Upstream object detection is held identical across all control models; perception noise (posStd, velStd) is explicitly tested via robustness sweep.",
+  "tasks": {
+    "bin_sorting": {
+      "comparisonTable": [
+        {
+          "Model": "1. Proposed: Digital DNA (761p) + SPG-NES",
+          "Params": 761,
+          "SizeKB": 6.18,
+          "FLOPs": 2176,
+          "Inf_ms": 0.0046,
+          "Train_s": 550.7,
+          "FirstOK_Eval": 307,
+          "Unseen_12": "7/12 (58.3%)",
+          "MeanMetric": 19.85,
+          "Parts_6": 4.08,
+          "MeanE_J": 59.44,
+          "HandE_J": 5.57
+        },
+        {
+          "Model": "2. Baseline: Compact MLP (1.3K) + SPG-NES",
+          "Params": 1256,
+          "SizeKB": 4.91,
+          "FLOPs": 3096,
+          "Inf_ms": 0.0055,
+          "Train_s": 726.2,
+          "FirstOK_Eval": 235,
+          "Unseen_12": "0/12 (0%)",
+          "MeanMetric": 26.4,
+          "Parts_6": 5.42,
+          "MeanE_J": 86.9,
+          "HandE_J": 9.25
+        },
+        {
+          "Model": "3. Baseline: Standard MLP (5.9K) + SPG-NES",
+          "Params": 5896,
+          "SizeKB": 23.03,
+          "FLOPs": 12296,
+          "Inf_ms": 0.012,
+          "Train_s": 467.2,
+          "FirstOK_Eval": 163,
+          "Unseen_12": "4/12 (33.3%)",
+          "MeanMetric": 16.91,
+          "Parts_6": 5,
+          "MeanE_J": 68.65,
+          "HandE_J": 8.16
+        },
+        {
+          "Model": "4. Baseline: Standard MLP (5.9K) + Dense-Shaped RL",
+          "Params": 5896,
+          "SizeKB": 23.03,
+          "FLOPs": 12296,
+          "Inf_ms": 0.0129,
+          "Train_s": 478.5,
+          "FirstOK_Eval": 109,
+          "Unseen_12": "0/12 (0%)",
+          "MeanMetric": 8.82,
+          "Parts_6": 3.75,
+          "MeanE_J": 71.29,
+          "HandE_J": 12.72
+        },
+        {
+          "Model": "5. Ablation: Digital DNA (761p) + Sparse RL",
+          "Params": 761,
+          "SizeKB": 6.12,
+          "FLOPs": 2176,
+          "Inf_ms": 0.0018,
+          "Train_s": 370.7,
+          "FirstOK_Eval": 199,
+          "Unseen_12": "7/12 (58.3%)",
+          "MeanMetric": 8.37,
+          "Parts_6": 4.67,
+          "MeanE_J": 35.22,
+          "HandE_J": 3.33
+        }
+      ],
+      "noiseRobustness": [
+        {
+          "noise": "0 mm (Ideal)",
+          "accuracyPct": 58.3,
+          "ok": "7/12",
+          "meanE_J": 59.44
+        },
+        {
+          "noise": "5 mm / 5 cm/s",
+          "accuracyPct": 58.3,
+          "ok": "7/12",
+          "meanE_J": 61.44
+        },
+        {
+          "noise": "10 mm / 10 cm/s",
+          "accuracyPct": 58.3,
+          "ok": "7/12",
+          "meanE_J": 59.15
+        },
+        {
+          "noise": "15 mm / 15 cm/s",
+          "accuracyPct": 50,
+          "ok": "6/12",
+          "meanE_J": 57.95
+        }
+      ],
+      "latencySensitivity": [
+        {
+          "latencyMs": 0,
+          "accuracyPct": 58.3,
+          "ok": "7/12",
+          "meanE_J": 59.44
+        },
+        {
+          "latencyMs": 10,
+          "accuracyPct": 0,
+          "ok": "0/12",
+          "meanE_J": 36.07
+        },
+        {
+          "latencyMs": 20,
+          "accuracyPct": 0,
+          "ok": "0/12",
+          "meanE_J": 61.67
+        },
+        {
+          "latencyMs": 35,
+          "accuracyPct": 0,
+          "ok": "0/12",
+          "meanE_J": 1208.23
+        },
+        {
+          "latencyMs": 100,
+          "accuracyPct": 0,
+          "ok": "0/12",
+          "meanE_J": 8865.33
+        }
+      ],
+      "checkpoints": []
+    }
+  }
+}

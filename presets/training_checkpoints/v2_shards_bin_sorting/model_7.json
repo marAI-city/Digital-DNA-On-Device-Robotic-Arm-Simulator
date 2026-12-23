@@ -1,0 +1,19 @@
+{
+  "record": {
+    "id": 7,
+    "Model": "7. Ablation: Digital DNA (761p) + Sparse RL",
+    "Params": 761,
+    "SizeKB": 6.18,
+    "FLOPs": 2176,
+    "Inf_ms": 0.007,
+    "Train_s": 937.4,
+    "TotalRollouts": 3366,
+    "FirstOK_Rollout": 2502,
+    "Unseen_20": "2/20 (10%)",
+    "UnseenPct": 10,
+    "MeanMetric": 12.1,
+    "Parts_6": 3.55,
+    "MeanE_J": 46.32,
+    "HandE_J": 5.31
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "record": {
+    "id": 2,
+    "Model": "2. Classical: Analytical Bio-Impedance / FSM (0p)",
+    "Params": 0,
+    "SizeKB": 0,
+    "FLOPs": 850,
+    "Inf_ms": 0.0009,
+    "Train_s": 0,
+    "TotalRollouts": 0,
+    "FirstOK_Rollout": 0,
+    "Unseen_20": "19/20 (95%)",
+    "UnseenPct": 95,
+    "MeanMetric": 29.31,
+    "Parts_6": 5.75,
+    "MeanE_J": 85.33,
+    "HandE_J": 25.6
+  }
+}

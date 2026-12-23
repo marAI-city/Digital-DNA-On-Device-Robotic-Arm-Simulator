@@ -103,7 +103,7 @@ export class BaselineMlpAgent implements BaseAgent {
       this.inp[6 + i] = clamp(obs.qd[i] / 5, -2, 2);
     }
     for (let i = 0; i < 12; i++) {
-      this.inp[12 + i] = obs.handQ[i] / Math.PI;
+      this.inp[12 + i] = (obs.handQ[i] ?? 0) / Math.PI;
     }
     this.inp[24] = obs.targetPos[0] - obs.eePos[0];
     this.inp[25] = obs.targetPos[1] - obs.eePos[1];
@@ -163,7 +163,7 @@ export class BaselineMlpAgent implements BaseAgent {
       const predZ = clamp(launchZ + launchVz * tFlight - 0.5 * 9.81 * tFlight * tFlight, 0.34, 0.96);
       predictedTarget = [planeX, predY, predZ];
       desiredPos = [planeX, predY, predZ];
-      wrist1Target = Math.PI / 2 - (obs.q[1] + obs.q[2]);
+      wrist1Target = -(obs.q[1] + obs.q[2]);
     } else if (obs.scenario === 'slosh_cup') {
       const startX = obs.extra.startX ?? 0.54;
       const startY = obs.extra.startY ?? -0.34;
@@ -227,8 +227,8 @@ export class BaselineMlpAgent implements BaseAgent {
     // Static fixed hand grasp (no adaptation to mass or soft catch)
     const staticClosure = obs.scenario === 'slosh_cup' ? 0.55 : obs.scenario === 'curling' ? 0.2 : 0.15;
     const { handTorques } = computeHandSynergyTorques(obs, staticClosure, 1.0, 0);
-    for (let i = 0; i < 12; i++) {
-      handTorques[i] += this.out[6 + i] * 0.15;
+    for (let i = 0; i < Math.min(handTorques.length, 15); i++) {
+      handTorques[i] += (this.out[6 + (i % 12)] ?? 0) * 0.15;
     }
 
     const elapsed = performance.now() - t0;
@@ -260,11 +260,11 @@ export class BaselineMlpAgent implements BaseAgent {
       (this.d1 + this.d2 + this.d3);
     return {
       name: this.name,
-      shortName: 'Static MLP (18-DoF)',
+      shortName: 'Static MLP (21-DoF)',
       kind: this.kind,
-      totalDofs: 18,
+      totalDofs: 21,
       armDofs: 6,
-      handDofs: 12,
+      handDofs: 15,
       paramCount: this.paramCount,
       sizeKB: this.sizeKB,
       flopsPerStep,

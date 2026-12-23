@@ -1,0 +1,19 @@
+{
+  "record": {
+    "id": 4,
+    "Model": "4. Compact FF: Compact MLP (1.3K) + SPG-NES",
+    "Params": 1256,
+    "SizeKB": 4.91,
+    "FLOPs": 3096,
+    "Inf_ms": 0.003,
+    "Train_s": 566,
+    "TotalRollouts": 3366,
+    "FirstOK_Rollout": 1158,
+    "Unseen_20": "11/20 (55%)",
+    "UnseenPct": 55,
+    "MeanMetric": 16.56,
+    "Parts_6": 4.5,
+    "MeanE_J": 61.42,
+    "HandE_J": 7.82
+  }
+}

@@ -12,10 +12,11 @@ import type {
 import { MujocoEngine } from '../physics/mujocoEngine';
 import { DEFAULT_DISTURBANCE, type BaseScenario } from '../scenarios/baseScenario';
 import { BaseballCatchScenario } from '../scenarios/baseballCatch';
+import { BinPickAndPlaceScenario } from '../scenarios/binPickAndPlace';
 import { SloshCupTransportScenario } from '../scenarios/sloshCupTransport';
 import { RobotCurlingScenario } from '../scenarios/robotCurling';
 import type { BaseAgent } from '../models/baseAgent';
-import { DigitalDnaAgent } from '../models/digitalDnaAgent';
+import { DigitalDnaAgent, setPerceptionNoiseSeed } from '../models/digitalDnaAgent';
 import { BaselineMlpAgent } from '../models/baselineMlpAgent';
 import { DiffusionActAgent } from '../models/diffusionActAgent';
 import { VlaLatencyAgent } from '../models/vlaLatencyAgent';
@@ -38,6 +39,7 @@ export class SimulationController {
 
   private scenarios: Record<ScenarioId, BaseScenario> = {
     baseball: new BaseballCatchScenario(),
+    bin_sorting: new BinPickAndPlaceScenario(),
     slosh_cup: new SloshCupTransportScenario(),
     curling: new RobotCurlingScenario()
   };
@@ -53,6 +55,7 @@ export class SimulationController {
   public activeScenarioId: ScenarioId = 'baseball';
   public activeAgentKind: AgentKind = 'digital_dna';
   public disturbance: DisturbanceParams = { ...DEFAULT_DISTURBANCE };
+  public perceptionNoiseMm = 0;
   public seed = 2026;
   public trialIndex = 0;
   public trialHistory: TrialMetrics[] = [];
@@ -135,6 +138,13 @@ export class SimulationController {
     this.vlaAgent.setLatencyMs(ms);
   }
 
+  setPerceptionNoiseMm(mm: number): void {
+    this.perceptionNoiseMm = Math.max(0, Math.min(20, mm));
+    const posStdM = this.perceptionNoiseMm / 1000;
+    const velStdMs = posStdM * 10; // e.g., 10 mm pos <-> 10 cm/s vel
+    this.dnaAgent.perceptionNoise = { posStdM, velStdMs };
+  }
+
   selectScenario(id: ScenarioId, keepCustomGenome = false): void {
     this.activeScenarioId = id;
     this.trialIndex = 0;
@@ -200,6 +210,7 @@ export class SimulationController {
     const nextIdx = this.trialIndex + 1;
     const scenario = this.getScenario();
     const agent = this.getAgent();
+    setPerceptionNoiseSeed(this.seed * 31 + 7);
     agent.resetEpisode();
     scenario.reset(this.engine, this.seed, this.disturbance, nextIdx);
     this.listeners.onScenarioRebuilt?.(this.activeScenarioId);

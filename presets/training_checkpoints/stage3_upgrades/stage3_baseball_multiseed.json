@@ -1,0 +1,47 @@
+{
+  "task": "baseball",
+  "trainingMethod": "Stage 3 Closed-Loop Domain-Randomized SPG-NES + L2 Regularization",
+  "seeds": [
+    {
+      "seed": 2028,
+      "trainSeconds": 132.9,
+      "unseenOk": "19/20",
+      "unseenPct": 95,
+      "meanE_J": 71.64,
+      "meanHandE_J": 13.36,
+      "meanParts": 5.95,
+      "meanMetric": 1
+    },
+    {
+      "seed": 2026,
+      "trainSeconds": 123.9,
+      "unseenOk": "18/20",
+      "unseenPct": 90,
+      "meanE_J": 77.48,
+      "meanHandE_J": 14.04,
+      "meanParts": 6,
+      "meanMetric": 1.03
+    },
+    {
+      "seed": 2027,
+      "trainSeconds": 125.9,
+      "unseenOk": "17/20",
+      "unseenPct": 85,
+      "meanE_J": 70.65,
+      "meanHandE_J": 13.45,
+      "meanParts": 5.95,
+      "meanMetric": 0.94
+    }
+  ],
+  "meanAccuracyPct": 90,
+  "stdAccuracyPct": 4.1,
+  "meanEnergyJ": 73.26,
+  "stdEnergyJ": 3.01,
+  "bestAccuracyPct": 95,
+  "bestSeed": 2028,
+  "bestMilestones": [
+    1,
+    121,
+    241
+  ]
+}

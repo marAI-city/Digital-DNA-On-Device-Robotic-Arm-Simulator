@@ -28,8 +28,398 @@ function minJerkS(u: number): { s: number; sd: number; sdd: number } {
   };
 }
 
+export interface PerceptionNoiseConfig {
+  posStdM: number;   // Vision 3D position estimation noise std (m), e.g. 0.005 (5 mm)
+  velStdMs: number;  // Vision 3D velocity estimation noise std (m/s), e.g. 0.05 (5 cm/s)
+}
+
+let activeNoiseRngState = 1337;
+function nextNoiseGauss(): number {
+  activeNoiseRngState = (activeNoiseRngState + 0x6d2b79f5) | 0;
+  let t = Math.imul(activeNoiseRngState ^ (activeNoiseRngState >>> 15), 1 | activeNoiseRngState);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  const u1 = Math.max(1e-9, ((t ^ (t >>> 14)) >>> 0) / 4294967296);
+  activeNoiseRngState = (activeNoiseRngState + 0x6d2b79f5) | 0;
+  t = Math.imul(activeNoiseRngState ^ (activeNoiseRngState >>> 15), 1 | activeNoiseRngState);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  const u2 = ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+}
+
+export function setPerceptionNoiseSeed(seed: number): void {
+  activeNoiseRngState = seed >>> 0;
+}
+
 /**
- * Proposed Digital DNA Rich Micro-Neuron Controller (~727 params, ~5.2 KB JSON, <0.05 ms/step).
+ * Shared 18D Bio-Inspired Egocentric Spatio-Physical State Encoder for Baseball Grab & Control.
+ * Uses ONLY observable visual + proprioceptive + tactile signals (ZERO hidden ground truth!),
+ * with optional realistic upstream vision estimation noise (posStdM, velStdMs).
+ * Shared identically by Digital DNA and ALL MLP/RL baselines for 100% fair comparison.
+ */
+export function encodeBaseballSpatioPhysicalObs(
+  obs: AgentObservation,
+  spinEstimate: number,
+  out: Float32Array,
+  noise?: PerceptionNoiseConfig
+): { visBallPos: [number, number, number]; visBallVel: [number, number, number]; projY: number; projZ: number; tti: number } {
+  const nP = noise?.posStdM ?? 0;
+  const nV = noise?.velStdMs ?? 0;
+  const bx = obs.objectPos[0] + (nP > 0 ? nextNoiseGauss() * nP : 0);
+  const by = obs.objectPos[1] + (nP > 0 ? nextNoiseGauss() * nP : 0);
+  const bz = obs.objectPos[2] + (nP > 0 ? nextNoiseGauss() * nP : 0);
+  const bvx = obs.objectVel[0] + (nV > 0 ? nextNoiseGauss() * nV : 0);
+  const bvy = obs.objectVel[1] + (nV > 0 ? nextNoiseGauss() * nV : 0);
+  const bvz = obs.objectVel[2] + (nV > 0 ? nextNoiseGauss() * nV : 0);
+
+  const dx = bx - obs.eePos[0];
+  const dy = by - obs.eePos[1];
+  const dz = bz - obs.eePos[2];
+  const dvx = bvx - obs.eeVel[0];
+  const dvy = bvy - obs.eeVel[1];
+  const dvz = bvz - obs.eeVel[2];
+  const dist3d = Math.hypot(dx, dy, dz);
+  const closingVx = Math.max(0.35, -dvx);
+  const tti = clamp(dx > -0.02 ? dx / closingVx : 0, 0, 1.0);
+  // Crisp optical looming window (Lee's tau-coupling) peaking inside the ~55ms bare-hand closing zone
+  const contacted = (obs.extra.contactDetected ?? 0) > 0.5 ? 1.0 : 0.0;
+  const loom = Math.max(contacted, Math.exp(-Math.pow(tti / 0.062, 2)));
+  const prox = Math.max(contacted, Math.exp(-Math.pow(dist3d / 0.12, 2)));
+  const handForce = obs.extra.handContactN ?? 0;
+  const partsTouching = obs.extra.fingerPartsTouching ?? 0;
+
+  // Human-like live visual spatial heading projection (live noisy vision + gentle episodic spin prior)
+  const tProj = contacted > 0.5 ? 0 : tti;
+  const projY = clamp(by + bvy * tProj + 0.12 * spinEstimate * tProj * tProj, -0.45, 0.45);
+  const projZ = clamp(bz + bvz * tProj - 0.5 * 9.81 * tProj * tProj, 0.44, 0.96);
+
+  let avgHandQ = 0;
+  const nHand = Math.max(1, obs.handQ.length);
+  for (let i = 0; i < nHand; i++) avgHandQ += obs.handQ[i];
+  avgHandQ /= nHand;
+
+  out[0] = clamp(dx / 1.6, -2, 2);
+  out[1] = clamp(dy / 0.5, -2, 2);
+  out[2] = clamp(dz / 0.5, -2, 2);
+  out[3] = clamp(dvx / 3.5, -2, 2);
+  out[4] = clamp(dvy / 3.5, -2, 2);
+  out[5] = clamp(dvz / 3.5, -2, 2);
+  out[6] = clamp(projY / 0.45, -2, 2);
+  out[7] = clamp((projZ - 0.72) / 0.30, -2, 2);
+  out[8] = clamp((projY - obs.eePos[1]) / 0.35, -2, 2);
+  out[9] = clamp(tti / 0.75, 0, 1.5);
+  out[10] = loom;
+  out[11] = prox;
+  out[12] = clamp(Math.max(contacted, handForce / 15.0), 0, 2.0);
+  out[13] = clamp(partsTouching / 6.0, 0, 1.0);
+  // Spin estimate is already physically folded into projY (out[6], out[8]) so out[14] remains zero-centered
+  out[14] = 0.0;
+  out[15] = clamp(obs.eePos[1] / 0.45, -2, 2);
+  out[16] = clamp(avgHandQ, -1.5, 1.5);
+  out[17] = clamp((projZ - obs.eePos[2]) / 0.30, -2, 2);
+
+  return { visBallPos: [bx, by, bz], visBallVel: [bvx, bvy, bvz], projY, projZ, tti };
+}
+
+/**
+ * Shared 21-DoF Bio-Inspired Spatial-Correction + 5-Finger Synergy Motor Decoder for Baseball Grab & Control.
+ * Mirrors human visuomotor control: visual spatial heading projection (projY, projZ) provides a coarse physical
+ * reference frame while the learned 8D neural policy (Digital DNA or MLP) learns:
+ *   o[0..2]: 3D spatio-physical intercept lead, curve compensation & soft-catch retraction offset
+ *   o[3]:    compliant cushioning velocity along incoming trajectory
+ *   o[4]:    wrist pitch alignment (tilting open palm into descending ball)
+ *   o[5..7]: 5-finger grasp closure timing, opposable thumb abduction/lead, distal wrap & grip stiffness
+ */
+export function decodeBaseballMotorReadout(
+  obs: AgentObservation,
+  readout: Float32Array | readonly number[],
+  gains: { kpTask: number; kdTask: number; kdJoint: number },
+  spinEstimate: number,
+  torqueBuf: Float64Array,
+  spatialAnchor?: { projY: number; projZ: number }
+): AgentAction {
+  const planeX = obs.extra.interceptPlaneX ?? 0.58;
+  const launchX = obs.extra.launchX ?? 2.02;
+  const launchY = obs.extra.launchY ?? 0.0;
+  const launchZ = obs.extra.launchZ ?? 0.86;
+  const launchVx = obs.extra.launchVx ?? -1.92;
+  const launchVy = obs.extra.launchVy ?? 0.0;
+  const launchVz = obs.extra.launchVz ?? 3.45;
+  const tFlight = Math.max(0.2, (planeX - launchX) / launchVx);
+
+  const predYOverlay = clamp(
+    launchY + launchVy * tFlight + 0.5 * spinEstimate * tFlight * tFlight,
+    -0.50,
+    0.50
+  );
+  const predZOverlay = clamp(
+    launchZ + launchVz * tFlight - 0.5 * 9.81 * tFlight * tFlight,
+    0.34,
+    0.96
+  );
+  const predictedTarget: [number, number, number] = [planeX, predYOverlay, predZOverlay];
+
+  const o0 = readout[0] ?? 0;
+  const o1 = readout[1] ?? 0;
+  const o2 = readout[2] ?? 0;
+  const o3 = readout[3] ?? 0;
+  const o4 = readout[4] ?? 0;
+  const o5 = readout[5] ?? 0;
+  const o6 = readout[6] ?? 0;
+  const o7 = readout[7] ?? 0;
+
+  const contacted = (obs.extra.contactDetected ?? 0) > 0.5;
+  const controlPhase = obs.extra.controlTestPhase ?? 0;
+  const liftS = controlPhase > 0 ? minJerkS(controlPhase).s : 0;
+
+  // Human-like spatial anchor: before contact, visually project ball heading in physical space;
+  // after contact, anchor to current grasped palm position so lift + 110 deg roll is smooth & low-energy!
+  const baseY = contacted ? obs.eePos[1] : (spatialAnchor?.projY ?? 0);
+  const baseZ = contacted ? Math.max(0.50, obs.eePos[2]) : (spatialAnchor?.projZ ?? 0.72);
+
+  // Learned neural spatio-physical correction around visual projection + post-catch Lift & 110-deg Roll control test!
+  const targetX = clamp(planeX + o0 * 0.16 - 0.08 * liftS, 0.40, 0.72);
+  const targetY = clamp((contacted ? baseY : baseY) + o1 * (contacted ? 0.08 : 0.18), -0.46, 0.46);
+  const targetZ = clamp(baseZ + o2 * (contacted ? 0.08 : 0.16) + 0.10 * liftS, 0.44, 1.00);
+  const targetVx = controlPhase > 0 ? 0 : o3 * 1.15;
+
+  const desiredPos: [number, number, number] = [targetX, targetY, targetZ];
+  const desiredVel: [number, number, number] = [targetVx, 0, 0];
+
+  const wrist1Target = -(obs.q[1] + obs.q[2]) + o4 * 1.05 * (1 - liftS);
+  const wrist2Target = -obs.q[0] * 0.75;
+  const wrist3Target = liftS * 1.92; // 110-deg wrist roll active control ownership verification!
+
+  const kp = gains.kpTask * 1.28;
+  const kd = gains.kdTask * 1.38;
+  const fx = kp * (desiredPos[0] - obs.eePos[0]) + kd * (desiredVel[0] - obs.eeVel[0]);
+  const fy = kp * (desiredPos[1] - obs.eePos[1]) + kd * (desiredVel[1] - obs.eeVel[1]);
+  const fz = kp * (desiredPos[2] - obs.eePos[2]) + kd * (desiredVel[2] - obs.eeVel[2]);
+
+  const fNorm = Math.hypot(fx, fy, fz);
+  const maxF = 295;
+  const scaleF = fNorm > maxF ? maxF / fNorm : 1.0;
+  const fxC = fx * scaleF;
+  const fyC = fy * scaleF;
+  const fzC = fz * scaleF;
+
+  const rHoriz = Math.hypot(desiredPos[0], desiredPos[1]);
+  const offsetAngle = Math.asin(clamp(0.101 / Math.max(0.25, rHoriz), -0.6, 0.6));
+  const baseYawHint = Math.atan2(desiredPos[1], Math.max(0.2, desiredPos[0])) - offsetAngle;
+  const qHome = [baseYawHint, 0.36, 1.36, wrist1Target, wrist2Target, wrist3Target];
+
+  for (let i = 0; i < 6; i++) {
+    const jtF = obs.jacP[i] * fxC + obs.jacP[6 + i] * fyC + obs.jacP[12 + i] * fzC;
+    let postureTau = 0;
+    if (i === 0) {
+      postureTau = 32.0 * (qHome[0] - obs.q[0]) - gains.kdJoint * 0.25 * obs.qd[0];
+    } else if (i === 3) {
+      postureTau = 22.0 * (wrist1Target - obs.q[3]) - 3.4 * obs.qd[3];
+    } else if (i === 4) {
+      postureTau = 20.0 * (wrist2Target - obs.q[4]) - 2.4 * obs.qd[4];
+    } else if (i === 5) {
+      postureTau = 24.0 * (wrist3Target - obs.q[5]) - 3.0 * obs.qd[5];
+    } else {
+      postureTau = 4.5 * (qHome[i] - obs.q[i]) - gains.kdJoint * 0.25 * obs.qd[i];
+    }
+    torqueBuf[i] = obs.qfrcBias[i] + jtF + postureTau;
+  }
+
+  const handClosure = clamp((o5 + 1.0) * 0.56, 0.0, 1.12);
+  const thumbBias = o6 * 0.5;
+  const fingerWrapBias = o7 * 0.45;
+  const handStiffness = clamp(0.95 + 0.45 * o7, 0.55, 1.55);
+  const { handTorques, closure } = computeHandSynergyTorques(
+    obs,
+    handClosure,
+    handStiffness,
+    0,
+    thumbBias,
+    fingerWrapBias
+  );
+
+  return {
+    torques: torqueBuf,
+    handTorques,
+    predictedTargetPos: predictedTarget,
+    desiredEePos: desiredPos,
+    handGraspClosure: closure
+  };
+}
+
+/**
+ * Shared 18D Bio-Inspired Egocentric Spatio-Physical State Encoder for Task 2 (Color-Selective Bin Pick-and-Place).
+ * Upstream vision detector provides Blue target ball & nearest Red distractor 3D positions (with optional noise),
+ * shared 100% identically across Digital DNA and all MLP/RL baselines.
+ */
+export function encodeBinSortingObs(
+  obs: AgentObservation,
+  out: Float32Array,
+  noise?: PerceptionNoiseConfig
+): { visBluePos: [number, number, number]; visTargetPos: [number, number, number] } {
+  const nP = noise?.posStdM ?? 0;
+  const bx = obs.objectPos[0] + (nP > 0 ? nextNoiseGauss() * nP : 0);
+  const by = obs.objectPos[1] + (nP > 0 ? nextNoiseGauss() * nP : 0);
+  const bz = obs.objectPos[2] + (nP > 0 ? nextNoiseGauss() * nP : 0);
+
+  const tx = obs.targetPos[0];
+  const ty = obs.targetPos[1];
+  const tz = obs.targetPos[2];
+
+  const rx = (obs.extra.redX ?? 0.50) + (nP > 0 ? nextNoiseGauss() * nP : 0);
+  const ry = (obs.extra.redY ?? -0.16) + (nP > 0 ? nextNoiseGauss() * nP : 0);
+  const rz = (obs.extra.redZ ?? 0.284) + (nP > 0 ? nextNoiseGauss() * nP : 0);
+
+  // True physical 5-finger tripod grasp center relative to ee_site in top-down solid-floor orientation (-2.6 cm X, -1.4 cm Y, -6.2 cm Z)
+  const dxB = (bx - 0.026) - obs.eePos[0];
+  const dyB = (by - 0.014) - obs.eePos[1];
+  const dzB = bz - (obs.eePos[2] - 0.062);
+  const horizB = Math.hypot(dxB, dyB);
+  const distB = Math.hypot(dxB, dyB, dzB);
+
+  const dxT = tx - obs.eePos[0];
+  const dyT = ty - obs.eePos[1];
+  const dzT = tz - obs.eePos[2];
+  const horizT = Math.hypot(dxT, dyT);
+
+  const handForce = obs.extra.handContactN ?? 0;
+  const parts = obs.extra.fingerPartsTouching ?? 0;
+  const graspingBlue = (parts >= 2 && distB < 0.075) ? 1.0 : 0.0;
+  // Smooth continuous normalized lift height above Bin A floor (eliminates step-function dead zone!)
+  const liftProgress = clamp((bz - 0.284) / 0.12, 0, 1.5);
+
+  let avgHandQ = 0;
+  const nHand = Math.max(1, obs.handQ.length);
+  for (let i = 0; i < nHand; i++) avgHandQ += obs.handQ[i];
+  avgHandQ /= nHand;
+
+  out[0] = clamp(dxB / 0.25, -2, 2);
+  out[1] = clamp(dyB / 0.35, -2, 2);
+  out[2] = clamp(dzB / 0.25, -2, 2);
+  out[3] = clamp(dxT / 0.25, -2, 2);
+  out[4] = clamp(dyT / 0.45, -2, 2);
+  out[5] = clamp(dzT / 0.25, -2, 2);
+  out[6] = clamp((rx - obs.eePos[0]) / 0.25, -2, 2);
+  out[7] = clamp((ry - obs.eePos[1]) / 0.25, -2, 2);
+  out[8] = clamp((rz - obs.eePos[2]) / 0.25, -2, 2);
+  out[9] = Math.exp(-Math.pow(horizB / 0.045, 2));      // Hover alignment over Blue ball
+  out[10] = Math.exp(-Math.pow(distB / 0.055, 2));      // 3D pocket alignment with Blue ball
+  out[11] = Math.exp(-Math.pow(horizT / 0.075, 2));     // Alignment over Target Bin B drop zone!
+  out[12] = clamp(Math.max(graspingBlue, handForce / 14.0), 0, 2.0);
+  out[13] = clamp(parts / 6.0, 0, 1.0);
+  out[14] = clamp((obs.eePos[2] - 0.34) / 0.16, -2, 2);
+  out[15] = clamp(obs.eePos[1] / 0.32, -2, 2);
+  out[16] = clamp(avgHandQ, -1.5, 1.5);
+  out[17] = liftProgress;
+
+  return { visBluePos: [bx, by, bz], visTargetPos: [tx, ty, tz] };
+}
+
+/**
+ * Shared 21-DoF Bio-Inspired Spatial-Attention + 5-Finger Synergy Decoder for Task 2 (Color-Selective Bin Pick-and-Place).
+ * Mirrors the exact same unified spatial-anchor principle as Task 1:
+ *   - Policy output o[3] selects continuous spatial attention alpha in [0,1] between detected Blue Ball and Target Bin B
+ *   - Policy outputs o[0..2] command 3D spatial residual & bin-wall lift clearance (dx, dy, dz)
+ *   - Policy outputs o[5..7] command 5-finger open-descend, tactile wrap-grab, hold-carry, and open-release over Bin B!
+ * ZERO hardcoded state machine; shared 100% identically by Digital DNA and all MLP/RL baselines.
+ */
+export function decodeBinSortingMotorReadout(
+  obs: AgentObservation,
+  readout: Float32Array | readonly number[],
+  gains: { kpTask: number; kdTask: number; kdJoint: number },
+  torqueBuf: Float64Array,
+  spatialAnchor?: { visBluePos: [number, number, number]; visTargetPos: [number, number, number] }
+): AgentAction {
+  const o0 = readout[0] ?? 0;
+  const o1 = readout[1] ?? 0;
+  const o2 = readout[2] ?? 0;
+  const o3 = readout[3] ?? 0;
+  const o4 = readout[4] ?? 0;
+  const o5 = readout[5] ?? 0;
+  const o6 = readout[6] ?? 0;
+  const o7 = readout[7] ?? 0;
+
+  const blue = spatialAnchor?.visBluePos ?? obs.objectPos;
+  const binB = spatialAnchor?.visTargetPos ?? obs.targetPos;
+
+  // Neural spatial attention alpha in [0, 1]: 0 -> anchor on detected Blue Ball, 1 -> anchor on Target Bin B
+  // Smooth human-like parabolic transit arch 4*alpha*(1-alpha)*0.12 clears solid 6 cm bin divider walls cleanly!
+  const alpha = clamp((o3 + 1.0) * 0.5, 0, 1);
+  const transitArch = 4 * alpha * (1 - alpha) * 0.12;
+  const anchorX = (1 - alpha) * (blue[0] - 0.026) + alpha * binB[0];
+  const anchorY = (1 - alpha) * (blue[1] - 0.014) + alpha * binB[1];
+  const anchorZ = (1 - alpha) * (blue[2] + 0.048) + alpha * (binB[2] + 0.11) + transitArch;
+
+  // Neural 3D residual + lift clearance around attended spatial anchor (solid-wall & solid-floor safe!)
+  const desiredPos: [number, number, number] = [
+    clamp(anchorX + o0 * 0.12, 0.42, 0.72),
+    clamp(anchorY + o1 * 0.14, -0.34, 0.34),
+    clamp(anchorZ + (o2 + 0.35) * 0.22, 0.310, 0.60)
+  ];
+  const desiredVel: [number, number, number] = [0, 0, 0];
+
+  // Top-down palm orientation (-Z into bins: q1 + q2 + q3 = +pi/2) + fine neural pitch adjustment
+  const wrist1Target = Math.PI / 2 - (obs.q[1] + obs.q[2]) + o4 * 0.22;
+  const wrist2Target = 0.0;
+  const wrist3Target = 0.0;
+
+  const kp = gains.kpTask * 1.15;
+  const kd = gains.kdTask * 1.25;
+  const fx = kp * (desiredPos[0] - obs.eePos[0]) + kd * (desiredVel[0] - obs.eeVel[0]);
+  const fy = kp * (desiredPos[1] - obs.eePos[1]) + kd * (desiredVel[1] - obs.eeVel[1]);
+  const fz = kp * (desiredPos[2] - obs.eePos[2]) + kd * (desiredVel[2] - obs.eeVel[2]);
+
+  const fNorm = Math.hypot(fx, fy, fz);
+  const maxF = 175;
+  const scaleF = fNorm > maxF ? maxF / fNorm : 1.0;
+  const fxC = fx * scaleF;
+  const fyC = fy * scaleF;
+  const fzC = fz * scaleF;
+
+  const rHoriz = Math.hypot(desiredPos[0], desiredPos[1]);
+  const offsetAngle = Math.asin(clamp(0.101 / Math.max(0.25, rHoriz), -0.6, 0.6));
+  const baseYawHint = Math.atan2(desiredPos[1], Math.max(0.2, desiredPos[0])) - offsetAngle;
+  const qHome = [baseYawHint, 0.34, 1.38, wrist1Target, wrist2Target, wrist3Target];
+
+  for (let i = 0; i < 6; i++) {
+    const jtF = obs.jacP[i] * fxC + obs.jacP[6 + i] * fyC + obs.jacP[12 + i] * fzC;
+    let postureTau = 0;
+    if (i === 0) {
+      postureTau = 26.0 * (qHome[0] - obs.q[0]) - gains.kdJoint * 0.25 * obs.qd[0];
+    } else if (i === 3) {
+      postureTau = 24.0 * (wrist1Target - obs.q[3]) - 3.4 * obs.qd[3];
+    } else if (i === 4) {
+      postureTau = 18.0 * (wrist2Target - obs.q[4]) - 2.4 * obs.qd[4];
+    } else if (i === 5) {
+      postureTau = 20.0 * (wrist3Target - obs.q[5]) - 2.8 * obs.qd[5];
+    } else {
+      postureTau = 4.5 * (qHome[i] - obs.q[i]) - gains.kdJoint * 0.25 * obs.qd[i];
+    }
+    torqueBuf[i] = obs.qfrcBias[i] + jtF + postureTau;
+  }
+
+  const handClosure = clamp((o5 + 1.0) * 0.56, 0.0, 1.12);
+  const thumbBias = o6 * 0.45;
+  const fingerWrapBias = o7 * 0.40;
+  const handStiffness = clamp(0.95 + 0.45 * o7, 0.55, 1.55);
+  const { handTorques, closure } = computeHandSynergyTorques(
+    obs,
+    handClosure,
+    handStiffness,
+    0,
+    thumbBias,
+    fingerWrapBias
+  );
+
+  return {
+    torques: torqueBuf,
+    handTorques,
+    desiredEePos: desiredPos,
+    handGraspClosure: closure
+  };
+}
+
+/**
+ * Proposed Digital DNA Rich Micro-Neuron Controller (~761 params, ~6.2 KB JSON, ~2.1 KFLOPs/step).
  * Implements:
  *  1) Multi-compartment continuous-time dynamics:
  *       tau_m * dv/dt = -v + tanh(W_phys * s_phys + (1 + g_mod * m_user) (*) W_mem * h + b)
@@ -81,8 +471,11 @@ export class DigitalDnaAgent implements BaseAgent {
   private avgInferenceMs = 0;
   private inferenceSamples = 0;
 
-  // Internal torque buffer
+  // Internal torque buffer & cached spatial projection anchor
   private torqueBuf = new Float64Array(6);
+  private lastSpatialAnchor: { projY: number; projZ: number } | undefined;
+  private lastBinAnchor: { visBluePos: [number, number, number]; visTargetPos: [number, number, number] } | undefined;
+  public perceptionNoise: PerceptionNoiseConfig = { posStdM: 0, velStdMs: 0 };
 
   constructor(initialGenome?: DigitalDnaGenome) {
     this.loadGenome(initialGenome ?? PRESET_GENOMES.baseball);
@@ -164,20 +557,29 @@ export class DigitalDnaAgent implements BaseAgent {
   }
 
   /**
-   * Step the multi-compartment micro-neuron ODE and compute compact residual readout.
+   * Step the multi-compartment micro-neuron ODE and compute compact motor readout.
+   * For Baseball, encodes bio-inspired egocentric physical space, Lee's optical looming (tau),
+   * peripersonal ball-pocket distance, real tactile finger pressure, and episodic spin memory.
    */
   private stepMicroNeuronOde(obs: AgentObservation, dt: number): void {
     const s = this.sPhysBuf;
-    for (let i = 0; i < 6; i++) {
-      s[i] = obs.q[i] / Math.PI;
-      s[6 + i] = clamp(obs.qd[i] / 5.0, -2, 2);
+    if (obs.scenario === 'baseball') {
+      const enc = encodeBaseballSpatioPhysicalObs(obs, this.est.spinAccelY, s, this.perceptionNoise);
+      this.lastSpatialAnchor = { projY: enc.projY, projZ: enc.projZ };
+    } else if (obs.scenario === 'bin_sorting') {
+      this.lastBinAnchor = encodeBinSortingObs(obs, s, this.perceptionNoise);
+    } else {
+      for (let i = 0; i < 6; i++) {
+        s[i] = obs.q[i] / Math.PI;
+        s[6 + i] = clamp(obs.qd[i] / 5.0, -2, 2);
+      }
+      s[12] = clamp(obs.targetPos[0] - obs.eePos[0], -2, 2);
+      s[13] = clamp(obs.targetPos[1] - obs.eePos[1], -2, 2);
+      s[14] = clamp(obs.targetPos[2] - obs.eePos[2], -2, 2);
+      s[15] = clamp(obs.objectVel[0] / 4.0, -2, 2);
+      s[16] = clamp((obs.scenario === 'slosh_cup' ? obs.sloshAngles[0] * 3.0 : obs.objectVel[1] / 4.0), -2, 2);
+      s[17] = clamp((obs.scenario === 'slosh_cup' ? obs.sloshAngles[1] * 3.0 : obs.objectVel[2] / 4.0), -2, 2);
     }
-    s[12] = clamp(obs.targetPos[0] - obs.eePos[0], -2, 2);
-    s[13] = clamp(obs.targetPos[1] - obs.eePos[1], -2, 2);
-    s[14] = clamp(obs.targetPos[2] - obs.eePos[2], -2, 2);
-    s[15] = clamp(obs.objectVel[0] / 4.0, -2, 2);
-    s[16] = clamp((obs.scenario === 'slosh_cup' ? obs.sloshAngles[0] * 3.0 : obs.objectVel[1] / 4.0), -2, 2);
-    s[17] = clamp((obs.scenario === 'slosh_cup' ? obs.sloshAngles[1] * 3.0 : obs.objectVel[2] / 4.0), -2, 2);
 
     const N = this.neuronCount;
     const M = this.memDim;
@@ -199,17 +601,18 @@ export class DigitalDnaAgent implements BaseAgent {
       const modScale = 1.0 + this.g_mod[i] * mUser;
       const pre = physIn + modScale * memIn;
       const targetV = Math.tanh(pre);
-      const tau = Math.max(0.008, this.tau_m[i]);
+      const tau = Math.max(dt, this.tau_m[i]);
       this.vState[i] += (dt / tau) * (-this.vState[i] + targetV);
     }
 
     // 2) Eligibility / memory trace ODE: dh/dt = -alpha * h + beta * tanh(W_elig * v + latent_cue)
+    const isEpisodicDexterous = obs.scenario === 'baseball' || obs.scenario === 'bin_sorting';
     const latentCues = [
-      this.est.spinAccelY * 0.25,
+      isEpisodicDexterous ? 0 : this.est.spinAccelY * 0.25,
       (this.est.payloadMassKg - 0.5) * 0.5,
       this.est.sloshFreqHz * 0.2,
       this.est.frictionMu * 2.0,
-      this.est.softCatchDamping * 0.6,
+      isEpisodicDexterous ? 0.03 : this.est.softCatchDamping * 0.6,
       mUser,
       obs.sloshAngles[0] * 2.0,
       obs.sloshAngles[1] * 2.0
@@ -253,48 +656,32 @@ export class DigitalDnaAgent implements BaseAgent {
     let kdScale = 1.0;
 
     if (obs.scenario === 'baseball') {
-      const planeX = obs.extra.interceptPlaneX ?? 0.58;
-      const launchX = obs.extra.launchX ?? 2.42;
-      const launchY = obs.extra.launchY ?? 0.0;
-      const launchZ = obs.extra.launchZ ?? 0.86;
-      const launchVx = obs.extra.launchVx ?? -3.45;
-      const launchVy = obs.extra.launchVy ?? 0.0;
-      const launchVz = obs.extra.launchVz ?? 2.35;
-
-      const tFlight = Math.max(0.2, (planeX - launchX) / launchVx);
-      const predY = clamp(
-        launchY + launchVy * tFlight + 0.5 * this.est.spinAccelY * tFlight * tFlight,
-        -0.46,
-        0.46
+      const action = decodeBaseballMotorReadout(
+        obs,
+        this.readoutBuf,
+        this.genome.controlGains,
+        this.est.spinAccelY,
+        this.torqueBuf,
+        this.lastSpatialAnchor
       );
-      const predZ = clamp(
-        launchZ + launchVz * tFlight - 0.5 * 9.81 * tFlight * tFlight,
-        0.34,
-        0.96
+      const elapsed = performance.now() - t0;
+      this.lastInferenceMs = elapsed;
+      this.inferenceSamples += 1;
+      this.avgInferenceMs += (elapsed - this.avgInferenceMs) / this.inferenceSamples;
+      return action;
+    } else if (obs.scenario === 'bin_sorting') {
+      const action = decodeBinSortingMotorReadout(
+        obs,
+        this.readoutBuf,
+        this.genome.controlGains,
+        this.torqueBuf,
+        this.lastBinAnchor
       );
-      predictedTarget = [planeX, predY, predZ];
-
-      const tti = obs.extra.timeToIntercept ?? 0.5;
-      const contacted = (obs.extra.contactDetected ?? 0) > 0.5;
-
-      // Soft-catch compliance: retract end-effector smoothly along incoming ball velocity right at contact!
-      let targetX = planeX;
-      let targetVx = 0;
-      if (this.est.softCatchDamping > 0.25 && tti < 0.055 && !contacted) {
-        const retractMag = clamp(this.est.softCatchDamping, 0.25, 0.85);
-        targetX = planeX - 0.055 * retractMag;
-        targetVx = -1.25 * retractMag;
-        kdScale = 1.15 + 0.25 * retractMag;
-      } else if (contacted) {
-        targetX = planeX - 0.06 * clamp(this.est.softCatchDamping, 0.1, 0.85);
-      }
-
-      desiredPos = [targetX, predY, predZ];
-      desiredVel = [targetVx, 0, 0];
-      // Keep palm & fingers facing +X with critically damped response for 18-DoF arm+hand
-      wrist1Target = Math.PI / 2 - (obs.q[1] + obs.q[2]);
-      kpScale = 1.48;
-      kdScale = 1.42;
+      const elapsed = performance.now() - t0;
+      this.lastInferenceMs = elapsed;
+      this.inferenceSamples += 1;
+      this.avgInferenceMs += (elapsed - this.avgInferenceMs) / this.inferenceSamples;
+      return action;
     } else if (obs.scenario === 'slosh_cup') {
       const startX = obs.extra.startX ?? 0.54;
       const startY = obs.extra.startY ?? -0.34;
@@ -396,11 +783,9 @@ export class DigitalDnaAgent implements BaseAgent {
     // Limit task force for smooth, low-jerk energy efficiency
     const fNorm = Math.hypot(fx, fy, fz);
     const maxF =
-      obs.scenario === 'baseball'
-        ? 295
-        : obs.scenario === 'slosh_cup' && (this.sloshShapingActive || this.adaptationCount > 0)
-          ? 145
-          : 220;
+      obs.scenario === 'slosh_cup' && (this.sloshShapingActive || this.adaptationCount > 0)
+        ? 145
+        : 220;
     const scaleF = fNorm > maxF ? maxF / fNorm : 1.0;
     const fxC = fx * scaleF;
     const fyC = fy * scaleF;
@@ -411,7 +796,8 @@ export class DigitalDnaAgent implements BaseAgent {
     const rHoriz = Math.hypot(desiredPos[0], desiredPos[1]);
     const offsetAngle = Math.asin(clamp(0.101 / Math.max(0.25, rHoriz), -0.6, 0.6));
     const baseYawHint = Math.atan2(desiredPos[1], Math.max(0.2, desiredPos[0])) - offsetAngle;
-    const qHome = [baseYawHint, 0.35, 1.45, wrist1Target, 0.0, wrist3Target];
+    const wrist2Target = 0.0;
+    const qHome = [baseYawHint, 0.36, 1.36, wrist1Target, wrist2Target, wrist3Target];
 
     for (let i = 0; i < 6; i++) {
       // J^T * F
@@ -423,11 +809,11 @@ export class DigitalDnaAgent implements BaseAgent {
       // Joint posture stabilization + energy-aware damping
       let postureTau = 0;
       if (i === 0) {
-        postureTau = (obs.scenario === 'baseball' ? 32.0 : 4.5) * (qHome[0] - obs.q[0]) - (g.kdJoint * 0.25) * obs.qd[0];
+        postureTau = 4.5 * (qHome[0] - obs.q[0]) - (g.kdJoint * 0.25) * obs.qd[0];
       } else if (i === 3) {
-        postureTau = (obs.scenario === 'baseball' ? 16 : 26) * (wrist1Target - obs.q[3]) - 3.4 * obs.qd[3];
+        postureTau = 26 * (wrist1Target - obs.q[3]) - 3.4 * obs.qd[3];
       } else if (i === 4) {
-        postureTau = 18 * (0 - obs.q[4]) - 2.4 * obs.qd[4];
+        postureTau = 20 * (wrist2Target - obs.q[4]) - 2.4 * obs.qd[4];
       } else if (i === 5) {
         postureTau = 24 * (wrist3Target - obs.q[5]) - 3.0 * obs.qd[5];
       } else {
@@ -435,21 +821,15 @@ export class DigitalDnaAgent implements BaseAgent {
       }
 
       // Rich micro-neuron continuous-time residual modulation
-      const dnaResidual = this.readoutBuf[i] * (i < 3 ? 2.4 : 0.8);
+      const dnaResidual = (this.readoutBuf[i] ?? 0) * (i < 3 ? 2.4 : 0.8);
 
       tau[i] = obs.qfrcBias[i] + jtF + postureTau + dnaResidual;
     }
 
-    // Compute 12-DoF Dexterous Hand Synergy actuation (66.7% of all 18 robot actuators!)
+    // Compute 15-DoF Human 5-Finger Hand Synergy actuation (71.4% of all 21 robot actuators!)
     let handClosure = 0.0;
     let handStiffness = 1.0;
-    if (obs.scenario === 'baseball') {
-      const tti = obs.extra.timeToIntercept ?? 0.5;
-      const contacted = (obs.extra.contactDetected ?? 0) > 0.5;
-      // Wide open palm during flight -> snap soft-grasp closure right as ball enters hand!
-      handClosure = contacted || tti < 0.045 ? (this.est.softCatchDamping > 0.25 ? 0.92 : 0.75) : 0.04;
-      handStiffness = this.est.softCatchDamping > 0.25 ? 0.78 : 1.35; // Soft compliant grip on Trial 2+
-    } else if (obs.scenario === 'slosh_cup') {
+    if (obs.scenario === 'slosh_cup') {
       // Cylindrical power grasp scaled to estimated payload mass!
       handClosure = clamp(0.45 + this.est.payloadMassKg * 0.35, 0.55, 1.0);
       handStiffness = clamp(0.75 + this.est.payloadMassKg * 0.55, 0.8, 1.65);
@@ -463,7 +843,9 @@ export class DigitalDnaAgent implements BaseAgent {
       obs,
       handClosure,
       handStiffness,
-      this.readoutBuf[5]
+      this.readoutBuf[5] ?? 0,
+      0,
+      0
     );
 
     const elapsed = performance.now() - t0;
@@ -525,8 +907,11 @@ export class DigitalDnaAgent implements BaseAgent {
       }
     }
 
-    // Imprint discrepancy signature into recurrent memory compartment h
-    if (this.hState.length >= 4) {
+    // Imprint discrepancy signature into recurrent memory compartment h for slosh/curling;
+    // for baseball/bin_sorting, physical spin prior is carried cleanly in this.est.spinAccelY while h resets per throw
+    if (discrepancy.scenario === 'baseball' || discrepancy.scenario === 'bin_sorting') {
+      this.hState.fill(0);
+    } else if (this.hState.length >= 4) {
       this.hState[0] = clamp(this.est.spinAccelY * 0.3, -2, 2);
       this.hState[1] = clamp((this.est.payloadMassKg - 0.5) * 0.6, -2, 2);
       this.hState[2] = clamp(this.est.frictionMu * 3.0, -2, 2);
@@ -583,16 +968,16 @@ export class DigitalDnaAgent implements BaseAgent {
     const M = this.memDim;
     const O = this.outputDim;
     const neuralFlops = 2 * (N * I + N * M + M * N + O * N) + N * 8 + M * 6 + O * 2;
-    const controlFlops = 580; // 6-DoF operational space + 12-DoF bio-synergy hand PD
+    const controlFlops = 640; // 6-DoF operational space + 15-DoF 5-finger human bio-synergy hand PD
     const flopsPerStep = neuralFlops + controlFlops;
 
     return {
       name: this.name,
       shortName: 'Digital DNA (Proposed)',
       kind: this.kind,
-      totalDofs: 18,
+      totalDofs: 21,
       armDofs: 6,
-      handDofs: 12,
+      handDofs: 15,
       paramCount: this.paramCount,
       sizeKB: this.sizeKB,
       flopsPerStep,

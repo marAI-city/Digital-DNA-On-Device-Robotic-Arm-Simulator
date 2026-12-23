@@ -1,0 +1,144 @@
+{
+  "robot": "21-DoF UR5e Arm (6) + Anatomical 5-Finger Human Hand (15 = 71.4% Hand)",
+  "perceptionBoundary": "Upstream object detection is held identical across all control models; perception noise (posStd, velStd) is explicitly tested via robustness sweep.",
+  "tasks": {
+    "bin_sorting": {
+      "comparisonTable": [
+        {
+          "Model": "1. Proposed: Digital DNA (761p) + SPG-NES",
+          "Params": 761,
+          "SizeKB": 6.17,
+          "FLOPs": 2176,
+          "Inf_ms": 0.0033,
+          "Train_s": 550.7,
+          "FirstOK_Eval": 307,
+          "Unseen_12": "7/12 (58.3%)",
+          "MeanMetric": 19.85,
+          "Parts_6": 4.08,
+          "MeanE_J": 59.44,
+          "HandE_J": 5.57
+        }
+      ],
+      "noiseRobustness": [
+        {
+          "noise": "0 mm (Ideal)",
+          "accuracyPct": 58.3,
+          "ok": "7/12",
+          "meanE_J": 59.44
+        },
+        {
+          "noise": "5 mm / 5 cm/s",
+          "accuracyPct": 58.3,
+          "ok": "7/12",
+          "meanE_J": 61.44
+        },
+        {
+          "noise": "10 mm / 10 cm/s",
+          "accuracyPct": 58.3,
+          "ok": "7/12",
+          "meanE_J": 59.15
+        },
+        {
+          "noise": "15 mm / 15 cm/s",
+          "accuracyPct": 50,
+          "ok": "6/12",
+          "meanE_J": 57.95
+        }
+      ],
+      "latencySensitivity": [
+        {
+          "latencyMs": 0,
+          "accuracyPct": 58.3,
+          "ok": "7/12",
+          "meanE_J": 59.44
+        },
+        {
+          "latencyMs": 10,
+          "accuracyPct": 0,
+          "ok": "0/12",
+          "meanE_J": 36.07
+        },
+        {
+          "latencyMs": 20,
+          "accuracyPct": 0,
+          "ok": "0/12",
+          "meanE_J": 61.67
+        },
+        {
+          "latencyMs": 35,
+          "accuracyPct": 0,
+          "ok": "0/12",
+          "meanE_J": 1208.23
+        },
+        {
+          "latencyMs": 100,
+          "accuracyPct": 0,
+          "ok": "0/12",
+          "meanE_J": 8865.33
+        }
+      ],
+      "checkpoints": [
+        {
+          "episode": 1,
+          "file": "dna_bin_sorting_ep0001.json",
+          "success": false,
+          "primaryMetric": 0,
+          "parts": 0,
+          "errorCm": 41.22,
+          "energyJ": 15.8,
+          "handEnergyJ": 0.85,
+          "blueBallPicked": false,
+          "blueBallLifted": false,
+          "blueBallPlacedInTargetBin": false,
+          "redDistractorDisturbed": false,
+          "maxBlueLiftCm": 0
+        },
+        {
+          "episode": 163,
+          "file": "dna_bin_sorting_ep0163.json",
+          "success": false,
+          "primaryMetric": 1.05,
+          "parts": 4,
+          "errorCm": 37.68,
+          "energyJ": 28.51,
+          "handEnergyJ": 4.22,
+          "blueBallPicked": true,
+          "blueBallLifted": false,
+          "blueBallPlacedInTargetBin": false,
+          "redDistractorDisturbed": false,
+          "maxBlueLiftCm": 1.05
+        },
+        {
+          "episode": 397,
+          "file": "dna_bin_sorting_ep0397.json",
+          "success": false,
+          "primaryMetric": 0.69,
+          "parts": 3,
+          "errorCm": 36.89,
+          "energyJ": 38.06,
+          "handEnergyJ": 3.78,
+          "blueBallPicked": true,
+          "blueBallLifted": false,
+          "blueBallPlacedInTargetBin": false,
+          "redDistractorDisturbed": false,
+          "maxBlueLiftCm": 0.69
+        },
+        {
+          "episode": 559,
+          "file": "dna_bin_sorting_ep0559.json",
+          "success": true,
+          "primaryMetric": 27.85,
+          "parts": 6,
+          "errorCm": 3.75,
+          "energyJ": 80.11,
+          "handEnergyJ": 6.51,
+          "blueBallPicked": true,
+          "blueBallLifted": true,
+          "blueBallPlacedInTargetBin": true,
+          "redDistractorDisturbed": false,
+          "maxBlueLiftCm": 27.85
+        }
+      ]
+    }
+  }
+}

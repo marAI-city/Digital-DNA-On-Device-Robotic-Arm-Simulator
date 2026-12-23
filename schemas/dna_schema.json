@@ -28,7 +28,7 @@
     },
     "scenarioHint": {
       "type": "string",
-      "enum": ["baseball", "slosh_cup", "curling", "universal"]
+      "enum": ["baseball", "bin_sorting", "slosh_cup", "curling", "universal"]
     },
     "description": {
       "type": "string",
@@ -90,7 +90,7 @@
         },
         "tau_m": {
           "type": "array",
-          "items": { "type": "number", "minimum": 0.005, "maximum": 2.0 },
+          "items": { "type": "number", "minimum": 0.002, "maximum": 2.0 },
           "description": "[neuronCount] continuous-time membrane time constants (s)"
         },
         "g_mod": {

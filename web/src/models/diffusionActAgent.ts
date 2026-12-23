@@ -90,9 +90,10 @@ export class DiffusionActAgent implements BaseAgent {
     for (let i = 0; i < 6; i++) {
       armOut[i] = this.activeAction.torques[i] - 1.6 * obs.qd[i];
     }
-    const handOut = new Float64Array(12);
-    for (let i = 0; i < 12; i++) {
-      handOut[i] = Math.max(-1.8, Math.min(1.8, this.activeAction.handTorques[i] * 0.55 - 0.16 * obs.handQd[i]));
+    const nHand = obs.handQd.length;
+    const handOut = new Float64Array(nHand);
+    for (let i = 0; i < nHand; i++) {
+      handOut[i] = Math.max(-1.8, Math.min(1.8, (this.activeAction.handTorques[i] ?? 0) * 0.55 - 0.16 * obs.handQd[i]));
     }
 
     return {
@@ -119,9 +120,9 @@ export class DiffusionActAgent implements BaseAgent {
       name: this.name,
       shortName: 'Edge Diffusion/ACT',
       kind: this.kind,
-      totalDofs: 18,
+      totalDofs: 21,
       armDofs: 6,
-      handDofs: 12,
+      handDofs: 15,
       paramCount: 12_000_000,
       sizeKB: 48_000, // 48 MB FP32
       flopsPerStep,

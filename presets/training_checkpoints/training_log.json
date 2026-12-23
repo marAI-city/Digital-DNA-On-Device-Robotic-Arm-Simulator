@@ -1,0 +1,1482 @@
+{
+  "robot": "21-DoF UR5e Arm (6) + Human-Like 5-Finger Hand (15: Opposable Thumb + Index/Middle/Ring/Pinky = 71.4% Hand)",
+  "task": "Randomized Bare-Hand Baseball Toss Grab & 110-deg Roll Control (64cm x 16cm catch zone, random speed/Y/Z/spin)",
+  "budgetPerTrainedModel": "45 gens x 20 candidates = 900 evaluations",
+  "unseenTestSuiteSize": 12,
+  "comparisonTable": [
+    {
+      "Model": "Proposed: Digital DNA + SPG-NES",
+      "Params": 761,
+      "SizeKB": 6.19,
+      "FLOPs": 2176,
+      "Inf_ms": 0.0031,
+      "Train_s": 239.1,
+      "FirstGrab_Ep": 181,
+      "Unseen_Acc_Pct": "6/12 (50%)",
+      "MeanHold_s": 0.556,
+      "Parts_6": 5.25,
+      "MeanE_J": 77.35,
+      "HandE_J": 11.71
+    },
+    {
+      "Model": "Ablation: Digital DNA + Sparse RL",
+      "Params": 761,
+      "SizeKB": 6.19,
+      "FLOPs": 2176,
+      "Inf_ms": 0.0033,
+      "Train_s": 218.8,
+      "FirstGrab_Ep": "NONE",
+      "Unseen_Acc_Pct": "0/12 (0%)",
+      "MeanHold_s": 0,
+      "Parts_6": 2.33,
+      "MeanE_J": 38.21,
+      "HandE_J": 1.02
+    },
+    {
+      "Model": "Baseline: Std MLP (5.9K) + Sparse RL",
+      "Params": 5896,
+      "SizeKB": 23.03,
+      "FLOPs": 12296,
+      "Inf_ms": 0.0134,
+      "Train_s": 243.8,
+      "FirstGrab_Ep": "NONE",
+      "Unseen_Acc_Pct": "0/12 (0%)",
+      "MeanHold_s": 0,
+      "Parts_6": 1.33,
+      "MeanE_J": 49.84,
+      "HandE_J": 1.2
+    },
+    {
+      "Model": "Baseline: Std MLP (5.9K) + SPG-NES",
+      "Params": 5896,
+      "SizeKB": 23.03,
+      "FLOPs": 12296,
+      "Inf_ms": 0.0169,
+      "Train_s": 400.4,
+      "FirstGrab_Ep": 121,
+      "Unseen_Acc_Pct": "5/12 (41.7%)",
+      "MeanHold_s": 0.404,
+      "Parts_6": 4.33,
+      "MeanE_J": 178.04,
+      "HandE_J": 29.82
+    },
+    {
+      "Model": "Latency Ref: Edge Diffusion (35ms)",
+      "Params": 12000000,
+      "SizeKB": 48000,
+      "FLOPs": 2400000000,
+      "Inf_ms": 35,
+      "Train_s": "-",
+      "FirstGrab_Ep": "-",
+      "Unseen_Acc_Pct": "0/12 (0%)",
+      "MeanHold_s": 0,
+      "Parts_6": 0.08,
+      "MeanE_J": 2294.51,
+      "HandE_J": 13.46
+    },
+    {
+      "Model": "Latency Ref: Cloud VLA 7B (100ms)",
+      "Params": 7000000000,
+      "SizeKB": 14000000,
+      "FLOPs": 14000000000000,
+      "Inf_ms": 100,
+      "Train_s": "-",
+      "FirstGrab_Ep": "-",
+      "Unseen_Acc_Pct": "0/12 (0%)",
+      "MeanHold_s": 0,
+      "Parts_6": 0.42,
+      "MeanE_J": 5976.03,
+      "HandE_J": 48.84
+    }
+  ],
+  "checkpoints": [
+    {
+      "episode": 1,
+      "file": "dna_baseball_ep0001.json",
+      "fitness": -33.41,
+      "grabbedPrimary": false,
+      "openedBeforeCatch": false,
+      "opposingGripAchieved": false,
+      "controlRollHeld": false,
+      "holdDurationS": 0,
+      "fingerPartsContacted": 0,
+      "endLocalOffsetCm": [
+        -164.64,
+        83.93,
+        19.47
+      ],
+      "energyJ": 19.14,
+      "handEnergyJ": 1.26
+    },
+    {
+      "episode": 121,
+      "file": "dna_baseball_ep0121.json",
+      "fitness": -2.65,
+      "grabbedPrimary": false,
+      "openedBeforeCatch": false,
+      "opposingGripAchieved": false,
+      "controlRollHeld": false,
+      "holdDurationS": 0,
+      "fingerPartsContacted": 2,
+      "endLocalOffsetCm": [
+        34.76,
+        -100.71,
+        -73.31
+      ],
+      "energyJ": 36.65,
+      "handEnergyJ": 8.13
+    },
+    {
+      "episode": 461,
+      "file": "dna_baseball_ep0461.json",
+      "fitness": 150.96,
+      "grabbedPrimary": true,
+      "openedBeforeCatch": true,
+      "opposingGripAchieved": true,
+      "controlRollHeld": true,
+      "holdDurationS": 0.962,
+      "fingerPartsContacted": 5,
+      "endLocalOffsetCm": [
+        -0.43,
+        2.11,
+        0.49
+      ],
+      "energyJ": 81.41,
+      "handEnergyJ": 15.87
+    },
+    {
+      "episode": 601,
+      "file": "dna_baseball_ep0601.json",
+      "fitness": 151.95,
+      "grabbedPrimary": true,
+      "openedBeforeCatch": true,
+      "opposingGripAchieved": true,
+      "controlRollHeld": true,
+      "holdDurationS": 0.966,
+      "fingerPartsContacted": 6,
+      "endLocalOffsetCm": [
+        -0.91,
+        0.07,
+        0.13
+      ],
+      "energyJ": 127.35,
+      "handEnergyJ": 10.7
+    },
+    {
+      "episode": 841,
+      "file": "dna_baseball_ep0841.json",
+      "fitness": 154.93,
+      "grabbedPrimary": true,
+      "openedBeforeCatch": true,
+      "opposingGripAchieved": true,
+      "controlRollHeld": true,
+      "holdDurationS": 0.964,
+      "fingerPartsContacted": 6,
+      "endLocalOffsetCm": [
+        -1.92,
+        0.68,
+        0.72
+      ],
+      "energyJ": 68.78,
+      "handEnergyJ": 12.31
+    }
+  ],
+  "learningCurves": {
+    "dnaSpg": [
+      {
+        "gen": 0,
+        "episode": 1,
+        "trainScore": -24.67,
+        "primaryGrab": false,
+        "energyJ": 19.14
+      },
+      {
+        "gen": 1,
+        "episode": 21,
+        "trainScore": -18.42,
+        "primaryGrab": false,
+        "energyJ": 63.89
+      },
+      {
+        "gen": 2,
+        "episode": 41,
+        "trainScore": -18.42,
+        "primaryGrab": false,
+        "energyJ": 63.89
+      },
+      {
+        "gen": 3,
+        "episode": 61,
+        "trainScore": -12.18,
+        "primaryGrab": false,
+        "energyJ": 28.64
+      },
+      {
+        "gen": 4,
+        "episode": 81,
+        "trainScore": -10.81,
+        "primaryGrab": false,
+        "energyJ": 39.72
+      },
+      {
+        "gen": 5,
+        "episode": 101,
+        "trainScore": -9.49,
+        "primaryGrab": false,
+        "energyJ": 59.45
+      },
+      {
+        "gen": 6,
+        "episode": 121,
+        "trainScore": -7.48,
+        "primaryGrab": false,
+        "energyJ": 36.65
+      },
+      {
+        "gen": 7,
+        "episode": 141,
+        "trainScore": -3.25,
+        "primaryGrab": false,
+        "energyJ": 49.65
+      },
+      {
+        "gen": 8,
+        "episode": 161,
+        "trainScore": -0.42,
+        "primaryGrab": false,
+        "energyJ": 74.5
+      },
+      {
+        "gen": 9,
+        "episode": 181,
+        "trainScore": 27.67,
+        "primaryGrab": false,
+        "energyJ": 63.37
+      },
+      {
+        "gen": 10,
+        "episode": 201,
+        "trainScore": 27.67,
+        "primaryGrab": false,
+        "energyJ": 63.37
+      },
+      {
+        "gen": 11,
+        "episode": 221,
+        "trainScore": 27.67,
+        "primaryGrab": false,
+        "energyJ": 63.37
+      },
+      {
+        "gen": 12,
+        "episode": 241,
+        "trainScore": 27.67,
+        "primaryGrab": false,
+        "energyJ": 63.37
+      },
+      {
+        "gen": 13,
+        "episode": 261,
+        "trainScore": 27.67,
+        "primaryGrab": false,
+        "energyJ": 63.37
+      },
+      {
+        "gen": 14,
+        "episode": 281,
+        "trainScore": 27.67,
+        "primaryGrab": false,
+        "energyJ": 63.37
+      },
+      {
+        "gen": 15,
+        "episode": 301,
+        "trainScore": 27.67,
+        "primaryGrab": false,
+        "energyJ": 63.37
+      },
+      {
+        "gen": 16,
+        "episode": 321,
+        "trainScore": 27.67,
+        "primaryGrab": false,
+        "energyJ": 63.37
+      },
+      {
+        "gen": 17,
+        "episode": 341,
+        "trainScore": 32.72,
+        "primaryGrab": false,
+        "energyJ": 45.34
+      },
+      {
+        "gen": 18,
+        "episode": 361,
+        "trainScore": 32.72,
+        "primaryGrab": false,
+        "energyJ": 45.34
+      },
+      {
+        "gen": 19,
+        "episode": 381,
+        "trainScore": 68.37,
+        "primaryGrab": true,
+        "energyJ": 84.12
+      },
+      {
+        "gen": 20,
+        "episode": 401,
+        "trainScore": 68.37,
+        "primaryGrab": true,
+        "energyJ": 84.12
+      },
+      {
+        "gen": 21,
+        "episode": 421,
+        "trainScore": 68.37,
+        "primaryGrab": true,
+        "energyJ": 84.12
+      },
+      {
+        "gen": 22,
+        "episode": 441,
+        "trainScore": 68.37,
+        "primaryGrab": true,
+        "energyJ": 84.12
+      },
+      {
+        "gen": 23,
+        "episode": 461,
+        "trainScore": 112.75,
+        "primaryGrab": true,
+        "energyJ": 81.41
+      },
+      {
+        "gen": 24,
+        "episode": 481,
+        "trainScore": 112.75,
+        "primaryGrab": true,
+        "energyJ": 81.41
+      },
+      {
+        "gen": 25,
+        "episode": 501,
+        "trainScore": 113.69,
+        "primaryGrab": false,
+        "energyJ": 129.85
+      },
+      {
+        "gen": 26,
+        "episode": 521,
+        "trainScore": 76.83,
+        "primaryGrab": true,
+        "energyJ": 108.54
+      },
+      {
+        "gen": 27,
+        "episode": 541,
+        "trainScore": 76.83,
+        "primaryGrab": true,
+        "energyJ": 108.54
+      },
+      {
+        "gen": 28,
+        "episode": 561,
+        "trainScore": 88.27,
+        "primaryGrab": true,
+        "energyJ": 109.95
+      },
+      {
+        "gen": 29,
+        "episode": 581,
+        "trainScore": 91.58,
+        "primaryGrab": true,
+        "energyJ": 111.33
+      },
+      {
+        "gen": 30,
+        "episode": 601,
+        "trainScore": 112.35,
+        "primaryGrab": true,
+        "energyJ": 127.35
+      },
+      {
+        "gen": 31,
+        "episode": 621,
+        "trainScore": 112.35,
+        "primaryGrab": true,
+        "energyJ": 127.35
+      },
+      {
+        "gen": 32,
+        "episode": 641,
+        "trainScore": 112.35,
+        "primaryGrab": true,
+        "energyJ": 127.35
+      },
+      {
+        "gen": 33,
+        "episode": 661,
+        "trainScore": 115.24,
+        "primaryGrab": true,
+        "energyJ": 101.12
+      },
+      {
+        "gen": 34,
+        "episode": 681,
+        "trainScore": 115.24,
+        "primaryGrab": true,
+        "energyJ": 101.12
+      },
+      {
+        "gen": 35,
+        "episode": 701,
+        "trainScore": 115.24,
+        "primaryGrab": true,
+        "energyJ": 101.12
+      },
+      {
+        "gen": 36,
+        "episode": 721,
+        "trainScore": 115.96,
+        "primaryGrab": true,
+        "energyJ": 77.54
+      },
+      {
+        "gen": 37,
+        "episode": 741,
+        "trainScore": 115.96,
+        "primaryGrab": true,
+        "energyJ": 77.54
+      },
+      {
+        "gen": 38,
+        "episode": 761,
+        "trainScore": 115.96,
+        "primaryGrab": true,
+        "energyJ": 77.54
+      },
+      {
+        "gen": 39,
+        "episode": 781,
+        "trainScore": 115.96,
+        "primaryGrab": true,
+        "energyJ": 77.54
+      },
+      {
+        "gen": 40,
+        "episode": 801,
+        "trainScore": 116.3,
+        "primaryGrab": true,
+        "energyJ": 82.34
+      },
+      {
+        "gen": 41,
+        "episode": 821,
+        "trainScore": 116.3,
+        "primaryGrab": true,
+        "energyJ": 82.34
+      },
+      {
+        "gen": 42,
+        "episode": 841,
+        "trainScore": 116.36,
+        "primaryGrab": true,
+        "energyJ": 68.78
+      },
+      {
+        "gen": 43,
+        "episode": 861,
+        "trainScore": 116.36,
+        "primaryGrab": true,
+        "energyJ": 68.78
+      },
+      {
+        "gen": 44,
+        "episode": 881,
+        "trainScore": 116.36,
+        "primaryGrab": true,
+        "energyJ": 68.78
+      },
+      {
+        "gen": 45,
+        "episode": 901,
+        "trainScore": 116.36,
+        "primaryGrab": true,
+        "energyJ": 68.78
+      }
+    ],
+    "dnaSparse": [
+      {
+        "gen": 0,
+        "episode": 1,
+        "trainScore": 1.07,
+        "primaryGrab": false,
+        "energyJ": 19.14
+      },
+      {
+        "gen": 1,
+        "episode": 21,
+        "trainScore": 1.07,
+        "primaryGrab": false,
+        "energyJ": 19.14
+      },
+      {
+        "gen": 2,
+        "episode": 41,
+        "trainScore": 1.78,
+        "primaryGrab": false,
+        "energyJ": 53.17
+      },
+      {
+        "gen": 3,
+        "episode": 61,
+        "trainScore": 1.78,
+        "primaryGrab": false,
+        "energyJ": 53.17
+      },
+      {
+        "gen": 4,
+        "episode": 81,
+        "trainScore": 1.78,
+        "primaryGrab": false,
+        "energyJ": 53.17
+      },
+      {
+        "gen": 5,
+        "episode": 101,
+        "trainScore": 1.78,
+        "primaryGrab": false,
+        "energyJ": 53.17
+      },
+      {
+        "gen": 6,
+        "episode": 121,
+        "trainScore": 1.78,
+        "primaryGrab": false,
+        "energyJ": 53.17
+      },
+      {
+        "gen": 7,
+        "episode": 141,
+        "trainScore": 2.6,
+        "primaryGrab": false,
+        "energyJ": 29.81
+      },
+      {
+        "gen": 8,
+        "episode": 161,
+        "trainScore": 2.6,
+        "primaryGrab": false,
+        "energyJ": 29.81
+      },
+      {
+        "gen": 9,
+        "episode": 181,
+        "trainScore": 2.6,
+        "primaryGrab": false,
+        "energyJ": 29.81
+      },
+      {
+        "gen": 10,
+        "episode": 201,
+        "trainScore": 3.33,
+        "primaryGrab": false,
+        "energyJ": 48.61
+      },
+      {
+        "gen": 11,
+        "episode": 221,
+        "trainScore": 3.6,
+        "primaryGrab": false,
+        "energyJ": 38.63
+      },
+      {
+        "gen": 12,
+        "episode": 241,
+        "trainScore": 3.6,
+        "primaryGrab": false,
+        "energyJ": 38.63
+      },
+      {
+        "gen": 13,
+        "episode": 261,
+        "trainScore": 3.6,
+        "primaryGrab": false,
+        "energyJ": 38.63
+      },
+      {
+        "gen": 14,
+        "episode": 281,
+        "trainScore": 3.6,
+        "primaryGrab": false,
+        "energyJ": 38.63
+      },
+      {
+        "gen": 15,
+        "episode": 301,
+        "trainScore": 3.6,
+        "primaryGrab": false,
+        "energyJ": 38.63
+      },
+      {
+        "gen": 16,
+        "episode": 321,
+        "trainScore": 3.6,
+        "primaryGrab": false,
+        "energyJ": 38.63
+      },
+      {
+        "gen": 17,
+        "episode": 341,
+        "trainScore": 3.6,
+        "primaryGrab": false,
+        "energyJ": 38.63
+      },
+      {
+        "gen": 18,
+        "episode": 361,
+        "trainScore": 3.6,
+        "primaryGrab": false,
+        "energyJ": 38.63
+      },
+      {
+        "gen": 19,
+        "episode": 381,
+        "trainScore": 3.65,
+        "primaryGrab": false,
+        "energyJ": 55.39
+      },
+      {
+        "gen": 20,
+        "episode": 401,
+        "trainScore": 3.71,
+        "primaryGrab": false,
+        "energyJ": 43.29
+      },
+      {
+        "gen": 21,
+        "episode": 421,
+        "trainScore": 3.71,
+        "primaryGrab": false,
+        "energyJ": 43.29
+      },
+      {
+        "gen": 22,
+        "episode": 441,
+        "trainScore": 3.71,
+        "primaryGrab": false,
+        "energyJ": 43.29
+      },
+      {
+        "gen": 23,
+        "episode": 461,
+        "trainScore": 3.71,
+        "primaryGrab": false,
+        "energyJ": 43.29
+      },
+      {
+        "gen": 24,
+        "episode": 481,
+        "trainScore": 3.71,
+        "primaryGrab": false,
+        "energyJ": 43.29
+      },
+      {
+        "gen": 25,
+        "episode": 501,
+        "trainScore": 3.71,
+        "primaryGrab": false,
+        "energyJ": 43.29
+      },
+      {
+        "gen": 26,
+        "episode": 521,
+        "trainScore": 3.71,
+        "primaryGrab": false,
+        "energyJ": 43.29
+      },
+      {
+        "gen": 27,
+        "episode": 541,
+        "trainScore": 3.71,
+        "primaryGrab": false,
+        "energyJ": 43.29
+      },
+      {
+        "gen": 28,
+        "episode": 561,
+        "trainScore": 3.71,
+        "primaryGrab": false,
+        "energyJ": 43.29
+      },
+      {
+        "gen": 29,
+        "episode": 581,
+        "trainScore": 3.71,
+        "primaryGrab": false,
+        "energyJ": 43.29
+      },
+      {
+        "gen": 30,
+        "episode": 601,
+        "trainScore": 3.85,
+        "primaryGrab": false,
+        "energyJ": 37.66
+      },
+      {
+        "gen": 31,
+        "episode": 621,
+        "trainScore": 3.85,
+        "primaryGrab": false,
+        "energyJ": 37.66
+      },
+      {
+        "gen": 32,
+        "episode": 641,
+        "trainScore": 3.87,
+        "primaryGrab": false,
+        "energyJ": 44.91
+      },
+      {
+        "gen": 33,
+        "episode": 661,
+        "trainScore": 4.02,
+        "primaryGrab": false,
+        "energyJ": 28.37
+      },
+      {
+        "gen": 34,
+        "episode": 681,
+        "trainScore": 4.02,
+        "primaryGrab": false,
+        "energyJ": 28.37
+      },
+      {
+        "gen": 35,
+        "episode": 701,
+        "trainScore": 4.02,
+        "primaryGrab": false,
+        "energyJ": 28.37
+      },
+      {
+        "gen": 36,
+        "episode": 721,
+        "trainScore": 4.02,
+        "primaryGrab": false,
+        "energyJ": 28.37
+      },
+      {
+        "gen": 37,
+        "episode": 741,
+        "trainScore": 4.02,
+        "primaryGrab": false,
+        "energyJ": 28.37
+      },
+      {
+        "gen": 38,
+        "episode": 761,
+        "trainScore": 4.02,
+        "primaryGrab": false,
+        "energyJ": 28.37
+      },
+      {
+        "gen": 39,
+        "episode": 781,
+        "trainScore": 4.02,
+        "primaryGrab": false,
+        "energyJ": 28.37
+      },
+      {
+        "gen": 40,
+        "episode": 801,
+        "trainScore": 4.02,
+        "primaryGrab": false,
+        "energyJ": 28.37
+      },
+      {
+        "gen": 41,
+        "episode": 821,
+        "trainScore": 4.02,
+        "primaryGrab": false,
+        "energyJ": 28.37
+      },
+      {
+        "gen": 42,
+        "episode": 841,
+        "trainScore": 4.02,
+        "primaryGrab": false,
+        "energyJ": 28.37
+      },
+      {
+        "gen": 43,
+        "episode": 861,
+        "trainScore": 4.02,
+        "primaryGrab": false,
+        "energyJ": 28.37
+      },
+      {
+        "gen": 44,
+        "episode": 881,
+        "trainScore": 4.02,
+        "primaryGrab": false,
+        "energyJ": 28.37
+      },
+      {
+        "gen": 45,
+        "episode": 901,
+        "trainScore": 4.02,
+        "primaryGrab": false,
+        "energyJ": 28.37
+      }
+    ],
+    "mlpSparse": [
+      {
+        "gen": 0,
+        "episode": 1,
+        "trainScore": 0.83,
+        "primaryGrab": false,
+        "energyJ": 22.86
+      },
+      {
+        "gen": 1,
+        "episode": 21,
+        "trainScore": 0.83,
+        "primaryGrab": false,
+        "energyJ": 22.86
+      },
+      {
+        "gen": 2,
+        "episode": 41,
+        "trainScore": 0.83,
+        "primaryGrab": false,
+        "energyJ": 22.86
+      },
+      {
+        "gen": 3,
+        "episode": 61,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 4,
+        "episode": 81,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 5,
+        "episode": 101,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 6,
+        "episode": 121,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 7,
+        "episode": 141,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 8,
+        "episode": 161,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 9,
+        "episode": 181,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 10,
+        "episode": 201,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 11,
+        "episode": 221,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 12,
+        "episode": 241,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 13,
+        "episode": 261,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 14,
+        "episode": 281,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 15,
+        "episode": 301,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 16,
+        "episode": 321,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 17,
+        "episode": 341,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 18,
+        "episode": 361,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 19,
+        "episode": 381,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 20,
+        "episode": 401,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 21,
+        "episode": 421,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 22,
+        "episode": 441,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 23,
+        "episode": 461,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 24,
+        "episode": 481,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 25,
+        "episode": 501,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 26,
+        "episode": 521,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 27,
+        "episode": 541,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 28,
+        "episode": 561,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 29,
+        "episode": 581,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 30,
+        "episode": 601,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 31,
+        "episode": 621,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 32,
+        "episode": 641,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 33,
+        "episode": 661,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 34,
+        "episode": 681,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 35,
+        "episode": 701,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 36,
+        "episode": 721,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 37,
+        "episode": 741,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 38,
+        "episode": 761,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 39,
+        "episode": 781,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 40,
+        "episode": 801,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 41,
+        "episode": 821,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 42,
+        "episode": 841,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 43,
+        "episode": 861,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 44,
+        "episode": 881,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      },
+      {
+        "gen": 45,
+        "episode": 901,
+        "trainScore": 2.22,
+        "primaryGrab": false,
+        "energyJ": 43.47
+      }
+    ],
+    "mlpSpg": [
+      {
+        "gen": 0,
+        "episode": 1,
+        "trainScore": -24.53,
+        "primaryGrab": false,
+        "energyJ": 22.86
+      },
+      {
+        "gen": 1,
+        "episode": 21,
+        "trainScore": -22.97,
+        "primaryGrab": false,
+        "energyJ": 57.99
+      },
+      {
+        "gen": 2,
+        "episode": 41,
+        "trainScore": -15.93,
+        "primaryGrab": false,
+        "energyJ": 59.65
+      },
+      {
+        "gen": 3,
+        "episode": 61,
+        "trainScore": -15.93,
+        "primaryGrab": false,
+        "energyJ": 59.65
+      },
+      {
+        "gen": 4,
+        "episode": 81,
+        "trainScore": -15.93,
+        "primaryGrab": false,
+        "energyJ": 59.65
+      },
+      {
+        "gen": 5,
+        "episode": 101,
+        "trainScore": -15.3,
+        "primaryGrab": false,
+        "energyJ": 75.43
+      },
+      {
+        "gen": 6,
+        "episode": 121,
+        "trainScore": 29.26,
+        "primaryGrab": false,
+        "energyJ": 79.43
+      },
+      {
+        "gen": 7,
+        "episode": 141,
+        "trainScore": 29.26,
+        "primaryGrab": false,
+        "energyJ": 79.43
+      },
+      {
+        "gen": 8,
+        "episode": 161,
+        "trainScore": 30.13,
+        "primaryGrab": false,
+        "energyJ": 83.49
+      },
+      {
+        "gen": 9,
+        "episode": 181,
+        "trainScore": 30.13,
+        "primaryGrab": false,
+        "energyJ": 83.49
+      },
+      {
+        "gen": 10,
+        "episode": 201,
+        "trainScore": 30.13,
+        "primaryGrab": false,
+        "energyJ": 83.49
+      },
+      {
+        "gen": 11,
+        "episode": 221,
+        "trainScore": 16.24,
+        "primaryGrab": true,
+        "energyJ": 103.74
+      },
+      {
+        "gen": 12,
+        "episode": 241,
+        "trainScore": 30.28,
+        "primaryGrab": true,
+        "energyJ": 103.9
+      },
+      {
+        "gen": 13,
+        "episode": 261,
+        "trainScore": 36.45,
+        "primaryGrab": false,
+        "energyJ": 115.14
+      },
+      {
+        "gen": 14,
+        "episode": 281,
+        "trainScore": 36.45,
+        "primaryGrab": false,
+        "energyJ": 115.14
+      },
+      {
+        "gen": 15,
+        "episode": 301,
+        "trainScore": 36.45,
+        "primaryGrab": false,
+        "energyJ": 115.14
+      },
+      {
+        "gen": 16,
+        "episode": 321,
+        "trainScore": 37.52,
+        "primaryGrab": false,
+        "energyJ": 78.99
+      },
+      {
+        "gen": 17,
+        "episode": 341,
+        "trainScore": 37.52,
+        "primaryGrab": false,
+        "energyJ": 78.99
+      },
+      {
+        "gen": 18,
+        "episode": 361,
+        "trainScore": 37.52,
+        "primaryGrab": false,
+        "energyJ": 78.99
+      },
+      {
+        "gen": 19,
+        "episode": 381,
+        "trainScore": 73.53,
+        "primaryGrab": false,
+        "energyJ": 87.88
+      },
+      {
+        "gen": 20,
+        "episode": 401,
+        "trainScore": 73.53,
+        "primaryGrab": false,
+        "energyJ": 87.88
+      },
+      {
+        "gen": 21,
+        "episode": 421,
+        "trainScore": 73.53,
+        "primaryGrab": false,
+        "energyJ": 87.88
+      },
+      {
+        "gen": 22,
+        "episode": 441,
+        "trainScore": 73.53,
+        "primaryGrab": false,
+        "energyJ": 87.88
+      },
+      {
+        "gen": 23,
+        "episode": 461,
+        "trainScore": 89.07,
+        "primaryGrab": false,
+        "energyJ": 105.64
+      },
+      {
+        "gen": 24,
+        "episode": 481,
+        "trainScore": 89.07,
+        "primaryGrab": false,
+        "energyJ": 105.64
+      },
+      {
+        "gen": 25,
+        "episode": 501,
+        "trainScore": 89.07,
+        "primaryGrab": false,
+        "energyJ": 105.64
+      },
+      {
+        "gen": 26,
+        "episode": 521,
+        "trainScore": 89.07,
+        "primaryGrab": false,
+        "energyJ": 105.64
+      },
+      {
+        "gen": 27,
+        "episode": 541,
+        "trainScore": 89.07,
+        "primaryGrab": false,
+        "energyJ": 105.64
+      },
+      {
+        "gen": 28,
+        "episode": 561,
+        "trainScore": 89.07,
+        "primaryGrab": false,
+        "energyJ": 105.64
+      },
+      {
+        "gen": 29,
+        "episode": 581,
+        "trainScore": 90.97,
+        "primaryGrab": false,
+        "energyJ": 83.63
+      },
+      {
+        "gen": 30,
+        "episode": 601,
+        "trainScore": 90.97,
+        "primaryGrab": false,
+        "energyJ": 83.63
+      },
+      {
+        "gen": 31,
+        "episode": 621,
+        "trainScore": 90.97,
+        "primaryGrab": false,
+        "energyJ": 83.63
+      },
+      {
+        "gen": 32,
+        "episode": 641,
+        "trainScore": 90.97,
+        "primaryGrab": false,
+        "energyJ": 83.63
+      },
+      {
+        "gen": 33,
+        "episode": 661,
+        "trainScore": 126.09,
+        "primaryGrab": true,
+        "energyJ": 217.81
+      },
+      {
+        "gen": 34,
+        "episode": 681,
+        "trainScore": 126.09,
+        "primaryGrab": true,
+        "energyJ": 217.81
+      },
+      {
+        "gen": 35,
+        "episode": 701,
+        "trainScore": 126.09,
+        "primaryGrab": true,
+        "energyJ": 217.81
+      },
+      {
+        "gen": 36,
+        "episode": 721,
+        "trainScore": 126.09,
+        "primaryGrab": true,
+        "energyJ": 217.81
+      },
+      {
+        "gen": 37,
+        "episode": 741,
+        "trainScore": 126.09,
+        "primaryGrab": true,
+        "energyJ": 217.81
+      },
+      {
+        "gen": 38,
+        "episode": 761,
+        "trainScore": 126.09,
+        "primaryGrab": true,
+        "energyJ": 217.81
+      },
+      {
+        "gen": 39,
+        "episode": 781,
+        "trainScore": 126.09,
+        "primaryGrab": true,
+        "energyJ": 217.81
+      },
+      {
+        "gen": 40,
+        "episode": 801,
+        "trainScore": 126.09,
+        "primaryGrab": true,
+        "energyJ": 217.81
+      },
+      {
+        "gen": 41,
+        "episode": 821,
+        "trainScore": 126.09,
+        "primaryGrab": true,
+        "energyJ": 217.81
+      },
+      {
+        "gen": 42,
+        "episode": 841,
+        "trainScore": 126.09,
+        "primaryGrab": true,
+        "energyJ": 217.81
+      },
+      {
+        "gen": 43,
+        "episode": 861,
+        "trainScore": 126.09,
+        "primaryGrab": true,
+        "energyJ": 217.81
+      },
+      {
+        "gen": 44,
+        "episode": 881,
+        "trainScore": 126.09,
+        "primaryGrab": true,
+        "energyJ": 217.81
+      },
+      {
+        "gen": 45,
+        "episode": 901,
+        "trainScore": 126.09,
+        "primaryGrab": true,
+        "energyJ": 217.81
+      }
+    ]
+  }
+}
