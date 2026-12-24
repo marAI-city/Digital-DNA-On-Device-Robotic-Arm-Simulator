@@ -25,7 +25,7 @@ Benchmarked against converged heavy baselines trained via closed-loop DAgger (Ta
 |---|---:|---:|---:|---:|---:|---:|
 | **Digital DNA (SPG-NES, W8A32)** | **728** | **2.84 KB / 0.89 KB** | **1.54 K** | **0.0006 ms** | **96% / 90%** | **78% / 87%** |
 | Classical Analytical FSM | 0 | 0 KB | 0.85 K | <0.001 ms | 0% / 0% | 20% / 12% |
-| Heavy MLP-256 (DAgger / BC) | 72.7 K | 284.0 KB / 74.6 KB | 144.4 K | 0.037 ms | 94% / 94% | 73% / 83% |
+| Heavy MLP-256 (DAgger / BC) | 72.7 K | 284.0 KB / 74.6 KB | 144.4 K | 0.037 ms | 94% / 94% | 74% / 83% |
 | Heavy LSTM-128 (DAgger / Seq-BC) | 76.8 K | 300.0 KB / 78.8 KB | 151.6 K | 0.102 ms | 95% / 94% | 78% / 83% |
 | ACT Transformer (0 ms ideal / 4 ms CPU) | 3.12 M | 12.21 MB / 3.20 MB | 4.80 M | 2.10 ms (4 ms) | 93% / 94% | 79→77% / 88→85% |
 | 1D-UNet Diffusion (0 ms ideal) | 1.74 M | 6.80 MB / 1.79 MB | 10.31 M | (0 ms) | 95% / 95% | 80% / 85% |

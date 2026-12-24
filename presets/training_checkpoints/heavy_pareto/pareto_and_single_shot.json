@@ -283,11 +283,11 @@
       "mlp256": {
         "name": "Heavy MLP-256 (72.7K, BC)",
         "delayMs": 0,
-        "nomOk": 73,
-        "nomPct": 73,
+        "nomOk": 74,
+        "nomPct": 74,
         "nomCI": [
-          63.6,
-          80.7
+          64.6,
+          81.6
         ],
         "nomE": 61.37,
         "drOk": 83,

@@ -1,5 +1,5 @@
-- Genotype-to-phenotype 728-parameter neural core co-designed for 21-DoF manipulation.
-- Matches 3.12M ACT and 1.74M diffusion parity at 3,680x smaller INT8 Flash.
-- Avoids 14 ms CPU diffusion latency lag across 5-tier dynamic stress up to 4.8 m/s.
-- Modular 1.8 KB skill bank matches 600 KB-24 MB decluttering across dense K=2..10 clutter.
-- Zero-dependency C99 firmware verifies 3 motor genes in 2,736 B Flash and 96 B SRAM.
+- Compact 728-parameter dual-timescale neural core co-designed for 21-DoF hand control.
+- Achieves accuracy comparable to 3.12M ACT and 1.74M diffusion at 3,680x less INT8 Flash.
+- Runs in under a microsecond, avoiding 14 ms CPU diffusion lag during high-speed catching.
+- Modular 1.8 KB skill bank matches multi-megabyte decluttering across dense K=2..10 clutter.
+- Zero-dependency C99 firmware stores three motor skills in 2,736 B Flash and 96 B SRAM.

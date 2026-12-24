@@ -871,25 +871,22 @@
   "clearCClosedLoopW8A32Parity_n50": {
     "K4": {
       "fp64": {
-        "ok": 41,
+        "ok": 40,
         "n": 50,
-        "pct": 82,
-        "meanCleared": 0.26,
-        "meanE": 125.26
+        "pct": 80,
+        "meanCleared": 0.3
       },
       "fp32": {
         "ok": 37,
         "n": 50,
         "pct": 74,
-        "meanCleared": 0.34,
-        "meanE": 135.9
+        "meanCleared": 0.36
       },
       "w8a32": {
-        "ok": 39,
+        "ok": 37,
         "n": 50,
-        "pct": 78,
-        "meanCleared": 0.26,
-        "meanE": 134.23
+        "pct": 74,
+        "meanCleared": 0.3
       }
     },
     "K8": {
