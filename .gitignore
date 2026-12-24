@@ -20,6 +20,7 @@ presets/training_checkpoints/heavy_pareto/demos/
 presets/training_checkpoints/round3_final/shard_*.json
 # Local editorial reference downloads (not part of open-source codebase)
 jcde-all-templates-and-checklists.zip
+jcde-all-templates-and-checklists/
 ref_JCDE.pdf
 peer_review/
 manuscript/JCDE submission checklist*.docx
