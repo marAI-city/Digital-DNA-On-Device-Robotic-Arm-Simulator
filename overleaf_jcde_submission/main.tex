@@ -81,16 +81,14 @@
 {\small
 Department of Computer Engineering, Hanbat National University, 125 Dongseo-daero, Yuseong-gu, Daejeon 34158, Republic of Korea \\
 \texttt{syjang@hanbat.ac.kr} \\
-% TODO: insert real ORCID for Sooyoung Jang prior to final submission
-\url{https://orcid.org/0000-0000-0000-0000}
+\url{https://orcid.org/0000-0002-6931-9592}
 } \\[1.1em]
 
 {\large Sungpil Woo {\small (Corresponding Author)}} \\
 {\small
 Department of Computer Engineering, Hanbat National University, 125 Dongseo-daero, Yuseong-gu, Daejeon 34158, Republic of Korea \\
 \texttt{woosungpil@hanbat.ac.kr} \\
-% TODO: insert real ORCID for Sungpil Woo prior to final submission
-\url{https://orcid.org/0000-0000-0000-0000}
+\url{https://orcid.org/0000-0002-2561-1356}
 } \\[1.1em]
 
 {\large Ahyun Lee {\small (Corresponding Author)}} \\
@@ -104,7 +102,7 @@ Department of Intelligent Media Engineering, Hanbat National University, 125 Don
 \vspace{0.8em}
 
 \begin{abstract}
-Controlling human-like multi-fingered robotic hands in real time requires fast physical responsiveness alongside reliability under uncertain object motion and clutter. Large neural models for robotics typically rely on millions to billions of parameters and take milliseconds to hundreds of milliseconds per update, limiting high-speed catching and preventing direct execution on low-cost microcontrollers. Conversely, traditional analytical and rule-based controllers run rapidly but struggle when object speed, weight, friction, or clutter varies. This study presents \textit{Digital DNA}, a compact controller design that places a 728-parameter continuous-time neural core (under one kilobyte of read-only memory) atop standard arm-and-hand motion equations. Trained offline via evolutionary search with weight regularization, the core combines rapid millisecond reflexes with slower filtering and short-term memory, and exports directly to standalone C firmware. Across two physics-simulated five-finger benchmarks---catching flying balls and sorting target spheres from cluttered bins---Digital DNA attains success rates comparable to neural baselines hundreds to thousands of times larger while running in under a microsecond without the delay loss seen in iterative diffusion models. In crowded bins, switching between one or two sub-kilobyte motor modules under a slow coordinator restores sorting reliability to the range of multi-megabyte skill libraries.
+Controlling human-like multi-fingered robotic hands in real time requires fast physical responsiveness alongside reliability under uncertain object motion and clutter. Large neural models for robotics typically rely on millions to billions of parameters and take milliseconds to hundreds of milliseconds per update, limiting high-speed catching and preventing direct execution on low-cost microcontrollers. Conversely, traditional analytical and rule-based controllers run rapidly but struggle when object speed, weight, friction, or clutter varies. This study presents \textit{Digital DNA}, a compact controller design that places a 728-parameter continuous-time neural core (912~B Flash) atop standard arm-and-hand motion equations. Trained offline via evolutionary search with weight regularization, the core combines rapid millisecond reflexes with slower filtering and short-term memory, and exports directly to standalone C firmware. Across two physics-simulated five-finger benchmarks---catching flying balls and sorting target spheres from cluttered bins---Digital DNA attains 96\%/78\% accuracy on 100-seed unseen suites, matching much larger neural baselines at $84\times$--$3{,}680\times$ smaller same-precision storage while running in under a microsecond without the delay loss seen in iterative diffusion models. In crowded bins, switching between one or two sub-kilobyte motor modules under a slow coordinator restores sorting reliability to the range of multi-megabyte skill libraries.
 \end{abstract}
 
 \noindent\textbf{Keywords}: computational robotics co-design, dexterous manipulation, continuous-time neural networks, natural evolution strategies, embedded motor control, post-training quantization.
@@ -207,7 +205,7 @@ Task 2 solid bins & Bin~A $(0.56,-0.22,0.24)$~m, Bin~B $(0.56,+0.24,0.24)$~m ($3
 \end{threeparttable}
 \end{table}
 
-To preserve physical fidelity, the simulation prohibits weld constraints, magnetic attachments, kinematic velocity overrides, and artificial paddle geometries. Palm pads, thenar and hypothenar eminences, and all 15 finger capsule segments enforce unilateral MuJoCo contacts against free-body spheres. In the bin-sorting environment, all floors and internal walls of Source Bin~A and Target Bin~B enforce solid collisions with both the spherical objects and all five fingers. For complete transparency regarding simulator modeling boundaries, Table~\ref{tab:plant} and Section~\ref{sec:discussion} document that hand contact elements employ damped compliance, inter-finger self-collision is disabled, and upper arm links omit external bin-wall collision.
+To preserve physical fidelity, the simulation prohibits weld constraints, magnetic attachments, kinematic velocity overrides, and artificial paddle geometries. Palm pads, thenar and hypothenar eminences, and all 15 finger capsule segments enforce unilateral MuJoCo contacts against free-body spheres. In the bin-sorting environment, all floors and internal walls of Source Bin~A, Target Bin~B, and Auxiliary Bin~C enforce solid collisions with both the spherical objects and all five fingers. For complete transparency regarding simulator modeling boundaries, Table~\ref{tab:plant} and Section~\ref{sec:discussion} document that hand contact elements employ damped compliance, inter-finger self-collision is disabled, and upper arm links omit external bin-wall collision.
 
 \subsection{Dual-task dexterous manipulation benchmarks}
 \label{sec:tasks}
@@ -247,7 +245,7 @@ From $\mathbf{o}_t \in [-1,1]^8$, channels $o_{0:2}$ specify bounded 3D Cartesia
   \bm{\tau}_{\text{arm}} = \mathbf{qfrc}_{\text{bias}} + \mathbf{J}_p^\top \mathbf{F}_{\text{imp}} + \bm{\tau}_{\text{posture}},
   \label{eq:arm_torque}
 \end{equation}
-subject to force saturation $\|\mathbf{F}_{\text{imp}}\| \le 295$~N in Task~1 and $\le 175$~N in Task~2. Concurrently, $o_{5:7}$ drive all 15 hand actuators through a continuous five-finger spherical enveloping synergy \citep{santello1998postural} parameterized by closure $c = \text{clip}(0.56(o_5+1), 0, 1.12)$, opposable thumb bias $b_{\text{thumb}}$ ($0.50\,o_6$ in Task~1; $0.45\,o_6$ in Task~2), distal wrap bias $b_{\text{wrap}}$ ($0.45\,o_7$ in Task~1; $0.40\,o_7$ in Task~2), and stiffness scaling $k_h = \text{clip}(0.95 + 0.45\,o_7, 0.55, 1.55)$. Hand torque actuation applies bias-compensated proportional--derivative tracking, $\tau_{\text{hand},i} = \text{clip}(\text{qfrc}_{\text{bias},i} + k_{p,h} k_h (q^*_i(c,b_{\text{thumb}},b_{\text{wrap}}) - q_i) - k_{d,h}\sqrt{k_h}\dot{q}_i, -\tau_{\max,i}, \tau_{\max,i})$, with $k_{p,h}=4.4$~N$\cdot$m/rad, $k_{d,h}=0.30$~N$\cdot$m$\cdot$s/rad, and $\tau_{\max}=4.2$~N$\cdot$m. Holding this observation and actuation scaffolding identical across all seven controllers ensures that performance differences directly reflect neural controller architecture and training.
+subject to force saturation $\|\mathbf{F}_{\text{imp}}\| \le 295$~N in Task~1 and $\le 175$~N in Task~2. Concurrently, $o_{5:7}$ drive all 15 hand actuators through a continuous five-finger spherical enveloping synergy \citep{santello1998postural} parameterized by closure $c = \text{clip}(0.56(o_5+1), 0, 1.12)$, opposable thumb bias $b_{\text{thumb}}$ ($0.50\,o_6$ in Task~1; $0.45\,o_6$ in Task~2), distal wrap bias $b_{\text{wrap}}$ ($0.45\,o_7$ in Task~1; $0.40\,o_7$ in Task~2), and stiffness scaling $k_h = \text{clip}(0.95 + 0.45\,o_7, 0.55, 1.55)$. Hand torque actuation applies bias-compensated proportional--derivative tracking, $\tau_{\text{hand},i} = \text{clip}(\text{qfrc}_{\text{bias},i} + k_{p,h} k_h (q^*_i(c,b_{\text{thumb}},b_{\text{wrap}}) - q_i) - k_{d,h}\sqrt{k_h}\dot{q}_i, -\tau_{\max,i}, \tau_{\max,i})$, with $k_{p,h}=4.4$~N$\cdot$m/rad, $k_{d,h}=0.30$~N$\cdot$m$\cdot$s/rad, and $\tau_{\max}=4.2$~N$\cdot$m. Holding this observation and actuation scaffolding identical across all evaluated controllers ensures that performance differences directly reflect neural controller architecture and training.
 
 \subsection{Dual-timescale continuous-time neural architecture, genotype--phenotype mapping, and stability}
 \label{sec:dna}
@@ -662,7 +660,7 @@ Table~\ref{tab:c99}, Figure~\ref{fig:quant}A, and Figure~\ref{fig:quant}B verify
 \scriptsize
 \begin{tabular}{@{}llrrrrrr@{}}
 \toprule
-\textbf{Task} & \textbf{Precision} & \textbf{Flash} & \textbf{SRAM} & \textbf{Unseen 20} & \textbf{Mean $E$ (J)} & \textbf{Real-500Hz MAE} & \textbf{Native C99 core (x86\_64)} \\
+\textbf{Task} & \textbf{Precision} & \textbf{Flash} & \textbf{SRAM} & \textbf{Unseen acc.} & \textbf{Mean $E$ (J)} & \textbf{Real-500Hz MAE} & \textbf{Native C99 core (x86\_64)} \\
 \midrule
 Task 1 & FP64 (ref.) & 5,824~B & 96 / 200~B & 20/20 (100\%) & 79.72 & 0.0000 & --- \\
 Task 1 & FP32 (C99) & 2,912~B & 96 / 200~B & \textbf{20/20 (100\%)} & 79.72 & 0.0000 & \textbf{0.432~$\mu$s/step} (0.325~$\mu$s idle) \\

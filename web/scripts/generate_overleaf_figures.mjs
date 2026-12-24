@@ -21,10 +21,7 @@ const SUB_DIR = path.join(ROOT, 'overleaf_jcde_submission');
 const OUT_DIR = path.join(SUB_DIR, 'figures');
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
-// Clean old figures and old lowercase graphical_abstract files
-for (const f of fs.readdirSync(OUT_DIR)) {
-  if (f.endsWith('.png') || f.endsWith('.svg')) fs.unlinkSync(path.join(OUT_DIR, f));
-}
+// Preserve existing Round-3 / Pareto figures (fig_arch_compare, fig_ablation, fig_7, fig_8, fig_9)
 for (const old of ['graphical_abstract.png', 'graphical_abstract.pdf']) {
   const p = path.join(SUB_DIR, old);
   if (fs.existsSync(p)) fs.unlinkSync(p);
@@ -69,9 +66,9 @@ const fig1ArchSvg = `<?xml version="1.0" encoding="UTF-8"?>
   <text x="24" y="115" font-size="13.8" fill="#1e293b">• MuJoCo RK4 (dt = 2 ms), solid contact</text>
   <line x1="24" y1="130" x2="324" y2="130" stroke="#cbd5e1" stroke-width="1.2"/>
   <text x="24" y="153" font-size="14.5" font-weight="700" fill="#0f172a">Shared 18D Observation (s_t ∈ ℝ¹⁸)</text>
-  <text x="24" y="176" font-size="13.8" fill="#1e293b">• Noisy 3D vision (0–15 mm σ) &amp; looming</text>
+  <text x="24" y="176" font-size="13.8" fill="#1e293b">• Noisy 3D vision (0–25 mm σ) &amp; looming</text>
   <text x="24" y="198" font-size="13.8" fill="#1e293b">• Joint proprioception &amp; 6-part tactile</text>
-  <text x="24" y="224" font-size="13.2" font-style="italic" fill="#0369a1">Identical interface across all 7 policies</text>
+  <text x="24" y="224" font-size="13.2" font-style="italic" fill="#0369a1">Identical interface across all evaluated policies</text>
 
   <!-- Arrow 1 -> 2 -->
   <line x1="338" y1="126" x2="394" y2="126" stroke="#1e293b" stroke-width="2.4" marker-end="url(#arrDark)"/>
@@ -128,7 +125,7 @@ const fig1ArchSvg = `<?xml version="1.0" encoding="UTF-8"?>
   <text x="24" y="449" font-size="14.5" font-weight="700" fill="#065f46">Zero-Dependency ISO C99 Core</text>
   <text x="24" y="473" font-size="14.2" font-weight="700" fill="#047857">• 912 B W8A32 Flash (2,912 B FP32)</text>
   <text x="24" y="496" font-size="13.8" fill="#0f172a">• 96 B state / 200 B static stack SRAM</text>
-  <text x="24" y="520" font-size="13.8" fill="#0f172a">• Zero malloc · Lossless 100% / 90%</text>
+  <text x="24" y="520" font-size="13.2" fill="#0f172a">• Zero malloc · Accuracy-preserving 100% / 90%</text>
 
   <!-- Arrow 4 -> 2 -->
   <path d="M 338 432 L 382 432 L 382 182 L 394 182" fill="none" stroke="#047857" stroke-width="2.2" stroke-dasharray="5,3" marker-end="url(#arrGreen)"/>
@@ -314,17 +311,18 @@ function buildFig5PanelSvg(bArr, sArr, showEnergy) {
 // Fig 6A & 6B: Border-free individual quantization charts (NO (A)/(B) inside image!)
 // ============================================================================
 function buildFig6PanelSvg(task) {
-  const W = 440, H = 330;
+  const W = 440, H = 342;
   const rows = s3Final.quantRows.filter((r) => r.Task === task);
-  const ml = 58, mr = 16, mt = 26, mb = 64;
+  const ml = 58, mr = 16, mt = 38, mb = 64;
   const cw = W - ml - mr, ch = H - mt - mb;
+  const maxPct = 112;
   let g = `<?xml version="1.0" encoding="UTF-8"?><svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Arial, Helvetica, sans-serif"><rect width="${W}" height="${H}" fill="#ffffff"/>`;
   g += `<line x1="${ml}" y1="${mt}" x2="${ml}" y2="${mt + ch}" stroke="#1e293b" stroke-width="1.4"/>`;
   g += `<line x1="${ml}" y1="${mt + ch}" x2="${ml + cw}" y2="${mt + ch}" stroke="#1e293b" stroke-width="1.4"/>`;
   for (let pct = 0; pct <= 100; pct += 20) {
-    const y = mt + ch - (pct / 100) * ch;
-    if (pct > 0) g += `<line x1="${ml}" y1="${y}" x2="${ml + cw}" y2="${y}" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>`;
-    g += `<text x="${ml - 8}" y="${y + 4.5}" text-anchor="end" font-size="12.5" fill="#1e293b">${pct}%</text>`;
+    const y = mt + ch - (pct / maxPct) * ch;
+    if (pct > 0) g += `<line x1="${ml}" y1="${y.toFixed(1)}" x2="${ml + cw}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="3,3"/>`;
+    g += `<text x="${ml - 8}" y="${(y + 4.5).toFixed(1)}" text-anchor="end" font-size="12.5" fill="#1e293b">${pct}%</text>`;
   }
   const cols = ['#475569', '#0284c7', '#059669'];
   const labels = ['FP64 Ref.', 'FP32 (C99)', 'W8A32 INT8'];
@@ -333,10 +331,10 @@ function buildFig6PanelSvg(task) {
     const v = parsePct(r.Unseen_20);
     const x = ml + i * bw + bw * 0.20;
     const w = bw * 0.60;
-    const h = (v / 100) * ch;
+    const h = (v / maxPct) * ch;
     const y = mt + ch - h;
-    g += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${cols[i]}" rx="3"/>`;
-    g += `<text x="${x + w / 2}" y="${y - 7}" text-anchor="middle" font-size="13.5" font-weight="700" fill="${cols[i]}">${v.toFixed(0)}%</text>`;
+    g += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${cols[i]}" rx="3"/>`;
+    g += `<text x="${(x + w / 2).toFixed(1)}" y="${(y - 8).toFixed(1)}" text-anchor="middle" font-size="13.5" font-weight="700" fill="${cols[i]}">${v.toFixed(0)}%</text>`;
     g += `<text x="${x + w / 2}" y="${mt + ch + 19}" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">${labels[i]}</text>`;
     g += `<text x="${x + w / 2}" y="${mt + ch + 37}" text-anchor="middle" font-size="12" fill="#334155">${r.FlashBytes.toLocaleString()} B Flash</text>`;
     g += `<text x="${x + w / 2}" y="${mt + ch + 53}" text-anchor="middle" font-size="11.5" fill="#64748b">96 B State SRAM</text>`;
@@ -435,7 +433,7 @@ const graphicalAbstractHtml = `<!doctype html>
     </div>
     <div class="flash-card">
       <div class="flash-h">912 B W8A32 Flash</div>
-      <div class="flash-s">96 B State SRAM · Lossless C99 Firmware</div>
+      <div class="flash-s">96 B State SRAM · Verified ISO C99 Firmware</div>
     </div>
     <div class="note-box">
       Sub-kilobyte embedded motor control paired with high-level semantic planning
@@ -484,8 +482,8 @@ const renderList = [
   { out: path.join(OUT_DIR, 'fig_4_B.png'), html: `<!doctype html><html><body style="margin:0;padding:0;background:#fff;">${buildFig4PanelSvg('bin_sorting')}</body></html>`, w: 450, h: 350, dpr: 4 },
   { out: path.join(OUT_DIR, 'fig_5_A.png'), html: `<!doctype html><html><body style="margin:0;padding:0;background:#fff;">${buildFig5PanelSvg(revRep.hierLatency.baseball, revRep.hierLatency.bin_sorting, false)}</body></html>`, w: 450, h: 356, dpr: 4 },
   { out: path.join(OUT_DIR, 'fig_5_B.png'), html: `<!doctype html><html><body style="margin:0;padding:0;background:#fff;">${buildFig5PanelSvg(base7.latencySensitivity, bin7.latencySensitivity, true)}</body></html>`, w: 450, h: 356, dpr: 4 },
-  { out: path.join(OUT_DIR, 'fig_6_A.png'), html: `<!doctype html><html><body style="margin:0;padding:0;background:#fff;">${buildFig6PanelSvg('baseball')}</body></html>`, w: 440, h: 330, dpr: 4 },
-  { out: path.join(OUT_DIR, 'fig_6_B.png'), html: `<!doctype html><html><body style="margin:0;padding:0;background:#fff;">${buildFig6PanelSvg('bin_sorting')}</body></html>`, w: 440, h: 330, dpr: 4 },
+  { out: path.join(OUT_DIR, 'fig_6_A.png'), html: `<!doctype html><html><body style="margin:0;padding:0;background:#fff;">${buildFig6PanelSvg('baseball')}</body></html>`, w: 440, h: 342, dpr: 4 },
+  { out: path.join(OUT_DIR, 'fig_6_B.png'), html: `<!doctype html><html><body style="margin:0;padding:0;background:#fff;">${buildFig6PanelSvg('bin_sorting')}</body></html>`, w: 440, h: 342, dpr: 4 },
   { out: path.join(SUB_DIR, 'Graphical_abstract.png'), html: graphicalAbstractHtml, w: 1250, h: 500, dpr: 2, pdfOut: path.join(SUB_DIR, 'Graphical_abstract.pdf') }
 ];
 

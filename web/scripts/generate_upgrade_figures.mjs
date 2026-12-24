@@ -141,7 +141,7 @@ function buildTask1ScalingSvg() {
   const W = 920, H = 418;
   const x0 = 84, x1 = 890, yTop = 28, yBot = 290;
   const series = [
-    { key: 'dna', name: 'Digital DNA (912 B, 0.58 µs)', col: '#0284c7', dash: '', w: 3.4 },
+    { key: 'dna', name: 'Digital DNA (912 B, 0.70 µs)', col: '#0284c7', dash: '', w: 3.4 },
     { key: 'lstm128', name: 'LSTM-128 (300 KB)', col: '#7c3aed', dash: '8,4', w: 2.3 },
     { key: 'mlp256', name: 'MLP-256 (284 KB)', col: '#64748b', dash: '4,4', w: 2.2 },
     { key: 'act_real', name: 'ACT 3.12M (4 ms CPU)', col: '#047857', dash: '', w: 2.3 },
@@ -193,7 +193,7 @@ function buildTask1ScalingSvg() {
   }
 
   svg += `<text x="${(x0 + x1) / 2}" y="${yBot + 66}" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Progressive Dynamic Stress Tier (Speed, Spin, &amp; Visual Noise)</text>
-  <text x="24" y="${(yTop + yBot) / 2}" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a" transform="rotate(-90 24 ${(yTop + yBot) / 2})">Unseen Catch Success (%, n = 100 / tier)</text>`;
+  <text x="24" y="${(yTop + yBot) / 2}" text-anchor="middle" font-size="15.5" font-weight="700" fill="#0f172a" transform="rotate(-90 24 ${(yTop + yBot) / 2})">Unseen Catch Success (%, n = 100)</text>`;
 
   // 2-row x 3-col bottom legend with large readable print text
   series.forEach((s, idx) => {
