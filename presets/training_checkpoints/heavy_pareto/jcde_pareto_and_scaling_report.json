@@ -1,0 +1,1791 @@
+{
+  "generatedAt": "2026-12-23T23:22:30.096Z",
+  "heavyMeta": {
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "tasks": {
+      "baseball": {
+        "demos": 400,
+        "total_steps": 370000,
+        "models": {
+          "mlp256": {
+            "params": 72712,
+            "fp32_kb": 284.03,
+            "int8_kb": 74.56,
+            "flops_per_query": 144384,
+            "lat_cpu1_ms": 0.028,
+            "lat_cpu4_ms": 0.084,
+            "lat_gpu_ms": 0.092
+          },
+          "lstm128": {
+            "params": 76808,
+            "fp32_kb": 300.03,
+            "int8_kb": 78.76,
+            "flops_per_query": 151552,
+            "lat_cpu1_ms": 0.1,
+            "lat_cpu4_ms": 0.183,
+            "lat_gpu_ms": 0.139
+          },
+          "act_tf": {
+            "params": 3124808,
+            "fp32_kb": 12206.28,
+            "int8_kb": 3204.15,
+            "flops_per_query": 38400000,
+            "lat_cpu1_ms": 2.105,
+            "lat_cpu4_ms": 3.076,
+            "lat_gpu_ms": 2.298
+          },
+          "diffusion1d": {
+            "params": 1741576,
+            "fp32_kb": 6803.03,
+            "int8_kb": 1785.8,
+            "flops_per_query": 165000000,
+            "lat_cpu1_ms": 13.174,
+            "lat_cpu4_ms": 23.791,
+            "lat_gpu_ms": 33.788
+          }
+        }
+      },
+      "bin_sorting": {
+        "demos": 398,
+        "total_steps": 438198,
+        "models": {
+          "mlp256": {
+            "params": 72712,
+            "fp32_kb": 284.03,
+            "int8_kb": 74.56,
+            "flops_per_query": 144384,
+            "lat_cpu1_ms": 0.045,
+            "lat_cpu4_ms": 0.129,
+            "lat_gpu_ms": 0.171
+          },
+          "lstm128": {
+            "params": 76808,
+            "fp32_kb": 300.03,
+            "int8_kb": 78.76,
+            "flops_per_query": 151552,
+            "lat_cpu1_ms": 0.104,
+            "lat_cpu4_ms": 0.186,
+            "lat_gpu_ms": 0.229
+          },
+          "act_tf": {
+            "params": 3124808,
+            "fp32_kb": 12206.28,
+            "int8_kb": 3204.15,
+            "flops_per_query": 38400000,
+            "lat_cpu1_ms": 2.095,
+            "lat_cpu4_ms": 3.125,
+            "lat_gpu_ms": 2.032
+          },
+          "diffusion1d": {
+            "params": 1741576,
+            "fp32_kb": 6803.03,
+            "int8_kb": 1785.8,
+            "flops_per_query": 165000000,
+            "lat_cpu1_ms": 13.555,
+            "lat_cpu4_ms": 27.46,
+            "lat_gpu_ms": 31.847
+          }
+        }
+      }
+    }
+  },
+  "injectedCpu1TLatenciesMs": {
+    "act_T1": 4,
+    "diff_T1": 14,
+    "act_T2": 4,
+    "diff_T2": 14
+  },
+  "paretoFrontier_n100": {
+    "baseball": {
+      "dna": {
+        "name": "Digital DNA (728p, 912 B W8A32)",
+        "delayMs": 0,
+        "nomOk": 96,
+        "nomPct": 96,
+        "nomCI": [
+          90.2,
+          98.4
+        ],
+        "nomE": 84.01,
+        "drOk": 90,
+        "drPct": 90,
+        "drCI": [
+          82.6,
+          94.5
+        ],
+        "drE": 102.79,
+        "mcnemarNomVsDna": 1,
+        "mcnemarDrVsDna": 1
+      },
+      "mlp256": {
+        "name": "Heavy MLP-256 (72.7K, BC)",
+        "delayMs": 0,
+        "nomOk": 94,
+        "nomPct": 94,
+        "nomCI": [
+          87.5,
+          97.2
+        ],
+        "nomE": 84.17,
+        "drOk": 94,
+        "drPct": 94,
+        "drCI": [
+          87.5,
+          97.2
+        ],
+        "drE": 102.68,
+        "mcnemarNomVsDna": 0.5,
+        "mcnemarDrVsDna": 0.219
+      },
+      "lstm128": {
+        "name": "Heavy LSTM-128 (76.8K, Seq-BC)",
+        "delayMs": 0,
+        "nomOk": 95,
+        "nomPct": 95,
+        "nomCI": [
+          88.8,
+          97.8
+        ],
+        "nomE": 84.14,
+        "drOk": 94,
+        "drPct": 94,
+        "drCI": [
+          87.5,
+          97.2
+        ],
+        "drE": 102.36,
+        "mcnemarNomVsDna": 1,
+        "mcnemarDrVsDna": 0.219
+      },
+      "act_0ms": {
+        "name": "ACT Transformer (3.12M, 0 ms ideal)",
+        "delayMs": 0,
+        "nomOk": 93,
+        "nomPct": 93,
+        "nomCI": [
+          86.3,
+          96.6
+        ],
+        "nomE": 83.97,
+        "drOk": 94,
+        "drPct": 94,
+        "drCI": [
+          87.5,
+          97.2
+        ],
+        "drE": 97.82,
+        "mcnemarNomVsDna": 0.25,
+        "mcnemarDrVsDna": 0.125
+      },
+      "act_real": {
+        "name": "ACT Transformer (3.12M, 4 ms CPU)",
+        "delayMs": 0,
+        "nomOk": 93,
+        "nomPct": 93,
+        "nomCI": [
+          86.3,
+          96.6
+        ],
+        "nomE": 83.85,
+        "drOk": 94,
+        "drPct": 94,
+        "drCI": [
+          87.5,
+          97.2
+        ],
+        "drE": 96.97,
+        "mcnemarNomVsDna": 0.25,
+        "mcnemarDrVsDna": 0.125
+      },
+      "diff_0ms": {
+        "name": "1D-UNet Diffusion (1.74M, 0 ms ideal)",
+        "delayMs": 0,
+        "nomOk": 95,
+        "nomPct": 95,
+        "nomCI": [
+          88.8,
+          97.8
+        ],
+        "nomE": 83.84,
+        "drOk": 95,
+        "drPct": 95,
+        "drCI": [
+          88.8,
+          97.8
+        ],
+        "drE": 97.39,
+        "mcnemarNomVsDna": 1,
+        "mcnemarDrVsDna": 0.0625
+      },
+      "diff_real": {
+        "name": "1D-UNet Diffusion (1.74M, 14 ms CPU)",
+        "delayMs": 0,
+        "nomOk": 88,
+        "nomPct": 88,
+        "nomCI": [
+          80.2,
+          93
+        ],
+        "nomE": 83.8,
+        "drOk": 87,
+        "drPct": 87,
+        "drCI": [
+          79,
+          92.2
+        ],
+        "drE": 96.86,
+        "mcnemarNomVsDna": 0.0215,
+        "mcnemarDrVsDna": 0.581
+      }
+    },
+    "bin_sorting": {
+      "dna": {
+        "name": "Digital DNA (728p, 912 B W8A32)",
+        "delayMs": 0,
+        "nomOk": 78,
+        "nomPct": 78,
+        "nomCI": [
+          68.9,
+          85
+        ],
+        "nomE": 64.91,
+        "drOk": 87,
+        "drPct": 87,
+        "drCI": [
+          79,
+          92.2
+        ],
+        "drE": 70.8,
+        "mcnemarNomVsDna": 1,
+        "mcnemarDrVsDna": 1
+      },
+      "fsm": {
+        "name": "Classical Analytical FSM (0p)",
+        "delayMs": 0,
+        "nomOk": 20,
+        "nomPct": 20,
+        "nomCI": [
+          13.3,
+          28.9
+        ],
+        "nomE": 76.36,
+        "drOk": 12,
+        "drPct": 12,
+        "drCI": [
+          7,
+          19.8
+        ],
+        "drE": 77.69,
+        "mcnemarNomVsDna": 8.47e-16,
+        "mcnemarDrVsDna": 1.05e-20
+      },
+      "mlp256": {
+        "name": "Heavy MLP-256 (72.7K, BC)",
+        "delayMs": 0,
+        "nomOk": 73,
+        "nomPct": 73,
+        "nomCI": [
+          63.6,
+          80.7
+        ],
+        "nomE": 61.37,
+        "drOk": 83,
+        "drPct": 83,
+        "drCI": [
+          74.5,
+          89.1
+        ],
+        "drE": 64.39,
+        "mcnemarNomVsDna": 0.18,
+        "mcnemarDrVsDna": 0.388
+      },
+      "lstm128": {
+        "name": "Heavy LSTM-128 (76.8K, Seq-BC)",
+        "delayMs": 0,
+        "nomOk": 78,
+        "nomPct": 78,
+        "nomCI": [
+          68.9,
+          85
+        ],
+        "nomE": 65.25,
+        "drOk": 83,
+        "drPct": 83,
+        "drCI": [
+          74.5,
+          89.1
+        ],
+        "drE": 63.91,
+        "mcnemarNomVsDna": 1,
+        "mcnemarDrVsDna": 0.481
+      },
+      "act_0ms": {
+        "name": "ACT Transformer (3.12M, 0 ms ideal)",
+        "delayMs": 0,
+        "nomOk": 79,
+        "nomPct": 79,
+        "nomCI": [
+          70,
+          85.8
+        ],
+        "nomE": 64.79,
+        "drOk": 88,
+        "drPct": 88,
+        "drCI": [
+          80.2,
+          93
+        ],
+        "drE": 65.3,
+        "mcnemarNomVsDna": 1,
+        "mcnemarDrVsDna": 1
+      },
+      "act_real": {
+        "name": "ACT Transformer (3.12M, 4 ms CPU)",
+        "delayMs": 0,
+        "nomOk": 77,
+        "nomPct": 77,
+        "nomCI": [
+          67.8,
+          84.2
+        ],
+        "nomE": 64.01,
+        "drOk": 85,
+        "drPct": 85,
+        "drCI": [
+          76.7,
+          90.7
+        ],
+        "drE": 65.45,
+        "mcnemarNomVsDna": 1,
+        "mcnemarDrVsDna": 0.774
+      },
+      "diff_0ms": {
+        "name": "1D-UNet Diffusion (1.74M, 0 ms ideal)",
+        "delayMs": 0,
+        "nomOk": 80,
+        "nomPct": 80,
+        "nomCI": [
+          71.1,
+          86.7
+        ],
+        "nomE": 65.31,
+        "drOk": 85,
+        "drPct": 85,
+        "drCI": [
+          76.7,
+          90.7
+        ],
+        "drE": 64.38,
+        "mcnemarNomVsDna": 0.625,
+        "mcnemarDrVsDna": 0.774
+      },
+      "diff_real": {
+        "name": "1D-UNet Diffusion (1.74M, 14 ms CPU)",
+        "delayMs": 0,
+        "nomOk": 79,
+        "nomPct": 79,
+        "nomCI": [
+          70,
+          85.8
+        ],
+        "nomE": 64.62,
+        "drOk": 79,
+        "drPct": 79,
+        "drCI": [
+          70,
+          85.8
+        ],
+        "drE": 63.55,
+        "mcnemarNomVsDna": 1,
+        "mcnemarDrVsDna": 0.115
+      }
+    }
+  },
+  "task1DynamicScaling_n100": [
+    {
+      "tier": 1,
+      "label": "Tier 1 (Nominal)",
+      "dna": {
+        "ok": 92,
+        "pct": 92,
+        "ci": [
+          85,
+          95.9
+        ],
+        "meanE": 81.89
+      },
+      "mlp256": {
+        "ok": 93,
+        "pct": 93,
+        "ci": [
+          86.3,
+          96.6
+        ],
+        "meanE": 81.93
+      },
+      "lstm128": {
+        "ok": 91,
+        "pct": 91,
+        "ci": [
+          83.8,
+          95.2
+        ],
+        "meanE": 81.64
+      },
+      "act_0ms": {
+        "ok": 92,
+        "pct": 92,
+        "ci": [
+          85,
+          95.9
+        ],
+        "meanE": 81.71
+      },
+      "act_real": {
+        "ok": 91,
+        "pct": 91,
+        "ci": [
+          83.8,
+          95.2
+        ],
+        "meanE": 81.51
+      },
+      "diff_0ms": {
+        "ok": 92,
+        "pct": 92,
+        "ci": [
+          85,
+          95.9
+        ],
+        "meanE": 81.41
+      },
+      "diff_real": {
+        "ok": 87,
+        "pct": 87,
+        "ci": [
+          79,
+          92.2
+        ],
+        "meanE": 81.06
+      }
+    },
+    {
+      "tier": 2,
+      "label": "Tier 2 (Fast Curve)",
+      "dna": {
+        "ok": 88,
+        "pct": 88,
+        "ci": [
+          80.2,
+          93
+        ],
+        "meanE": 80.43
+      },
+      "mlp256": {
+        "ok": 92,
+        "pct": 92,
+        "ci": [
+          85,
+          95.9
+        ],
+        "meanE": 80.04
+      },
+      "lstm128": {
+        "ok": 93,
+        "pct": 93,
+        "ci": [
+          86.3,
+          96.6
+        ],
+        "meanE": 80.25
+      },
+      "act_0ms": {
+        "ok": 91,
+        "pct": 91,
+        "ci": [
+          83.8,
+          95.2
+        ],
+        "meanE": 77.64
+      },
+      "act_real": {
+        "ok": 87,
+        "pct": 87,
+        "ci": [
+          79,
+          92.2
+        ],
+        "meanE": 77.1
+      },
+      "diff_0ms": {
+        "ok": 91,
+        "pct": 91,
+        "ci": [
+          83.8,
+          95.2
+        ],
+        "meanE": 77
+      },
+      "diff_real": {
+        "ok": 81,
+        "pct": 81,
+        "ci": [
+          72.2,
+          87.5
+        ],
+        "meanE": 75.84
+      }
+    },
+    {
+      "tier": 3,
+      "label": "Tier 3 (High-Speed)",
+      "dna": {
+        "ok": 92,
+        "pct": 92,
+        "ci": [
+          85,
+          95.9
+        ],
+        "meanE": 70.98
+      },
+      "mlp256": {
+        "ok": 94,
+        "pct": 94,
+        "ci": [
+          87.5,
+          97.2
+        ],
+        "meanE": 70.29
+      },
+      "lstm128": {
+        "ok": 95,
+        "pct": 95,
+        "ci": [
+          88.8,
+          97.8
+        ],
+        "meanE": 70.76
+      },
+      "act_0ms": {
+        "ok": 90,
+        "pct": 90,
+        "ci": [
+          82.6,
+          94.5
+        ],
+        "meanE": 67.48
+      },
+      "act_real": {
+        "ok": 88,
+        "pct": 88,
+        "ci": [
+          80.2,
+          93
+        ],
+        "meanE": 66.97
+      },
+      "diff_0ms": {
+        "ok": 89,
+        "pct": 89,
+        "ci": [
+          81.4,
+          93.7
+        ],
+        "meanE": 66.4
+      },
+      "diff_real": {
+        "ok": 82,
+        "pct": 82,
+        "ci": [
+          73.3,
+          88.3
+        ],
+        "meanE": 65.45
+      }
+    },
+    {
+      "tier": 4,
+      "label": "Tier 4 (Extreme)",
+      "dna": {
+        "ok": 89,
+        "pct": 89,
+        "ci": [
+          81.4,
+          93.7
+        ],
+        "meanE": 70.2
+      },
+      "mlp256": {
+        "ok": 91,
+        "pct": 91,
+        "ci": [
+          83.8,
+          95.2
+        ],
+        "meanE": 69.77
+      },
+      "lstm128": {
+        "ok": 93,
+        "pct": 93,
+        "ci": [
+          86.3,
+          96.6
+        ],
+        "meanE": 70.15
+      },
+      "act_0ms": {
+        "ok": 90,
+        "pct": 90,
+        "ci": [
+          82.6,
+          94.5
+        ],
+        "meanE": 65.55
+      },
+      "act_real": {
+        "ok": 90,
+        "pct": 90,
+        "ci": [
+          82.6,
+          94.5
+        ],
+        "meanE": 65.02
+      },
+      "diff_0ms": {
+        "ok": 88,
+        "pct": 88,
+        "ci": [
+          80.2,
+          93
+        ],
+        "meanE": 64.29
+      },
+      "diff_real": {
+        "ok": 82,
+        "pct": 82,
+        "ci": [
+          73.3,
+          88.3
+        ],
+        "meanE": 63.65
+      }
+    },
+    {
+      "tier": 5,
+      "label": "Tier 5 (Limit)",
+      "dna": {
+        "ok": 84,
+        "pct": 84,
+        "ci": [
+          75.6,
+          89.9
+        ],
+        "meanE": 68.13
+      },
+      "mlp256": {
+        "ok": 78,
+        "pct": 78,
+        "ci": [
+          68.9,
+          85
+        ],
+        "meanE": 68.12
+      },
+      "lstm128": {
+        "ok": 79,
+        "pct": 79,
+        "ci": [
+          70,
+          85.8
+        ],
+        "meanE": 68.1
+      },
+      "act_0ms": {
+        "ok": 78,
+        "pct": 78,
+        "ci": [
+          68.9,
+          85
+        ],
+        "meanE": 63.12
+      },
+      "act_real": {
+        "ok": 79,
+        "pct": 79,
+        "ci": [
+          70,
+          85.8
+        ],
+        "meanE": 62.37
+      },
+      "diff_0ms": {
+        "ok": 78,
+        "pct": 78,
+        "ci": [
+          68.9,
+          85
+        ],
+        "meanE": 61.64
+      },
+      "diff_real": {
+        "ok": 78,
+        "pct": 78,
+        "ci": [
+          68.9,
+          85
+        ],
+        "meanE": 61.08
+      }
+    }
+  ],
+  "task2ClutterSingleShot_n100": [
+    {
+      "K": 2,
+      "dna": {
+        "ok": 77,
+        "n": 100,
+        "pct": 77,
+        "ci": [
+          67.8,
+          84.2
+        ],
+        "meanE": 62.75,
+        "redDisturbPct": 5
+      },
+      "mlp256": {
+        "ok": 69,
+        "n": 100,
+        "pct": 69,
+        "ci": [
+          59.4,
+          77.2
+        ],
+        "meanE": 57.3,
+        "redDisturbPct": 2
+      },
+      "lstm128": {
+        "ok": 79,
+        "n": 100,
+        "pct": 79,
+        "ci": [
+          70,
+          85.8
+        ],
+        "meanE": 61.31,
+        "redDisturbPct": 3
+      },
+      "act_0ms": {
+        "ok": 78,
+        "n": 100,
+        "pct": 78,
+        "ci": [
+          68.9,
+          85
+        ],
+        "meanE": 61.22,
+        "redDisturbPct": 4
+      },
+      "diff_0ms": {
+        "ok": 80,
+        "n": 100,
+        "pct": 80,
+        "ci": [
+          71.1,
+          86.7
+        ],
+        "meanE": 61.69,
+        "redDisturbPct": 5
+      },
+      "fsm": {
+        "ok": 21,
+        "n": 100,
+        "pct": 21,
+        "ci": [
+          14.2,
+          30
+        ],
+        "meanE": 74.91,
+        "redDisturbPct": 0
+      }
+    },
+    {
+      "K": 4,
+      "dna": {
+        "ok": 50,
+        "n": 100,
+        "pct": 50,
+        "ci": [
+          40.4,
+          59.6
+        ],
+        "meanE": 55.65,
+        "redDisturbPct": 24
+      },
+      "mlp256": {
+        "ok": 47,
+        "n": 100,
+        "pct": 47,
+        "ci": [
+          37.5,
+          56.7
+        ],
+        "meanE": 51.3,
+        "redDisturbPct": 24
+      },
+      "lstm128": {
+        "ok": 58,
+        "n": 100,
+        "pct": 58,
+        "ci": [
+          48.2,
+          67.2
+        ],
+        "meanE": 56.72,
+        "redDisturbPct": 19
+      },
+      "act_0ms": {
+        "ok": 45,
+        "n": 100,
+        "pct": 45,
+        "ci": [
+          35.6,
+          54.8
+        ],
+        "meanE": 54.82,
+        "redDisturbPct": 26
+      },
+      "diff_0ms": {
+        "ok": 57,
+        "n": 100,
+        "pct": 57,
+        "ci": [
+          47.2,
+          66.3
+        ],
+        "meanE": 57.97,
+        "redDisturbPct": 22
+      },
+      "fsm": {
+        "ok": 16,
+        "n": 100,
+        "pct": 16,
+        "ci": [
+          10.1,
+          24.4
+        ],
+        "meanE": 76.05,
+        "redDisturbPct": 0
+      }
+    },
+    {
+      "K": 6,
+      "dna": {
+        "ok": 11,
+        "n": 100,
+        "pct": 11,
+        "ci": [
+          6.3,
+          18.6
+        ],
+        "meanE": 41.85,
+        "redDisturbPct": 32
+      },
+      "mlp256": {
+        "ok": 11,
+        "n": 100,
+        "pct": 11,
+        "ci": [
+          6.3,
+          18.6
+        ],
+        "meanE": 38.76,
+        "redDisturbPct": 35
+      },
+      "lstm128": {
+        "ok": 14,
+        "n": 100,
+        "pct": 14,
+        "ci": [
+          8.5,
+          22.1
+        ],
+        "meanE": 40.68,
+        "redDisturbPct": 26
+      },
+      "act_0ms": {
+        "ok": 14,
+        "n": 100,
+        "pct": 14,
+        "ci": [
+          8.5,
+          22.1
+        ],
+        "meanE": 37.74,
+        "redDisturbPct": 32
+      },
+      "diff_0ms": {
+        "ok": 13,
+        "n": 100,
+        "pct": 13,
+        "ci": [
+          7.8,
+          21
+        ],
+        "meanE": 40.35,
+        "redDisturbPct": 35
+      },
+      "fsm": {
+        "ok": 4,
+        "n": 100,
+        "pct": 4,
+        "ci": [
+          1.6,
+          9.8
+        ],
+        "meanE": 78.08,
+        "redDisturbPct": 1
+      }
+    },
+    {
+      "K": 8,
+      "dna": {
+        "ok": 10,
+        "n": 100,
+        "pct": 10,
+        "ci": [
+          5.5,
+          17.4
+        ],
+        "meanE": 43.19,
+        "redDisturbPct": 36
+      },
+      "mlp256": {
+        "ok": 5,
+        "n": 100,
+        "pct": 5,
+        "ci": [
+          2.2,
+          11.2
+        ],
+        "meanE": 34.35,
+        "redDisturbPct": 44
+      },
+      "lstm128": {
+        "ok": 7,
+        "n": 100,
+        "pct": 7,
+        "ci": [
+          3.4,
+          13.7
+        ],
+        "meanE": 35.64,
+        "redDisturbPct": 40
+      },
+      "act_0ms": {
+        "ok": 8,
+        "n": 100,
+        "pct": 8,
+        "ci": [
+          4.1,
+          15
+        ],
+        "meanE": 40.87,
+        "redDisturbPct": 46
+      },
+      "diff_0ms": {
+        "ok": 5,
+        "n": 100,
+        "pct": 5,
+        "ci": [
+          2.2,
+          11.2
+        ],
+        "meanE": 39.12,
+        "redDisturbPct": 50
+      },
+      "fsm": {
+        "ok": 2,
+        "n": 100,
+        "pct": 2,
+        "ci": [
+          0.6,
+          7
+        ],
+        "meanE": 79.98,
+        "redDisturbPct": 4
+      }
+    },
+    {
+      "K": 10,
+      "dna": {
+        "ok": 3,
+        "n": 100,
+        "pct": 3,
+        "ci": [
+          1,
+          8.5
+        ],
+        "meanE": 38.34,
+        "redDisturbPct": 45
+      },
+      "mlp256": {
+        "ok": 2,
+        "n": 100,
+        "pct": 2,
+        "ci": [
+          0.6,
+          7
+        ],
+        "meanE": 26.66,
+        "redDisturbPct": 27
+      },
+      "lstm128": {
+        "ok": 1,
+        "n": 100,
+        "pct": 1,
+        "ci": [
+          0.2,
+          5.4
+        ],
+        "meanE": 28.9,
+        "redDisturbPct": 33
+      },
+      "act_0ms": {
+        "ok": 5,
+        "n": 100,
+        "pct": 5,
+        "ci": [
+          2.2,
+          11.2
+        ],
+        "meanE": 34.69,
+        "redDisturbPct": 32
+      },
+      "diff_0ms": {
+        "ok": 5,
+        "n": 100,
+        "pct": 5,
+        "ci": [
+          2.2,
+          11.2
+        ],
+        "meanE": 33.71,
+        "redDisturbPct": 39
+      },
+      "fsm": {
+        "ok": 1,
+        "n": 100,
+        "pct": 1,
+        "ci": [
+          0.2,
+          5.4
+        ],
+        "meanE": 82.61,
+        "redDisturbPct": 11
+      }
+    }
+  ],
+  "task2ClutterBinCDeclutter_n60": [
+    {
+      "K": 2,
+      "dnaSingleShot50Pct": 80,
+      "dna_1gene_912B": {
+        "label": "Digital DNA 1-Gene (912 B)",
+        "flashB": 912,
+        "ok": 43,
+        "n": 50,
+        "pct": 86,
+        "ci": [
+          73.8,
+          93
+        ],
+        "strictOk": 42,
+        "strictPct": 84,
+        "meanCleared": 0,
+        "meanTimeS": 2.86,
+        "meanE": 81.39,
+        "mcnemarVsDnaSingleShot": 0.25
+      },
+      "mlp256_1skill": {
+        "label": "Heavy MLP-256 1-Skill (284.0 KB)",
+        "flashB": 290848,
+        "ok": 43,
+        "n": 50,
+        "pct": 86,
+        "ci": [
+          73.8,
+          93
+        ],
+        "strictOk": 43,
+        "strictPct": 86,
+        "meanCleared": 0,
+        "meanTimeS": 3.77,
+        "meanE": 93.78,
+        "mcnemarVsDnaSingleShot": 0.453
+      },
+      "lstm128_1skill": {
+        "label": "Heavy LSTM-128 1-Skill (300.0 KB)",
+        "flashB": 307232,
+        "ok": 42,
+        "n": 50,
+        "pct": 84,
+        "ci": [
+          71.5,
+          91.7
+        ],
+        "strictOk": 42,
+        "strictPct": 84,
+        "meanCleared": 0,
+        "meanTimeS": 3.16,
+        "meanE": 83.24,
+        "mcnemarVsDnaSingleShot": 0.625
+      },
+      "act_1skill": {
+        "label": "ACT Transformer 1-Skill (12.21 MB)",
+        "flashB": 12499232,
+        "ok": 43,
+        "n": 50,
+        "pct": 86,
+        "ci": [
+          73.8,
+          93
+        ],
+        "strictOk": 43,
+        "strictPct": 86,
+        "meanCleared": 0.02,
+        "meanTimeS": 3.17,
+        "meanE": 84.51,
+        "mcnemarVsDnaSingleShot": 0.25
+      },
+      "dna_2gene_1824B": {
+        "label": "Digital DNA 2-Gene (1,824 B)",
+        "flashB": 1824,
+        "ok": 42,
+        "n": 50,
+        "pct": 84,
+        "ci": [
+          71.5,
+          91.7
+        ],
+        "strictOk": 41,
+        "strictPct": 82,
+        "meanCleared": 0.02,
+        "meanTimeS": 2.76,
+        "meanE": 80.36,
+        "mcnemarVsDnaSingleShot": 0.5
+      },
+      "mlp256_2skill": {
+        "label": "Heavy MLP-256 2-Skill (568.1 KB)",
+        "flashB": 581696,
+        "ok": 43,
+        "n": 50,
+        "pct": 86,
+        "ci": [
+          73.8,
+          93
+        ],
+        "strictOk": 42,
+        "strictPct": 84,
+        "meanCleared": 0.08,
+        "meanTimeS": 3.43,
+        "meanE": 94.26,
+        "mcnemarVsDnaSingleShot": 0.453
+      },
+      "lstm128_2skill": {
+        "label": "Heavy LSTM-128 2-Skill (600.1 KB)",
+        "flashB": 614464,
+        "ok": 41,
+        "n": 50,
+        "pct": 82,
+        "ci": [
+          69.2,
+          90.2
+        ],
+        "strictOk": 41,
+        "strictPct": 82,
+        "meanCleared": 0.08,
+        "meanTimeS": 2.95,
+        "meanE": 83.54,
+        "mcnemarVsDnaSingleShot": 1
+      },
+      "act_2skill": {
+        "label": "ACT Transformer 2-Skill (24.41 MB)",
+        "flashB": 24998464,
+        "ok": 43,
+        "n": 50,
+        "pct": 86,
+        "ci": [
+          73.8,
+          93
+        ],
+        "strictOk": 43,
+        "strictPct": 86,
+        "meanCleared": 0.08,
+        "meanTimeS": 3.06,
+        "meanE": 86.53,
+        "mcnemarVsDnaSingleShot": 0.25
+      }
+    },
+    {
+      "K": 4,
+      "dnaSingleShot50Pct": 54,
+      "dna_1gene_912B": {
+        "label": "Digital DNA 1-Gene (912 B)",
+        "flashB": 912,
+        "ok": 43,
+        "n": 50,
+        "pct": 86,
+        "ci": [
+          73.8,
+          93
+        ],
+        "strictOk": 34,
+        "strictPct": 68,
+        "meanCleared": 0,
+        "meanTimeS": 4.4,
+        "meanE": 109.96,
+        "mcnemarVsDnaSingleShot": 0.0000305
+      },
+      "mlp256_1skill": {
+        "label": "Heavy MLP-256 1-Skill (284.0 KB)",
+        "flashB": 290848,
+        "ok": 29,
+        "n": 50,
+        "pct": 58,
+        "ci": [
+          44.2,
+          70.6
+        ],
+        "strictOk": 26,
+        "strictPct": 52,
+        "meanCleared": 0,
+        "meanTimeS": 6.08,
+        "meanE": 130.04,
+        "mcnemarVsDnaSingleShot": 0.774
+      },
+      "lstm128_1skill": {
+        "label": "Heavy LSTM-128 1-Skill (300.0 KB)",
+        "flashB": 307232,
+        "ok": 34,
+        "n": 50,
+        "pct": 68,
+        "ci": [
+          54.2,
+          79.2
+        ],
+        "strictOk": 30,
+        "strictPct": 60,
+        "meanCleared": 0,
+        "meanTimeS": 4.71,
+        "meanE": 103.91,
+        "mcnemarVsDnaSingleShot": 0.118
+      },
+      "act_1skill": {
+        "label": "ACT Transformer 1-Skill (12.21 MB)",
+        "flashB": 12499232,
+        "ok": 32,
+        "n": 50,
+        "pct": 64,
+        "ci": [
+          50.1,
+          75.9
+        ],
+        "strictOk": 25,
+        "strictPct": 50,
+        "meanCleared": 0,
+        "meanTimeS": 5.56,
+        "meanE": 120.27,
+        "mcnemarVsDnaSingleShot": 0.267
+      },
+      "dna_2gene_1824B": {
+        "label": "Digital DNA 2-Gene (1,824 B)",
+        "flashB": 1824,
+        "ok": 40,
+        "n": 50,
+        "pct": 80,
+        "ci": [
+          67,
+          88.8
+        ],
+        "strictOk": 33,
+        "strictPct": 66,
+        "meanCleared": 0.3,
+        "meanTimeS": 4.78,
+        "meanE": 131.32,
+        "mcnemarVsDnaSingleShot": 0.000977
+      },
+      "mlp256_2skill": {
+        "label": "Heavy MLP-256 2-Skill (568.1 KB)",
+        "flashB": 581696,
+        "ok": 31,
+        "n": 50,
+        "pct": 62,
+        "ci": [
+          48.2,
+          74.1
+        ],
+        "strictOk": 23,
+        "strictPct": 46,
+        "meanCleared": 0.24,
+        "meanTimeS": 5.91,
+        "meanE": 151.3,
+        "mcnemarVsDnaSingleShot": 0.424
+      },
+      "lstm128_2skill": {
+        "label": "Heavy LSTM-128 2-Skill (600.1 KB)",
+        "flashB": 614464,
+        "ok": 35,
+        "n": 50,
+        "pct": 70,
+        "ci": [
+          56.2,
+          80.9
+        ],
+        "strictOk": 30,
+        "strictPct": 60,
+        "meanCleared": 0.22,
+        "meanTimeS": 4.56,
+        "meanE": 117.51,
+        "mcnemarVsDnaSingleShot": 0.0574
+      },
+      "act_2skill": {
+        "label": "ACT Transformer 2-Skill (24.41 MB)",
+        "flashB": 24998464,
+        "ok": 34,
+        "n": 50,
+        "pct": 68,
+        "ci": [
+          54.2,
+          79.2
+        ],
+        "strictOk": 27,
+        "strictPct": 54,
+        "meanCleared": 0.26,
+        "meanTimeS": 5.31,
+        "meanE": 137.76,
+        "mcnemarVsDnaSingleShot": 0.167
+      }
+    },
+    {
+      "K": 6,
+      "dnaSingleShot50Pct": 8,
+      "dna_1gene_912B": {
+        "label": "Digital DNA 1-Gene (912 B)",
+        "flashB": 912,
+        "ok": 29,
+        "n": 50,
+        "pct": 58,
+        "ci": [
+          44.2,
+          70.6
+        ],
+        "strictOk": 14,
+        "strictPct": 28,
+        "meanCleared": 0,
+        "meanTimeS": 9.62,
+        "meanE": 206.91,
+        "mcnemarVsDnaSingleShot": 5.96e-8
+      },
+      "mlp256_1skill": {
+        "label": "Heavy MLP-256 1-Skill (284.0 KB)",
+        "flashB": 290848,
+        "ok": 13,
+        "n": 50,
+        "pct": 26,
+        "ci": [
+          15.9,
+          39.6
+        ],
+        "strictOk": 7,
+        "strictPct": 14,
+        "meanCleared": 0,
+        "meanTimeS": 11.37,
+        "meanE": 210.92,
+        "mcnemarVsDnaSingleShot": 0.0225
+      },
+      "lstm128_1skill": {
+        "label": "Heavy LSTM-128 1-Skill (300.0 KB)",
+        "flashB": 307232,
+        "ok": 27,
+        "n": 50,
+        "pct": 54,
+        "ci": [
+          40.4,
+          67
+        ],
+        "strictOk": 17,
+        "strictPct": 34,
+        "meanCleared": 0,
+        "meanTimeS": 10.1,
+        "meanE": 183.54,
+        "mcnemarVsDnaSingleShot": 0.00000155
+      },
+      "act_1skill": {
+        "label": "ACT Transformer 1-Skill (12.21 MB)",
+        "flashB": 12499232,
+        "ok": 21,
+        "n": 50,
+        "pct": 42,
+        "ci": [
+          29.4,
+          55.8
+        ],
+        "strictOk": 10,
+        "strictPct": 20,
+        "meanCleared": 0,
+        "meanTimeS": 9.84,
+        "meanE": 179.88,
+        "mcnemarVsDnaSingleShot": 0.000221
+      },
+      "dna_2gene_1824B": {
+        "label": "Digital DNA 2-Gene (1,824 B)",
+        "flashB": 1824,
+        "ok": 19,
+        "n": 50,
+        "pct": 38,
+        "ci": [
+          25.9,
+          51.8
+        ],
+        "strictOk": 5,
+        "strictPct": 10,
+        "meanCleared": 0.68,
+        "meanTimeS": 9.06,
+        "meanE": 232.73,
+        "mcnemarVsDnaSingleShot": 0.000275
+      },
+      "mlp256_2skill": {
+        "label": "Heavy MLP-256 2-Skill (568.1 KB)",
+        "flashB": 581696,
+        "ok": 14,
+        "n": 50,
+        "pct": 28,
+        "ci": [
+          17.5,
+          41.7
+        ],
+        "strictOk": 7,
+        "strictPct": 14,
+        "meanCleared": 0.78,
+        "meanTimeS": 10.47,
+        "meanE": 247.46,
+        "mcnemarVsDnaSingleShot": 0.00195
+      },
+      "lstm128_2skill": {
+        "label": "Heavy LSTM-128 2-Skill (600.1 KB)",
+        "flashB": 614464,
+        "ok": 29,
+        "n": 50,
+        "pct": 58,
+        "ci": [
+          44.2,
+          70.6
+        ],
+        "strictOk": 19,
+        "strictPct": 38,
+        "meanCleared": 0.5,
+        "meanTimeS": 8.19,
+        "meanE": 205.74,
+        "mcnemarVsDnaSingleShot": 4.17e-7
+      },
+      "act_2skill": {
+        "label": "ACT Transformer 2-Skill (24.41 MB)",
+        "flashB": 24998464,
+        "ok": 23,
+        "n": 50,
+        "pct": 46,
+        "ci": [
+          33,
+          59.6
+        ],
+        "strictOk": 9,
+        "strictPct": 18,
+        "meanCleared": 0.46,
+        "meanTimeS": 9.16,
+        "meanE": 229.31,
+        "mcnemarVsDnaSingleShot": 0.000021
+      }
+    },
+    {
+      "K": 8,
+      "dnaSingleShot50Pct": 12,
+      "dna_1gene_912B": {
+        "label": "Digital DNA 1-Gene (912 B)",
+        "flashB": 912,
+        "ok": 23,
+        "n": 50,
+        "pct": 46,
+        "ci": [
+          33,
+          59.6
+        ],
+        "strictOk": 9,
+        "strictPct": 18,
+        "meanCleared": 0,
+        "meanTimeS": 10.89,
+        "meanE": 219.62,
+        "mcnemarVsDnaSingleShot": 0.000488
+      },
+      "mlp256_1skill": {
+        "label": "Heavy MLP-256 1-Skill (284.0 KB)",
+        "flashB": 290848,
+        "ok": 16,
+        "n": 50,
+        "pct": 32,
+        "ci": [
+          20.8,
+          45.8
+        ],
+        "strictOk": 8,
+        "strictPct": 16,
+        "meanCleared": 0,
+        "meanTimeS": 13.87,
+        "meanE": 248.72,
+        "mcnemarVsDnaSingleShot": 0.0129
+      },
+      "lstm128_1skill": {
+        "label": "Heavy LSTM-128 1-Skill (300.0 KB)",
+        "flashB": 307232,
+        "ok": 23,
+        "n": 50,
+        "pct": 46,
+        "ci": [
+          33,
+          59.6
+        ],
+        "strictOk": 8,
+        "strictPct": 16,
+        "meanCleared": 0,
+        "meanTimeS": 12.6,
+        "meanE": 221.99,
+        "mcnemarVsDnaSingleShot": 0.000911
+      },
+      "act_1skill": {
+        "label": "ACT Transformer 1-Skill (12.21 MB)",
+        "flashB": 12499232,
+        "ok": 20,
+        "n": 50,
+        "pct": 40,
+        "ci": [
+          27.6,
+          53.8
+        ],
+        "strictOk": 8,
+        "strictPct": 16,
+        "meanCleared": 0,
+        "meanTimeS": 11.02,
+        "meanE": 201.14,
+        "mcnemarVsDnaSingleShot": 0.00434
+      },
+      "dna_2gene_1824B": {
+        "label": "Digital DNA 2-Gene (1,824 B)",
+        "flashB": 1824,
+        "ok": 25,
+        "n": 50,
+        "pct": 50,
+        "ci": [
+          36.6,
+          63.4
+        ],
+        "strictOk": 7,
+        "strictPct": 14,
+        "meanCleared": 0.8,
+        "meanTimeS": 10.24,
+        "meanE": 267.95,
+        "mcnemarVsDnaSingleShot": 0.000157
+      },
+      "mlp256_2skill": {
+        "label": "Heavy MLP-256 2-Skill (568.1 KB)",
+        "flashB": 581696,
+        "ok": 23,
+        "n": 50,
+        "pct": 46,
+        "ci": [
+          33,
+          59.6
+        ],
+        "strictOk": 7,
+        "strictPct": 14,
+        "meanCleared": 0.8,
+        "meanTimeS": 12.25,
+        "meanE": 300.58,
+        "mcnemarVsDnaSingleShot": 0.000488
+      },
+      "lstm128_2skill": {
+        "label": "Heavy LSTM-128 2-Skill (600.1 KB)",
+        "flashB": 614464,
+        "ok": 22,
+        "n": 50,
+        "pct": 44,
+        "ci": [
+          31.2,
+          57.7
+        ],
+        "strictOk": 5,
+        "strictPct": 10,
+        "meanCleared": 0.72,
+        "meanTimeS": 10.19,
+        "meanE": 253.61,
+        "mcnemarVsDnaSingleShot": 0.000855
+      },
+      "act_2skill": {
+        "label": "ACT Transformer 2-Skill (24.41 MB)",
+        "flashB": 24998464,
+        "ok": 22,
+        "n": 50,
+        "pct": 44,
+        "ci": [
+          31.2,
+          57.7
+        ],
+        "strictOk": 6,
+        "strictPct": 12,
+        "meanCleared": 0.86,
+        "meanTimeS": 11.36,
+        "meanE": 281.38,
+        "mcnemarVsDnaSingleShot": 0.00154
+      }
+    },
+    {
+      "K": 10,
+      "dnaSingleShot50Pct": 4,
+      "dna_1gene_912B": {
+        "label": "Digital DNA 1-Gene (912 B)",
+        "flashB": 912,
+        "ok": 20,
+        "n": 50,
+        "pct": 40,
+        "ci": [
+          27.6,
+          53.8
+        ],
+        "strictOk": 2,
+        "strictPct": 4,
+        "meanCleared": 0,
+        "meanTimeS": 15.1,
+        "meanE": 296.9,
+        "mcnemarVsDnaSingleShot": 0.00000763
+      },
+      "mlp256_1skill": {
+        "label": "Heavy MLP-256 1-Skill (284.0 KB)",
+        "flashB": 290848,
+        "ok": 9,
+        "n": 50,
+        "pct": 18,
+        "ci": [
+          9.8,
+          30.8
+        ],
+        "strictOk": 2,
+        "strictPct": 4,
+        "meanCleared": 0,
+        "meanTimeS": 16.88,
+        "meanE": 289.65,
+        "mcnemarVsDnaSingleShot": 0.0654
+      },
+      "lstm128_1skill": {
+        "label": "Heavy LSTM-128 1-Skill (300.0 KB)",
+        "flashB": 307232,
+        "ok": 18,
+        "n": 50,
+        "pct": 36,
+        "ci": [
+          24.1,
+          49.9
+        ],
+        "strictOk": 5,
+        "strictPct": 10,
+        "meanCleared": 0,
+        "meanTimeS": 16.07,
+        "meanE": 273.19,
+        "mcnemarVsDnaSingleShot": 0.000145
+      },
+      "act_1skill": {
+        "label": "ACT Transformer 1-Skill (12.21 MB)",
+        "flashB": 12499232,
+        "ok": 19,
+        "n": 50,
+        "pct": 38,
+        "ci": [
+          25.9,
+          51.8
+        ],
+        "strictOk": 10,
+        "strictPct": 20,
+        "meanCleared": 0,
+        "meanTimeS": 11.44,
+        "meanE": 198.62,
+        "mcnemarVsDnaSingleShot": 0.0000153
+      },
+      "dna_2gene_1824B": {
+        "label": "Digital DNA 2-Gene (1,824 B)",
+        "flashB": 1824,
+        "ok": 11,
+        "n": 50,
+        "pct": 22,
+        "ci": [
+          12.8,
+          35.2
+        ],
+        "strictOk": 3,
+        "strictPct": 6,
+        "meanCleared": 0.72,
+        "meanTimeS": 11.45,
+        "meanE": 286.36,
+        "mcnemarVsDnaSingleShot": 0.0225
+      },
+      "mlp256_2skill": {
+        "label": "Heavy MLP-256 2-Skill (568.1 KB)",
+        "flashB": 581696,
+        "ok": 7,
+        "n": 50,
+        "pct": 14,
+        "ci": [
+          7,
+          26.2
+        ],
+        "strictOk": 1,
+        "strictPct": 2,
+        "meanCleared": 0.5,
+        "meanTimeS": 13.98,
+        "meanE": 313.34,
+        "mcnemarVsDnaSingleShot": 0.18
+      },
+      "lstm128_2skill": {
+        "label": "Heavy LSTM-128 2-Skill (600.1 KB)",
+        "flashB": 614464,
+        "ok": 18,
+        "n": 50,
+        "pct": 36,
+        "ci": [
+          24.1,
+          49.9
+        ],
+        "strictOk": 3,
+        "strictPct": 6,
+        "meanCleared": 0.7,
+        "meanTimeS": 11.83,
+        "meanE": 287.91,
+        "mcnemarVsDnaSingleShot": 0.000402
+      },
+      "act_2skill": {
+        "label": "ACT Transformer 2-Skill (24.41 MB)",
+        "flashB": 24998464,
+        "ok": 12,
+        "n": 50,
+        "pct": 24,
+        "ci": [
+          14.3,
+          37.4
+        ],
+        "strictOk": 1,
+        "strictPct": 2,
+        "meanCleared": 0.64,
+        "meanTimeS": 12.66,
+        "meanE": 307.5,
+        "mcnemarVsDnaSingleShot": 0.0129
+      }
+    }
+  ]
+}

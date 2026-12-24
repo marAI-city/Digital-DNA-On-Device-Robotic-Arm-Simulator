@@ -40,6 +40,7 @@ export class SceneRenderer {
 
   private activeCameraPreset: CameraPreset = 'overview';
   private activeScenario: ScenarioId = 'baseball';
+  private readonly isLight: boolean;
   private resizeObserver: ResizeObserver;
 
   private tmpMat4 = new THREE.Matrix4();
@@ -49,9 +50,11 @@ export class SceneRenderer {
 
   constructor(container: HTMLElement) {
     this.container = container;
+    const isLight = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('theme') === 'light';
+    this.isLight = isLight;
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#090e18');
-    this.scene.fog = new THREE.Fog('#090e18', 6.5, 16);
+    this.scene.background = new THREE.Color(isLight ? '#f4f7fb' : '#090e18');
+    this.scene.fog = new THREE.Fog(isLight ? '#f4f7fb' : '#090e18', 7.0, 18);
 
     const w = Math.max(320, container.clientWidth);
     const h = Math.max(240, container.clientHeight);
@@ -77,11 +80,11 @@ export class SceneRenderer {
     this.controls.maxPolarAngle = Math.PI * 0.495;
 
     // Engineering studio lighting
-    const hemi = new THREE.HemisphereLight('#c8e4ff', '#1b2434', 0.85);
+    const hemi = new THREE.HemisphereLight(isLight ? '#ffffff' : '#c8e4ff', isLight ? '#cbd5e1' : '#1b2434', isLight ? 1.15 : 0.85);
     hemi.position.set(0, 0, 5);
     this.scene.add(hemi);
 
-    const keyLight = new THREE.DirectionalLight('#ffffff', 1.35);
+    const keyLight = new THREE.DirectionalLight('#ffffff', isLight ? 1.45 : 1.35);
     keyLight.position.set(2.2, -2.4, 3.8);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(1024, 1024);
@@ -93,12 +96,12 @@ export class SceneRenderer {
     keyLight.shadow.camera.bottom = -2.5;
     this.scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight('#38bdf8', 0.55);
+    const rimLight = new THREE.DirectionalLight(isLight ? '#64748b' : '#38bdf8', isLight ? 0.45 : 0.55);
     rimLight.position.set(-2.5, 2.2, 2.0);
     this.scene.add(rimLight);
 
     // Subtle workstation floor grid (Z-up -> rotate GridHelper from XZ to XY)
-    const grid = new THREE.GridHelper(6, 30, '#1e3a5f', '#132033');
+    const grid = new THREE.GridHelper(6, 30, isLight ? '#94a3b8' : '#1e3a5f', isLight ? '#dbe3ee' : '#132033');
     grid.rotation.x = Math.PI / 2;
     grid.position.set(0.8, 0, 0.002);
     this.scene.add(grid);
@@ -185,8 +188,8 @@ export class SceneRenderer {
         this.camera.position.set(1.15, -1.75, 1.35);
         this.controls.target.set(1.15, 0.0, 0.35);
       } else if (this.activeScenario === 'bin_sorting') {
-        this.camera.position.set(1.38, -0.78, 0.92);
-        this.controls.target.set(0.56, 0.01, 0.32);
+        this.camera.position.set(1.48, -0.92, 1.02);
+        this.controls.target.set(0.50, -0.10, 0.30);
       } else if (this.activeScenario === 'slosh_cup') {
         this.camera.position.set(1.45, -1.15, 1.05);
         this.controls.target.set(0.45, 0.0, 0.48);
@@ -246,10 +249,12 @@ export class SceneRenderer {
         geometry = new THREE.SphereGeometry(Math.max(0.02, d.size[0]), 16, 12);
       }
 
-      const color = new THREE.Color(d.rgba[0], d.rgba[1], d.rgba[2]);
       const isTransparent = d.rgba[3] < 0.96 || d.name === 'cup_wall';
       const isCupWall = d.name === 'cup_wall';
 
+      const color = this.isLight && d.type === MJGEOM_PLANE
+        ? new THREE.Color('#eef2f7')
+        : new THREE.Color(d.rgba[0], d.rgba[1], d.rgba[2]);
       const material = new THREE.MeshStandardMaterial({
         color,
         roughness: isCupWall ? 0.1 : d.type === MJGEOM_PLANE ? 0.92 : 0.36,

@@ -99,8 +99,12 @@ export class MujocoEngine {
   private contactForceBuf = new Float64Array(6);
   private lastLoadedXml = '';
   // Precomputed geom category table for zero-allocation 500 Hz tactile contact decoding:
-  // 0=other, 1=floor, 2=baseball, 10=palm, 11=thumb, 12=index, 13=middle, 14=ring, 15=pinky
+  // 0=other, 1=floor, 2=baseball/blue_ball, 3=red_ball, 10=palm, 11=thumb, 12=index, 13=middle, 14=ring, 15=pinky
   private geomCategory = new Uint8Array(0);
+  /** When true, hand tactile sensors decode physical contact forces on Red spheres as well as Blue (for Bin-C decluttering). */
+  public includeRedTactile = false;
+  /** Optional geom ID to isolate tactile contact to a single target sphere (symmetric with blue_ball_geom). */
+  public targetTactileGeomId = -1;
 
   public metrics: PhysicsMetricsState = {
     mechanicalEnergyJ: 0,
@@ -341,7 +345,13 @@ export class MujocoEngine {
           // Even for soft grazing contact where efc_force is small, detect true geometric contact
           const isTouching = con.dist <= 0.002 || fn > 0.05;
 
-          const handCat = cat1 === 2 && cat2 >= 10 ? cat2 : cat2 === 2 && cat1 >= 10 ? cat1 : 0;
+          const isObj1 = this.targetTactileGeomId >= 0
+            ? con.geom1 === this.targetTactileGeomId
+            : (cat1 === 2 || (this.includeRedTactile && cat1 === 3));
+          const isObj2 = this.targetTactileGeomId >= 0
+            ? con.geom2 === this.targetTactileGeomId
+            : (cat2 === 2 || (this.includeRedTactile && cat2 === 3));
+          const handCat = isObj1 && cat2 >= 10 ? cat2 : isObj2 && cat1 >= 10 ? cat1 : 0;
           if (handCat >= 10 && isTouching) {
             const effFn = Math.max(fn, 0.1);
             totalHandForceN += effFn;

@@ -3,6 +3,10 @@ import type { DisturbanceParams, ScenarioId } from '../types';
 export interface MjcfBuildOptions {
   scenario: ScenarioId;
   disturbance: DisturbanceParams;
+  /** Optional variable Red distractor count for Task 2 high-density clutter scaling (default: 2). */
+  numRedBalls?: number;
+  /** Optional solid-walled Auxiliary Staging Bin C adjacent to Bin A for interactive decluttering (default: false). */
+  includeAuxBinC?: boolean;
 }
 
 /**
@@ -249,11 +253,45 @@ export function buildScenarioMjcf(opts: MjcfBuildOptions): string {
     endEffectorXml = `
       ${handXml}`;
 
+    const numRed = Math.max(2, Math.min(10, Math.round(opts.numRedBalls ?? 2)));
+    const hasBinC = Boolean(opts.includeAuxBinC);
+    const tableCenterX = hasBinC ? 0.48 : 0.56;
+    const tableCenterY = hasBinC ? -0.14 : 0.01;
+    const tableHalfX = hasBinC ? 0.30 : 0.24;
+    const tableHalfY = hasBinC ? 0.58 : 0.44;
+
+    const auxBinCXml = hasBinC
+      ? `
+      <!-- Auxiliary Staging/Clearing Bin C (Ergonomic Semi-Circular UR5e Reach Arc, r=0.632 m) centered at (0.36, -0.52, z_floor=0.24) — REAL solid plastic walls/floor! -->
+      <body name="bin_aux" pos="0.36 -0.52 0.24">
+        <geom name="bin_c_floor" type="box" pos="0 0 0.0" size="0.13 0.13 0.006" rgba="0.32 0.26 0.16 1" contype="1" conaffinity="3" priority="1" friction="0.18 0.005 0.001" solref="0.008 1.25"/>
+        <geom name="bin_c_wall_px" type="box" pos="0.13 0 0.026" size="0.006 0.13 0.026" rgba="0.86 0.60 0.16 0.94" contype="1" conaffinity="3" priority="1" friction="0.18 0.005 0.001" solref="0.008 1.25"/>
+        <geom name="bin_c_wall_nx" type="box" pos="-0.13 0 0.026" size="0.006 0.13 0.026" rgba="0.86 0.60 0.16 0.94" contype="1" conaffinity="3" priority="1" friction="0.18 0.005 0.001" solref="0.008 1.25"/>
+        <geom name="bin_c_wall_py" type="box" pos="0 0.13 0.026" size="0.13 0.006 0.026" rgba="0.86 0.60 0.16 0.94" contype="1" conaffinity="3" priority="1" friction="0.18 0.005 0.001" solref="0.008 1.25"/>
+        <geom name="bin_c_wall_ny" type="box" pos="0 -0.13 0.026" size="0.13 0.006 0.026" rgba="0.86 0.60 0.16 0.94" contype="1" conaffinity="3" priority="1" friction="0.18 0.005 0.001" solref="0.008 1.25"/>
+      </body>`
+      : '';
+
+    const redBallsXml = Array.from({ length: numRed }, (_, idx) => {
+      const n = idx + 1;
+      const gx = 0.48 + (idx % 4) * 0.05;
+      const gy = -0.30 + Math.floor(idx / 4) * 0.08;
+      return `
+      <!-- Distractor RED Ball #${n} -->
+      <body name="red_ball_${n}" pos="${gx.toFixed(3)} ${gy.toFixed(3)} 0.284">
+        <joint name="red_ball_${n}_free" type="free" armature="0" damping="0.002"/>
+        <geom name="red_ball_${n}_geom" type="sphere" size="0.037" mass="0.11"
+              rgba="0.94 0.24 0.24 1"
+              solmix="1.0" solref="0.010 1.20" solimp="0.90 0.97 0.002"
+              friction="1.2 0.02 0.004" contype="1" conaffinity="3"/>
+      </body>`;
+    }).join('\n');
+
     worldObjectsXml = `
       <!-- Sorting Table Pedestal (REAL solid collision with balls [bit 0] AND 5-finger hand [bit 1], smooth plastic μ=0.18) -->
-      <body name="sort_table" pos="0.56 0.01 0.11">
-        <geom name="sort_table_top" type="box" pos="0 0 0.115" size="0.24 0.44 0.015" rgba="0.14 0.18 0.25 1" contype="1" conaffinity="3" priority="1" friction="0.18 0.005 0.001" solref="0.008 1.25"/>
-        <geom name="sort_table_leg" type="box" pos="0 0 0.0" size="0.18 0.36 0.10" rgba="0.10 0.13 0.19 1" contype="0" conaffinity="0"/>
+      <body name="sort_table" pos="${tableCenterX.toFixed(2)} ${tableCenterY.toFixed(2)} 0.11">
+        <geom name="sort_table_top" type="box" pos="0 0 0.115" size="${tableHalfX.toFixed(2)} ${tableHalfY.toFixed(2)} 0.015" rgba="0.14 0.18 0.25 1" contype="1" conaffinity="3" priority="1" friction="0.18 0.005 0.001" solref="0.008 1.25"/>
+        <geom name="sort_table_leg" type="box" pos="0 0 0.0" size="0.18 ${(tableHalfY - 0.08).toFixed(2)} 0.10" rgba="0.10 0.13 0.19 1" contype="0" conaffinity="0"/>
       </body>
 
       <!-- Source Bin A (Left: Mixed Red & Blue Balls) centered at (0.56, -0.22, z_floor=0.24) — REAL solid plastic walls/floor! -->
@@ -273,6 +311,7 @@ export function buildScenarioMjcf(opts: MjcfBuildOptions): string {
         <geom name="bin_b_wall_py" type="box" pos="0 0.15 0.030" size="0.15 0.006 0.030" rgba="0.14 0.58 0.96 0.95" contype="1" conaffinity="3" priority="1" friction="0.18 0.005 0.001" solref="0.008 1.25"/>
         <geom name="bin_b_wall_ny" type="box" pos="0 -0.15 0.030" size="0.15 0.006 0.030" rgba="0.14 0.58 0.96 0.95" contype="1" conaffinity="3" priority="1" friction="0.18 0.005 0.001" solref="0.008 1.25"/>
       </body>
+      ${auxBinCXml}
 
       <!-- Target BLUE Ball (collides physically with bins, other balls, AND 5-finger human hand!) -->
       <body name="blue_ball" pos="0.56 -0.22 0.284">
@@ -283,23 +322,7 @@ export function buildScenarioMjcf(opts: MjcfBuildOptions): string {
               friction="1.5 0.03 0.005" contype="1" conaffinity="3"/>
       </body>
 
-      <!-- Distractor RED Ball #1 -->
-      <body name="red_ball_1" pos="0.49 -0.16 0.284">
-        <joint name="red_ball_1_free" type="free" armature="0" damping="0.002"/>
-        <geom name="red_ball_1_geom" type="sphere" size="0.037" mass="0.11"
-              rgba="0.94 0.24 0.24 1"
-              solmix="1.0" solref="0.010 1.20" solimp="0.90 0.97 0.002"
-              friction="1.2 0.02 0.004" contype="1" conaffinity="3"/>
-      </body>
-
-      <!-- Distractor RED Ball #2 -->
-      <body name="red_ball_2" pos="0.63 -0.28 0.284">
-        <joint name="red_ball_2_free" type="free" armature="0" damping="0.002"/>
-        <geom name="red_ball_2_geom" type="sphere" size="0.037" mass="0.11"
-              rgba="0.94 0.24 0.24 1"
-              solmix="1.0" solref="0.010 1.20" solimp="0.90 0.97 0.002"
-              friction="1.2 0.02 0.004" contype="1" conaffinity="3"/>
-      </body>`;
+      ${redBallsXml}`;
   } else if (scenario === 'slosh_cup') {
     endEffectorXml = `
       ${handXml}

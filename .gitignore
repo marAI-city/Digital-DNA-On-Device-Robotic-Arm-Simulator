@@ -7,3 +7,19 @@ __pycache__/
 .DS_Store
 .pytest_cache/
 *.log
+*.aux
+*.bbl
+*.blg
+*.out
+*.toc
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+# Large regenerable binary demo buffers & parallel shard scratch files
+presets/training_checkpoints/heavy_pareto/demos/
+presets/training_checkpoints/round3_final/shard_*.json
+# Local editorial reference downloads (not part of open-source codebase)
+jcde-all-templates-and-checklists.zip
+ref_JCDE.pdf
+peer_review/
+manuscript/JCDE submission checklist*.docx

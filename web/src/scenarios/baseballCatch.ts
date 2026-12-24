@@ -301,7 +301,7 @@ export class BaseballCatchScenario implements BaseScenario {
 
     // Apply physical Magnus lateral spin acceleration + quadratic crosswind drag while ball is in free flight
     if (this.ballBodyId >= 0 && !this.contactDetected && !this.everTouchedFloor) {
-      const ballMass = 0.145;
+      const ballMass = engine.model ? engine.model.body_mass[this.ballBodyId] : 0.145;
       const bVel = this.getBallVel(engine);
       const bPos = this.getBallPos(engine);
       if (bPos[2] > 0.06) {

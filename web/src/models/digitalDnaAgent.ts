@@ -7,7 +7,7 @@ import type {
   NeuromodulationSignal,
   PhysicalDiscrepancy
 } from '../types';
-import { PRESET_GENOMES } from '../presets';
+import { CLEAR_RED_BINC_GENOME, PRESET_GENOMES } from '../presets';
 import { computeHandSynergyTorques } from './handSynergy';
 import type { AgentInternalState, BaseAgent } from './baseAgent';
 
@@ -350,9 +350,14 @@ export function decodeBinSortingMotorReadout(
   const anchorZ = (1 - alpha) * (blue[2] + 0.048) + alpha * (binB[2] + 0.11) + transitArch;
 
   // Neural 3D residual + lift clearance around attended spatial anchor (solid-wall & solid-floor safe!)
+  // Automatically expands bounds when targeting Auxiliary Staging Bin C (y < -0.35), while preserving
+  // bit-exact nominal bounds for Bin A -> Bin B.
+  const targetingAuxBinC = binB[1] < -0.35;
+  const xMin = targetingAuxBinC ? 0.20 : 0.42;
+  const yMin = targetingAuxBinC ? -0.66 : -0.34;
   const desiredPos: [number, number, number] = [
-    clamp(anchorX + o0 * 0.12, 0.42, 0.72),
-    clamp(anchorY + o1 * 0.14, -0.34, 0.34),
+    clamp(anchorX + o0 * 0.12, xMin, 0.72),
+    clamp(anchorY + o1 * 0.14, yMin, 0.34),
     clamp(anchorZ + (o2 + 0.35) * 0.22, 0.310, 0.60)
   ];
   const desiredVel: [number, number, number] = [0, 0, 0];
@@ -476,8 +481,11 @@ export class DigitalDnaAgent implements BaseAgent {
   private lastSpatialAnchor: { projY: number; projZ: number } | undefined;
   private lastBinAnchor: { visBluePos: [number, number, number]; visTargetPos: [number, number, number] } | undefined;
   public perceptionNoise: PerceptionNoiseConfig = { posStdM: 0, velStdMs: 0 };
+  private clearRedHelper: DigitalDnaAgent | null = null;
+  private readonly isClearHelper: boolean;
 
-  constructor(initialGenome?: DigitalDnaGenome) {
+  constructor(initialGenome?: DigitalDnaGenome, isClearHelper = false) {
+    this.isClearHelper = isClearHelper;
     this.loadGenome(initialGenome ?? PRESET_GENOMES.baseball);
   }
 
@@ -554,6 +562,18 @@ export class DigitalDnaAgent implements BaseAgent {
     for (let k = 0; k < this.memDim; k++) {
       this.hState[k] *= 0.85;
     }
+    this.clearRedHelper?.resetSubskill();
+  }
+
+  resetSubskill(): void {
+    this.vState.fill(0);
+    this.hState.fill(0);
+    this.clearRedHelper?.resetSubskill();
+  }
+
+  setPerceptionNoise(noise: PerceptionNoiseConfig): void {
+    this.perceptionNoise = { ...noise };
+    if (this.clearRedHelper) this.clearRedHelper.perceptionNoise = { ...noise };
   }
 
   /**
@@ -670,6 +690,13 @@ export class DigitalDnaAgent implements BaseAgent {
       this.avgInferenceMs += (elapsed - this.avgInferenceMs) / this.inferenceSamples;
       return action;
     } else if (obs.scenario === 'bin_sorting') {
+      if (!this.isClearHelper && (obs.extra.subskill ?? 0) > 0.5) {
+        if (!this.clearRedHelper) {
+          this.clearRedHelper = new DigitalDnaAgent(CLEAR_RED_BINC_GENOME, true);
+          this.clearRedHelper.perceptionNoise = { ...this.perceptionNoise };
+        }
+        return this.clearRedHelper.act(obs, dt);
+      }
       const action = decodeBinSortingMotorReadout(
         obs,
         this.readoutBuf,

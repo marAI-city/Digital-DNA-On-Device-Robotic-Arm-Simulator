@@ -1,0 +1,66 @@
+[
+  {
+    "Task": "baseball",
+    "Variant": "Full Dual-Timescale DNA (N=16, M=8)",
+    "Nominal_20": "20/20 (100%)",
+    "Nom_E_J": 79.72,
+    "SevereDR_20": "19/20 (95%)",
+    "Sev_E_J": 98.98
+  },
+  {
+    "Task": "baseball",
+    "Variant": "Single-Timescale Ablation (tau_m = 2ms)",
+    "Nominal_20": "20/20 (100%)",
+    "Nom_E_J": 82.57,
+    "SevereDR_20": "20/20 (100%)",
+    "Sev_E_J": 104.28
+  },
+  {
+    "Task": "baseball",
+    "Variant": "Memory-Less Ablation (W_mem = 0, M=0)",
+    "Nominal_20": "18/20 (90%)",
+    "Nom_E_J": 77.21,
+    "SevereDR_20": "14/20 (70%)",
+    "Sev_E_J": 97.77
+  },
+  {
+    "Task": "baseball",
+    "Variant": "Zero Eligibility Projection (W_elig = 0)",
+    "Nominal_20": "2/20 (10%)",
+    "Nom_E_J": 73.09,
+    "SevereDR_20": "8/20 (40%)",
+    "Sev_E_J": 95.09
+  },
+  {
+    "Task": "bin_sorting",
+    "Variant": "Full Dual-Timescale DNA (N=16, M=8)",
+    "Nominal_20": "18/20 (90%)",
+    "Nom_E_J": 69.21,
+    "SevereDR_20": "18/20 (90%)",
+    "Sev_E_J": 72.05
+  },
+  {
+    "Task": "bin_sorting",
+    "Variant": "Single-Timescale Ablation (tau_m = 2ms)",
+    "Nominal_20": "18/20 (90%)",
+    "Nom_E_J": 68.21,
+    "SevereDR_20": "19/20 (95%)",
+    "Sev_E_J": 77.17
+  },
+  {
+    "Task": "bin_sorting",
+    "Variant": "Memory-Less Ablation (W_mem = 0, M=0)",
+    "Nominal_20": "0/20 (0%)",
+    "Nom_E_J": 49.08,
+    "SevereDR_20": "1/20 (5%)",
+    "Sev_E_J": 58.93
+  },
+  {
+    "Task": "bin_sorting",
+    "Variant": "Zero Eligibility Projection (W_elig = 0)",
+    "Nominal_20": "0/20 (0%)",
+    "Nom_E_J": 42.96,
+    "SevereDR_20": "1/20 (5%)",
+    "Sev_E_J": 48.31
+  }
+]

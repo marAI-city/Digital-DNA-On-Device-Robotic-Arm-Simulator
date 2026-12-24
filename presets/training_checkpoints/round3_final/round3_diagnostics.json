@@ -1,0 +1,919 @@
+{
+  "generatedAt": "2026-12-24T06:21:48.021Z",
+  "task2SevereDrDecomposition_n100": {
+    "nominal": {
+      "label": "Nominal (1.0x, 0 mm)",
+      "dna": {
+        "ok": 78,
+        "pct": 78,
+        "ci": [
+          68.9,
+          85
+        ],
+        "picked": 95,
+        "lifted": 88,
+        "redDisturbed": 7,
+        "meanE": 64.91
+      },
+      "mlp256": {
+        "ok": 74,
+        "pct": 74,
+        "ci": [
+          64.6,
+          81.6
+        ],
+        "picked": 90,
+        "lifted": 80,
+        "redDisturbed": 5,
+        "meanE": 61.37
+      },
+      "lstm128": {
+        "ok": 78,
+        "pct": 78,
+        "ci": [
+          68.9,
+          85
+        ],
+        "picked": 90,
+        "lifted": 87,
+        "redDisturbed": 7,
+        "meanE": 65.25
+      },
+      "fsm": {
+        "ok": 20,
+        "pct": 20,
+        "ci": [
+          13.3,
+          28.9
+        ],
+        "picked": 100,
+        "lifted": 87,
+        "redDisturbed": 0,
+        "meanE": 76.36
+      }
+    },
+    "mass_only": {
+      "label": "+40% Ball Mass Only",
+      "dna": {
+        "ok": 81,
+        "pct": 81,
+        "ci": [
+          72.2,
+          87.5
+        ],
+        "picked": 95,
+        "lifted": 89,
+        "redDisturbed": 6,
+        "meanE": 67.47
+      },
+      "mlp256": {
+        "ok": 75,
+        "pct": 75,
+        "ci": [
+          65.7,
+          82.5
+        ],
+        "picked": 90,
+        "lifted": 82,
+        "redDisturbed": 6,
+        "meanE": 62.3
+      },
+      "lstm128": {
+        "ok": 82,
+        "pct": 82,
+        "ci": [
+          73.3,
+          88.3
+        ],
+        "picked": 91,
+        "lifted": 90,
+        "redDisturbed": 5,
+        "meanE": 66.51
+      },
+      "fsm": {
+        "ok": 74,
+        "pct": 74,
+        "ci": [
+          64.6,
+          81.6
+        ],
+        "picked": 100,
+        "lifted": 99,
+        "redDisturbed": 0,
+        "meanE": 79.09
+      }
+    },
+    "fric_only": {
+      "label": "0.65x All-Geom Friction Only",
+      "dna": {
+        "ok": 80,
+        "pct": 80,
+        "ci": [
+          71.1,
+          86.7
+        ],
+        "picked": 98,
+        "lifted": 95,
+        "redDisturbed": 7,
+        "meanE": 69.02
+      },
+      "mlp256": {
+        "ok": 66,
+        "pct": 66,
+        "ci": [
+          56.3,
+          74.5
+        ],
+        "picked": 93,
+        "lifted": 87,
+        "redDisturbed": 10,
+        "meanE": 61.21
+      },
+      "lstm128": {
+        "ok": 74,
+        "pct": 74,
+        "ci": [
+          64.6,
+          81.6
+        ],
+        "picked": 91,
+        "lifted": 89,
+        "redDisturbed": 6,
+        "meanE": 63.39
+      },
+      "fsm": {
+        "ok": 70,
+        "pct": 70,
+        "ci": [
+          60.4,
+          78.1
+        ],
+        "picked": 100,
+        "lifted": 94,
+        "redDisturbed": 0,
+        "meanE": 79.15
+      }
+    },
+    "gain_only": {
+      "label": "0.85x Dynamic Gain Only",
+      "dna": {
+        "ok": 84,
+        "pct": 84,
+        "ci": [
+          75.6,
+          89.9
+        ],
+        "picked": 95,
+        "lifted": 91,
+        "redDisturbed": 5,
+        "meanE": 66.42
+      },
+      "mlp256": {
+        "ok": 76,
+        "pct": 76,
+        "ci": [
+          66.8,
+          83.3
+        ],
+        "picked": 89,
+        "lifted": 80,
+        "redDisturbed": 3,
+        "meanE": 60.11
+      },
+      "lstm128": {
+        "ok": 82,
+        "pct": 82,
+        "ci": [
+          73.3,
+          88.3
+        ],
+        "picked": 92,
+        "lifted": 89,
+        "redDisturbed": 7,
+        "meanE": 64.67
+      },
+      "fsm": {
+        "ok": 6,
+        "pct": 6,
+        "ci": [
+          2.8,
+          12.5
+        ],
+        "picked": 100,
+        "lifted": 94,
+        "redDisturbed": 0,
+        "meanE": 74.74
+      }
+    },
+    "noise_only": {
+      "label": "15 mm / 15 cm/s Vision Noise Only",
+      "dna": {
+        "ok": 84,
+        "pct": 84,
+        "ci": [
+          75.6,
+          89.9
+        ],
+        "picked": 93,
+        "lifted": 90,
+        "redDisturbed": 4,
+        "meanE": 69.07
+      },
+      "mlp256": {
+        "ok": 81,
+        "pct": 81,
+        "ci": [
+          72.2,
+          87.5
+        ],
+        "picked": 90,
+        "lifted": 88,
+        "redDisturbed": 5,
+        "meanE": 66.74
+      },
+      "lstm128": {
+        "ok": 83,
+        "pct": 83,
+        "ci": [
+          74.5,
+          89.1
+        ],
+        "picked": 89,
+        "lifted": 87,
+        "redDisturbed": 3,
+        "meanE": 65.51
+      },
+      "fsm": {
+        "ok": 0,
+        "pct": 0,
+        "ci": [
+          0,
+          3.7
+        ],
+        "picked": 89,
+        "lifted": 0,
+        "redDisturbed": 0,
+        "meanE": 76.93
+      }
+    },
+    "combined": {
+      "label": "Combined Severe DR (All 4)",
+      "dna": {
+        "ok": 87,
+        "pct": 87,
+        "ci": [
+          79,
+          92.2
+        ],
+        "picked": 96,
+        "lifted": 92,
+        "redDisturbed": 3,
+        "meanE": 70.8
+      },
+      "mlp256": {
+        "ok": 83,
+        "pct": 83,
+        "ci": [
+          74.5,
+          89.1
+        ],
+        "picked": 95,
+        "lifted": 92,
+        "redDisturbed": 4,
+        "meanE": 64.39
+      },
+      "lstm128": {
+        "ok": 83,
+        "pct": 83,
+        "ci": [
+          74.5,
+          89.1
+        ],
+        "picked": 95,
+        "lifted": 92,
+        "redDisturbed": 2,
+        "meanE": 63.91
+      },
+      "fsm": {
+        "ok": 12,
+        "pct": 12,
+        "ci": [
+          7,
+          19.8
+        ],
+        "picked": 83,
+        "lifted": 16,
+        "redDisturbed": 0,
+        "meanE": 77.69
+      }
+    }
+  },
+  "realisticPhysicsSensitivity_n100": [
+    {
+      "key": "default",
+      "label": "Default Plant (mu=2.2/2.3, +/-2.5-4.5 Nm, zeta=1.30)",
+      "task1": {
+        "dna": {
+          "ok": 96,
+          "pct": 96,
+          "ci": [
+            90.2,
+            98.4
+          ],
+          "meanE": 84.01
+        },
+        "mlp256": {
+          "ok": 94,
+          "pct": 94,
+          "ci": [
+            87.5,
+            97.2
+          ],
+          "meanE": 84.17
+        },
+        "lstm128": {
+          "ok": 95,
+          "pct": 95,
+          "ci": [
+            88.8,
+            97.8
+          ],
+          "meanE": 84.14
+        }
+      },
+      "task2": {
+        "dna": {
+          "ok": 78,
+          "pct": 78,
+          "ci": [
+            68.9,
+            85
+          ],
+          "meanE": 64.91
+        },
+        "mlp256": {
+          "ok": 74,
+          "pct": 74,
+          "ci": [
+            64.6,
+            81.6
+          ],
+          "meanE": 61.37
+        },
+        "lstm128": {
+          "ok": 78,
+          "pct": 78,
+          "ci": [
+            68.9,
+            85
+          ],
+          "meanE": 65.25
+        }
+      }
+    },
+    {
+      "key": "mu_1_5",
+      "label": "Realistic Friction mu_eff = 1.5 (high-grip silicone)",
+      "task1": {
+        "dna": {
+          "ok": 92,
+          "pct": 92,
+          "ci": [
+            85,
+            95.9
+          ],
+          "meanE": 85.07
+        },
+        "mlp256": {
+          "ok": 94,
+          "pct": 94,
+          "ci": [
+            87.5,
+            97.2
+          ],
+          "meanE": 85.48
+        },
+        "lstm128": {
+          "ok": 92,
+          "pct": 92,
+          "ci": [
+            85,
+            95.9
+          ],
+          "meanE": 85.27
+        }
+      },
+      "task2": {
+        "dna": {
+          "ok": 79,
+          "pct": 79,
+          "ci": [
+            70,
+            85.8
+          ],
+          "meanE": 66.99
+        },
+        "mlp256": {
+          "ok": 67,
+          "pct": 67,
+          "ci": [
+            57.3,
+            75.4
+          ],
+          "meanE": 58.96
+        },
+        "lstm128": {
+          "ok": 76,
+          "pct": 76,
+          "ci": [
+            66.8,
+            83.3
+          ],
+          "meanE": 62.87
+        }
+      }
+    },
+    {
+      "key": "mu_1_0",
+      "label": "Realistic Friction mu_eff = 1.0 (rubber fingertips)",
+      "task1": {
+        "dna": {
+          "ok": 79,
+          "pct": 79,
+          "ci": [
+            70,
+            85.8
+          ],
+          "meanE": 85.4
+        },
+        "mlp256": {
+          "ok": 77,
+          "pct": 77,
+          "ci": [
+            67.8,
+            84.2
+          ],
+          "meanE": 86.29
+        },
+        "lstm128": {
+          "ok": 82,
+          "pct": 82,
+          "ci": [
+            73.3,
+            88.3
+          ],
+          "meanE": 85.88
+        }
+      },
+      "task2": {
+        "dna": {
+          "ok": 68,
+          "pct": 68,
+          "ci": [
+            58.3,
+            76.3
+          ],
+          "meanE": 66.12
+        },
+        "mlp256": {
+          "ok": 60,
+          "pct": 60,
+          "ci": [
+            50.2,
+            69.1
+          ],
+          "meanE": 56.97
+        },
+        "lstm128": {
+          "ok": 69,
+          "pct": 69,
+          "ci": [
+            59.4,
+            77.2
+          ],
+          "meanE": 59.3
+        }
+      }
+    },
+    {
+      "key": "mu_0_8",
+      "label": "Realistic Friction mu_eff = 0.8 (dry elastomer)",
+      "task1": {
+        "dna": {
+          "ok": 68,
+          "pct": 68,
+          "ci": [
+            58.3,
+            76.3
+          ],
+          "meanE": 84.79
+        },
+        "mlp256": {
+          "ok": 69,
+          "pct": 69,
+          "ci": [
+            59.4,
+            77.2
+          ],
+          "meanE": 85.07
+        },
+        "lstm128": {
+          "ok": 72,
+          "pct": 72,
+          "ci": [
+            62.5,
+            79.9
+          ],
+          "meanE": 85.25
+        }
+      },
+      "task2": {
+        "dna": {
+          "ok": 68,
+          "pct": 68,
+          "ci": [
+            58.3,
+            76.3
+          ],
+          "meanE": 65.85
+        },
+        "mlp256": {
+          "ok": 39,
+          "pct": 39,
+          "ci": [
+            30,
+            48.8
+          ],
+          "meanE": 47.94
+        },
+        "lstm128": {
+          "ok": 46,
+          "pct": 46,
+          "ci": [
+            36.6,
+            55.7
+          ],
+          "meanE": 53.63
+        }
+      }
+    },
+    {
+      "key": "mu_0_6",
+      "label": "Low Friction mu_eff = 0.6 (hard polymer)",
+      "task1": {
+        "dna": {
+          "ok": 56,
+          "pct": 56,
+          "ci": [
+            46.2,
+            65.3
+          ],
+          "meanE": 83.1
+        },
+        "mlp256": {
+          "ok": 57,
+          "pct": 57,
+          "ci": [
+            47.2,
+            66.3
+          ],
+          "meanE": 83.99
+        },
+        "lstm128": {
+          "ok": 64,
+          "pct": 64,
+          "ci": [
+            54.2,
+            72.7
+          ],
+          "meanE": 84.17
+        }
+      },
+      "task2": {
+        "dna": {
+          "ok": 48,
+          "pct": 48,
+          "ci": [
+            38.5,
+            57.7
+          ],
+          "meanE": 58.2
+        },
+        "mlp256": {
+          "ok": 26,
+          "pct": 26,
+          "ci": [
+            18.4,
+            35.4
+          ],
+          "meanE": 42.67
+        },
+        "lstm128": {
+          "ok": 28,
+          "pct": 28,
+          "ci": [
+            20.1,
+            37.5
+          ],
+          "meanE": 46.18
+        }
+      }
+    },
+    {
+      "key": "tau_1_5",
+      "label": "Reduced Finger Torque Limit +/-1.5 N*m",
+      "task1": {
+        "dna": {
+          "ok": 96,
+          "pct": 96,
+          "ci": [
+            90.2,
+            98.4
+          ],
+          "meanE": 83
+        },
+        "mlp256": {
+          "ok": 94,
+          "pct": 94,
+          "ci": [
+            87.5,
+            97.2
+          ],
+          "meanE": 83.09
+        },
+        "lstm128": {
+          "ok": 95,
+          "pct": 95,
+          "ci": [
+            88.8,
+            97.8
+          ],
+          "meanE": 83.09
+        }
+      },
+      "task2": {
+        "dna": {
+          "ok": 79,
+          "pct": 79,
+          "ci": [
+            70,
+            85.8
+          ],
+          "meanE": 65.07
+        },
+        "mlp256": {
+          "ok": 74,
+          "pct": 74,
+          "ci": [
+            64.6,
+            81.6
+          ],
+          "meanE": 58.42
+        },
+        "lstm128": {
+          "ok": 78,
+          "pct": 78,
+          "ci": [
+            68.9,
+            85
+          ],
+          "meanE": 61.79
+        }
+      }
+    },
+    {
+      "key": "tau_1_2",
+      "label": "Reduced Finger Torque Limit +/-1.2 N*m (Allegro/LEAP)",
+      "task1": {
+        "dna": {
+          "ok": 96,
+          "pct": 96,
+          "ci": [
+            90.2,
+            98.4
+          ],
+          "meanE": 82.42
+        },
+        "mlp256": {
+          "ok": 95,
+          "pct": 95,
+          "ci": [
+            88.8,
+            97.8
+          ],
+          "meanE": 82.49
+        },
+        "lstm128": {
+          "ok": 95,
+          "pct": 95,
+          "ci": [
+            88.8,
+            97.8
+          ],
+          "meanE": 82.51
+        }
+      },
+      "task2": {
+        "dna": {
+          "ok": 80,
+          "pct": 80,
+          "ci": [
+            71.1,
+            86.7
+          ],
+          "meanE": 63.93
+        },
+        "mlp256": {
+          "ok": 75,
+          "pct": 75,
+          "ci": [
+            65.7,
+            82.5
+          ],
+          "meanE": 58.09
+        },
+        "lstm128": {
+          "ok": 77,
+          "pct": 77,
+          "ci": [
+            67.8,
+            84.2
+          ],
+          "meanE": 60.74
+        }
+      }
+    },
+    {
+      "key": "zeta_0_8",
+      "label": "Underdamped Contact solref zeta = 0.80 (vs. 1.30)",
+      "task1": {
+        "dna": {
+          "ok": 76,
+          "pct": 76,
+          "ci": [
+            66.8,
+            83.3
+          ],
+          "meanE": 85.12
+        },
+        "mlp256": {
+          "ok": 81,
+          "pct": 81,
+          "ci": [
+            72.2,
+            87.5
+          ],
+          "meanE": 85.6
+        },
+        "lstm128": {
+          "ok": 85,
+          "pct": 85,
+          "ci": [
+            76.7,
+            90.7
+          ],
+          "meanE": 85.29
+        }
+      },
+      "task2": {
+        "dna": {
+          "ok": 76,
+          "pct": 76,
+          "ci": [
+            66.8,
+            83.3
+          ],
+          "meanE": 64.56
+        },
+        "mlp256": {
+          "ok": 74,
+          "pct": 74,
+          "ci": [
+            64.6,
+            81.6
+          ],
+          "meanE": 59.71
+        },
+        "lstm128": {
+          "ok": 79,
+          "pct": 79,
+          "ci": [
+            70,
+            85.8
+          ],
+          "meanE": 63.52
+        }
+      }
+    },
+    {
+      "key": "combined_real",
+      "label": "Combined Realistic (mu=1.0, +/-1.5 Nm, zeta=0.80)",
+      "task1": {
+        "dna": {
+          "ok": 29,
+          "pct": 29,
+          "ci": [
+            21,
+            38.5
+          ],
+          "meanE": 80.17
+        },
+        "mlp256": {
+          "ok": 37,
+          "pct": 37,
+          "ci": [
+            28.2,
+            46.8
+          ],
+          "meanE": 81.1
+        },
+        "lstm128": {
+          "ok": 35,
+          "pct": 35,
+          "ci": [
+            26.4,
+            44.7
+          ],
+          "meanE": 81.38
+        }
+      },
+      "task2": {
+        "dna": {
+          "ok": 61,
+          "pct": 61,
+          "ci": [
+            51.2,
+            70
+          ],
+          "meanE": 60.29
+        },
+        "mlp256": {
+          "ok": 41,
+          "pct": 41,
+          "ci": [
+            31.9,
+            50.8
+          ],
+          "meanE": 45.93
+        },
+        "lstm128": {
+          "ok": 54,
+          "pct": 54,
+          "ci": [
+            44.3,
+            63.4
+          ],
+          "meanE": 51.25
+        }
+      }
+    }
+  ],
+  "clearCClosedLoopW8A32Parity_n50": {
+    "K4": {
+      "fp64": {
+        "ok": 41,
+        "n": 50,
+        "pct": 82,
+        "meanCleared": 0.26,
+        "meanE": 125.26
+      },
+      "fp32": {
+        "ok": 37,
+        "n": 50,
+        "pct": 74,
+        "meanCleared": 0.34,
+        "meanE": 135.9
+      },
+      "w8a32": {
+        "ok": 39,
+        "n": 50,
+        "pct": 78,
+        "meanCleared": 0.26,
+        "meanE": 134.23
+      }
+    },
+    "K8": {
+      "fp64": {
+        "ok": 25,
+        "n": 50,
+        "pct": 50,
+        "meanCleared": 0.8,
+        "meanE": 262.07
+      },
+      "fp32": {
+        "ok": 25,
+        "n": 50,
+        "pct": 50,
+        "meanCleared": 0.8,
+        "meanE": 283.14
+      },
+      "w8a32": {
+        "ok": 22,
+        "n": 50,
+        "pct": 44,
+        "meanCleared": 0.74,
+        "meanE": 280.37
+      }
+    }
+  }
+}

@@ -102,5 +102,6 @@ int main(void) {
          sizeof(DigitalDnaState) + DNA_INPUT_DIM * sizeof(float) + DNA_OUTPUT_DIM * sizeof(float));
   bench_task("DNA_BASEBALL", &DNA_BASEBALL_F32, &DNA_BASEBALL_I8, verify_steps, bench_steps);
   bench_task("DNA_BIN_SORTING", &DNA_BIN_SORTING_F32, &DNA_BIN_SORTING_I8, verify_steps, bench_steps);
+  bench_task("DNA_CLEAR_BINC", &DNA_CLEAR_RED_BINC_F32, &DNA_CLEAR_RED_BINC_I8, verify_steps, bench_steps);
   return 0;
 }

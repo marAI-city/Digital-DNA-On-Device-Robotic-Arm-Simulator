@@ -178,21 +178,27 @@ function unpackDna(base: DigitalDnaGenome, vec: Float64Array, episode: number, f
   return g;
 }
 
-// Quantize all weight arrays in a DigitalDnaGenome to Symmetric INT8 (dequantized back for exact MuJoCo simulation!)
+// Quantize ONLY the 4 synaptic matrices (672 weights) to Symmetric INT8 (W8A32) — 100% bit-exact match to digital_dna_step_i8() in C99!
+const INT8_MATRIX_KEYS = new Set<keyof DigitalDnaGenome['weights']>(['W_phys', 'W_mem', 'W_elig', 'W_out']);
 function quantizeGenomeInt8(g: DigitalDnaGenome): { quantized: DigitalDnaGenome; maxQuantErr: number } {
   const q: DigitalDnaGenome = JSON.parse(JSON.stringify(g));
   let maxErr = 0;
   for (const spec of PARAM_SPECS) {
     const arr = g.weights[spec.key];
-    let maxAbs = 1e-6;
-    for (const v of arr) if (Math.abs(v) > maxAbs) maxAbs = Math.abs(v);
-    const scale = maxAbs / 127;
-    q.weights[spec.key] = arr.map((v) => {
-      const i8 = clamp(Math.round(v / scale), -127, 127);
-      const dq = i8 * scale;
-      maxErr = Math.max(maxErr, Math.abs(dq - v));
-      return dq;
-    });
+    if (INT8_MATRIX_KEYS.has(spec.key)) {
+      let maxAbs = 1e-6;
+      for (const v of arr) if (Math.abs(v) > maxAbs) maxAbs = Math.abs(v);
+      const scale = Math.fround(maxAbs / 127);
+      q.weights[spec.key] = arr.map((v) => {
+        const i8 = clamp(Math.round(v / scale), -127, 127);
+        const dq = Math.fround(i8 * scale);
+        maxErr = Math.max(maxErr, Math.abs(dq - v));
+        return dq;
+      });
+    } else {
+      // Keep biases & ODE constants in exact IEEE-754 FP32 (matching C99 DigitalDnaWeightsI8 W8A32 layout)
+      q.weights[spec.key] = Array.from(Float32Array.from(arr));
+    }
   }
   return { quantized: q, maxQuantErr: Number(maxErr.toFixed(5)) };
 }
@@ -340,7 +346,10 @@ function runRolloutDR(
   const ballBodyId = engine.getBodyId(task === 'baseball' ? 'baseball' : 'blue_ball');
   const ballGeomId = engine.getGeomId(task === 'baseball' ? 'baseball_geom' : 'blue_ball_geom');
   const origMass = ballBodyId >= 0 && engine.model ? engine.model.body_mass[ballBodyId] : 0;
-  const origFric = ballGeomId >= 0 && engine.model ? engine.model.geom_friction[ballGeomId * 3] : 0;
+  const origInertia = ballBodyId >= 0 && engine.model
+    ? [engine.model.body_inertia[ballBodyId * 3], engine.model.body_inertia[ballBodyId * 3 + 1], engine.model.body_inertia[ballBodyId * 3 + 2]]
+    : null;
+  const origFrictions = engine.model && dr.frictionScale !== 1.0 ? Float64Array.from(engine.model.geom_friction) : null;
 
   if (engine.model && engine.data && dr.massScale !== 1.0 && ballBodyId >= 0) {
     // Save qpos/qvel across mj_setConst() so launched ball velocity & randomized bin positions are preserved!
@@ -354,8 +363,14 @@ function runRolloutDR(
     engine.data.qpos.set(savedQpos);
     engine.data.qvel.set(savedQvel);
   }
-  if (engine.model && dr.frictionScale !== 1.0 && ballGeomId >= 0) {
-    engine.model.geom_friction[ballGeomId * 3] = origFric * dr.frictionScale;
+  if (engine.model && dr.frictionScale !== 1.0) {
+    // Scale BOTH ball and ALL hand/palm/finger geom frictions so MuJoCo's max(mu_1, mu_2) genuinely drops by frictionScale!
+    const ngeom = engine.model.ngeom;
+    for (let gi = 0; gi < ngeom; gi++) {
+      engine.model.geom_friction[gi * 3 + 0] *= dr.frictionScale;
+      engine.model.geom_friction[gi * 3 + 1] *= dr.frictionScale;
+      engine.model.geom_friction[gi * 3 + 2] *= dr.frictionScale;
+    }
   }
   if (dr.massScale !== 1.0 || dr.frictionScale !== 1.0) engine.forward();
 
@@ -381,14 +396,16 @@ function runRolloutDR(
   const ev = sc.evaluateTrial(engine);
 
   // Restore cached MuJoCo model parameters cleanly AFTER trial evaluation!
-  if (engine.model && ballBodyId >= 0 && origMass > 0 && dr.massScale !== 1.0) {
+  if (engine.model && ballBodyId >= 0 && origMass > 0 && origInertia && dr.massScale !== 1.0) {
     engine.model.body_mass[ballBodyId] = origMass;
-    engine.model.body_inertia[ballBodyId * 3 + 0] /= dr.massScale;
-    engine.model.body_inertia[ballBodyId * 3 + 1] /= dr.massScale;
-    engine.model.body_inertia[ballBodyId * 3 + 2] /= dr.massScale;
+    engine.model.body_inertia[ballBodyId * 3 + 0] = origInertia[0];
+    engine.model.body_inertia[ballBodyId * 3 + 1] = origInertia[1];
+    engine.model.body_inertia[ballBodyId * 3 + 2] = origInertia[2];
     engine.mj.mj_setConst(engine.model, engine.data!);
   }
-  if (engine.model && ballGeomId >= 0 && origFric > 0) engine.model.geom_friction[ballGeomId * 3] = origFric;
+  if (engine.model && origFrictions) {
+    engine.model.geom_friction.set(origFrictions);
+  }
 
   const d = ev.discrepancy;
   const energyJ = Number(engine.metrics.mechanicalEnergyJ.toFixed(2));
@@ -704,7 +721,7 @@ function generateEdgeC99Header(baseballG: DigitalDnaGenome, binG: DigitalDnaGeno
     const qElig = fmtI8(g.weights.W_elig);
     const qOut = fmtI8(g.weights.W_out);
     return `
-/* === ${prefix} (${g.genomeId}): 761 params | FP32 = 3,044 B | INT8 = 761 B | SRAM = 168 B === */
+/* === ${prefix} (${g.genomeId}): 728 active C99 params (761 JSON) | FP32 = 2,912 B | W8A32 = 912 B | SRAM = 96 B state / 200 B stack === */
 static const float ${prefix}_W_PHYS[288] = { ${fmtF32(g.weights.W_phys)} };
 static const float ${prefix}_W_MEM[128]  = { ${fmtF32(g.weights.W_mem)} };
 static const float ${prefix}_B_SOMA[16]  = { ${fmtF32(g.weights.b_soma)} };
@@ -720,23 +737,23 @@ static const DigitalDnaWeightsF32 ${prefix}_F32 = {
   ${prefix}_W_ELIG, ${prefix}_ALPHA, ${prefix}_BETA, ${prefix}_W_OUT, ${prefix}_B_OUT
 };
 
-/* Symmetric INT8 Quantized Synaptic Weights (4x smaller Flash: 761 bytes total!) */
-static const float  ${prefix}_Q_SCALE_PHYS = ${qPhys.scale};
+/* Weight-Only Symmetric INT8 (W8A32): 672 B int8_t matrices + 16 B FP32 scales + 224 B FP32 biases/ODE = 912 B per-task Flash (< 1 KB!) */
+#define ${prefix}_Q_SCALE_PHYS ${qPhys.scale}
 static const int8_t ${prefix}_Q_W_PHYS[288] = { ${qPhys.data} };
-static const float  ${prefix}_Q_SCALE_MEM  = ${qMem.scale};
+#define ${prefix}_Q_SCALE_MEM  ${qMem.scale}
 static const int8_t ${prefix}_Q_W_MEM[128]  = { ${qMem.data} };
-static const float  ${prefix}_Q_SCALE_ELIG = ${qElig.scale};
+#define ${prefix}_Q_SCALE_ELIG ${qElig.scale}
 static const int8_t ${prefix}_Q_W_ELIG[128] = { ${qElig.data} };
-static const float  ${prefix}_Q_SCALE_OUT  = ${qOut.scale};
+#define ${prefix}_Q_SCALE_OUT  ${qOut.scale}
 static const int8_t ${prefix}_Q_W_OUT[128]  = { ${qOut.data} };
 
 static const DigitalDnaWeightsI8 ${prefix}_I8 = {
-  ${prefix}_Q_W_PHYS, ${qPhys.scale},
-  ${prefix}_Q_W_MEM,  ${qMem.scale},
+  ${prefix}_Q_W_PHYS, ${prefix}_Q_SCALE_PHYS,
+  ${prefix}_Q_W_MEM,  ${prefix}_Q_SCALE_MEM,
   ${prefix}_B_SOMA,   ${prefix}_TAU_M,
-  ${prefix}_Q_W_ELIG, ${qElig.scale},
+  ${prefix}_Q_W_ELIG, ${prefix}_Q_SCALE_ELIG,
   ${prefix}_ALPHA,    ${prefix}_BETA,
-  ${prefix}_Q_W_OUT,  ${qOut.scale},
+  ${prefix}_Q_W_OUT,  ${prefix}_Q_SCALE_OUT,
   ${prefix}_B_OUT
 };
 `;
@@ -747,12 +764,12 @@ static const DigitalDnaWeightsI8 ${prefix}_I8 = {
  * Auto-exported from verified 21-DoF Human 5-Finger Hand MuJoCo genomes.
  *
  * Target: ARM Cortex-M4F (168 MHz, ~60 mW) / Cortex-M7 (480 MHz, ~180 mW) / ESP32-S3
- * Footprint per task:
- *   - Parameters: 761 (696 learnable synapses + 65 biological priors/gains)
- *   - Flash (FP32): 3,044 bytes (< 3.0 KB) | Flash (INT8): ~761 bytes (< 0.8 KB)
- *   - Static SRAM:  168 bytes (v[16], h[8], obs[18], out[8]) — ZERO heap allocation!
- *   - Compute:      1,536 neural FLOPs + 640 control FLOPs = 2,176 FLOPs/step @ 500 Hz (1.09 MFLOPs/s)
- *   - Est. Latency: ~18 us on Cortex-M4F (0.9% CPU load at 500 Hz, ~1.1 uJ/step)
+ * Footprint per task (Neural Core C99):
+ *   - Active C99 Parameters: 728 (672 synaptic matrix weights + 56 biases/ODE constants; 761 JSON schema incl. 33 UI/meta scalars)
+ *   - Flash (FP32): 2,912 bytes (2.84 KB) | Flash (W8A32 INT8): 912 bytes (672 B int8_t + 16 B scales + 224 B FP32 vectors; 944 B w/ shared 32 B kLatentCues)
+ *   - Static SRAM:  96 bytes persistent state (v[16], h[8]) / 200 bytes total stack incl. obs[18], out[8] — ZERO heap allocation!
+ *   - Compute:      1,536 neural core FLOPs (+ 640 algebraic synergy decoder FLOPs = 2,176 FLOPs/step @ 500 Hz)
+ *   - Measured:     0.314-0.325 us/step native x86_64 GCC -O2 (neural core); ~18-45 us Cortex-M4F est. (LUT vs libm tanhf)
  */
 #ifndef DIGITAL_DNA_MCU_H
 #define DIGITAL_DNA_MCU_H
@@ -841,7 +858,7 @@ typedef struct {
   const float*  b_out;
 } DigitalDnaWeightsI8;
 
-/* Zero-dependency Symmetric INT8 Inference Kernel (~761 B synaptic Flash, 168 B SRAM, ZERO heap) */
+/* Zero-dependency Weight-Only Symmetric INT8 (W8A32) Kernel (912 B per-task Flash, 96 B state / 200 B stack SRAM, ZERO heap) */
 static inline void digital_dna_step_i8(
   DigitalDnaState* st,
   const DigitalDnaWeightsI8* w,
@@ -929,9 +946,9 @@ async function main() {
       const { quantized: gI8, maxQuantErr } = quantizeGenomeInt8(g);
 
       for (const [prec, gg, flashB] of [
-        ['FP64 (Ref)', g, 761 * 8],
-        ['FP32 (C99 MCU)', gF32, 761 * 4],
-        ['INT8 (Symmetric PTQ)', gI8, 761]
+        ['FP64 (Ref)', g, 728 * 8],
+        ['FP32 (C99 MCU)', gF32, 728 * 4],
+        ['INT8 W8A32 (C99)', gI8, 672 + 16 + 224]
       ] as [string, DigitalDnaGenome, number][]) {
         const ag = new DigitalDnaAgent(gg);
         const r = evalSuiteDR(engine, task, baseballSc, binSc, makeDnaStepperFactory(ag, task), suite, SIM2REAL_REGIMES[0]);
@@ -939,7 +956,8 @@ async function main() {
           Task: task,
           Precision: prec,
           FlashBytes: flashB,
-          SRAMBytes: 168,
+          SRAMBytes: 200,
+          StateSRAMBytes: 96,
           Unseen_20: `${r.ok}/20 (${r.accuracyPct}%)`,
           MeanE_J: r.meanE_J,
           MaxQuantErr: prec.includes('INT8') ? maxQuantErr : 0
@@ -1032,8 +1050,9 @@ async function main() {
   const engs = runs.map((r) => r.unseenNom.meanE_J);
   const mean = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
   const std = (a: number[]) => {
+    if (a.length < 2) return 0;
     const m = mean(a);
-    return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / a.length);
+    return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / (a.length - 1));
   };
 
   // Pick best seed genome to save as upgraded preset + checkpoints (ONLY if >= existing preset accuracy!)

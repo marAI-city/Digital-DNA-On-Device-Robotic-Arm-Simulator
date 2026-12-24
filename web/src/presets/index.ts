@@ -1,8 +1,11 @@
 import type { DigitalDnaGenome, ScenarioId } from '../types';
 import baseballGenome from '../../../presets/dna_baseball.json';
 import binSortingGenome from '../../../presets/dna_bin_sorting.json';
+import clearRedGenome from '../../../presets/dna_clear_red_binC.json';
 import sloshGenome from '../../../presets/dna_slosh_cup.json';
 import curlingGenome from '../../../presets/dna_curling.json';
+
+export const CLEAR_RED_BINC_GENOME: DigitalDnaGenome = clearRedGenome as DigitalDnaGenome;
 
 export const PRESET_GENOMES: Record<ScenarioId, DigitalDnaGenome> = {
   baseball: baseballGenome as DigitalDnaGenome,

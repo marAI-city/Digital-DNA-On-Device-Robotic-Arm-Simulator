@@ -6,7 +6,8 @@ import type {
   FootprintStats,
   LatentPhysicsEstimate,
   NeuromodulationSignal,
-  PhysicalDiscrepancy
+  PhysicalDiscrepancy,
+  ScenarioId
 } from '../types';
 
 export interface AgentInternalState {
@@ -26,8 +27,12 @@ export interface BaseAgent {
   exportGenome(): DigitalDnaGenome | null;
   resetMemory(): void;
   resetEpisode(): void;
+  resetSubskill?(): void;
+  preload?(scenario: ScenarioId): Promise<void>;
+  setPerceptionNoise?(noise: { posStdM: number; velStdMs: number }): void;
 
   act(obs: AgentObservation, dt: number): AgentAction;
+  actAsync?(obs: AgentObservation, dt: number): Promise<AgentAction>;
   onTrialEnd(discrepancy: PhysicalDiscrepancy): void;
   onUserFeedback(signal: NeuromodulationSignal): void;
 

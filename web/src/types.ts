@@ -1,6 +1,21 @@
 export type ScenarioId = 'baseball' | 'bin_sorting' | 'slosh_cup' | 'curling';
 
-export type AgentKind = 'digital_dna' | 'baseline_mlp' | 'diffusion_act' | 'vla_delay';
+export type BinDeclutterMode = 'single_shot' | 'singulation_1skill' | 'binC_2skill';
+
+export type AgentKind =
+  | 'digital_dna'
+  | 'heavy_mlp256'
+  | 'heavy_lstm128'
+  | 'act_tf_0ms'
+  | 'act_tf_cpu'
+  | 'diffusion_0ms'
+  | 'diffusion_cpu'
+  | 'classical_fsm'
+  | 'standard_mlp'
+  | 'compact_gru'
+  | 'baseline_mlp'
+  | 'diffusion_act'
+  | 'vla_delay';
 
 export interface DigitalDnaGenome {
   schemaVersion: '1.0.0';
@@ -153,6 +168,11 @@ export interface PhysicalDiscrepancy {
   blueBallLifted?: boolean;
   blueBallPlacedInTargetBin?: boolean;
   redDistractorDisturbed?: boolean;
+  redBallsTotal?: number;
+  redClearedToBinC?: number;
+  noRedInBinB?: boolean;
+  strictZeroSpill?: boolean;
+  declutterMode?: BinDeclutterMode;
   maxBlueLiftCm?: number;
   blueToTargetBinCm?: number;
   observedPayloadMassKg?: number;

@@ -31,7 +31,7 @@ def parse_c_array(src: str, name: str) -> list[float]:
     return [float(tok.strip().rstrip("f")) for tok in m.group(1).split(",") if tok.strip()]
 
 def parse_c_scalar(src: str, name: str) -> float:
-    m = re.search(rf"\b{re.escape(name)}\s*=\s*([-+0-9.eE]+)f?;", src)
+    m = re.search(rf"(?:#define\s+{re.escape(name)}\s+|{re.escape(name)}\s*=\s*)([-+0-9.eE]+)f?;?", src)
     if not m:
         raise ValueError(f"Missing C99 scalar: {name}")
     return float(m.group(1))
@@ -159,10 +159,43 @@ def verify_task(src: str, prefix: str, json_path: Path) -> None:
     mae_i8 /= n_samples
     assert max_w_diff < 1e-5, f"Weight mismatch: {max_w_diff}"
     assert max_f32_diff < 1e-6, f"FP32 trajectory mismatch: {max_f32_diff}"
+
+    # Also verify on REAL logged 500 Hz MuJoCo Severe-DR traces (15 mm noise + tactile spikes) if present!
+    real_trace_str = ""
+    seq = []
+    if "CLEAR_RED" in prefix:
+        ct_path = ROOT / "edge_c" / "mujoco_clear_c_trace.json"
+        if ct_path.exists():
+            seq = json.loads(ct_path.read_text(encoding="utf-8")).get("obs", [])
+    else:
+        trace_path = ROOT / "edge_c" / "mujoco_real_traces.json"
+        if trace_path.exists():
+            traces = json.loads(trace_path.read_text(encoding="utf-8"))
+            tkey = "baseball" if "BASEBALL" in prefix else "bin_sorting"
+            seq = traces.get(tkey, [])
+    if seq:
+        vj2, hj2 = [0.0] * 16, [0.0] * 8
+        vc2, hc2 = [0.0] * 16, [0.0] * 8
+        vq2, hq2 = [0.0] * 16, [0.0] * 8
+        rmax_f32, rmax_i8, rmae_i8, rn = 0.0, 0.0, 0.0, 0
+        for obs in seq:
+            oj = step_f32(vj2, hj2, w_json, obs)
+            oc = step_f32(vc2, hc2, w_c, obs)
+            oq = step_i8(vq2, hq2, q_c, obs)
+            for k in range(8):
+                rmax_f32 = max(rmax_f32, abs(oj[k] - oc[k]))
+                di = abs(oc[k] - oq[k])
+                rmax_i8 = max(rmax_i8, di)
+                rmae_i8 += di
+                rn += 1
+        rmae_i8 /= max(1, rn)
+        assert rmax_f32 < 1e-6, f"Real-trace FP32 mismatch: {rmax_f32}"
+        real_trace_str = f" | Real500Hz({len(seq)}st): FP32Diff={rmax_f32:.2e}, INT8_MAE={rmae_i8:.4f} (Max={rmax_i8:.4f})"
+
     print(
         f"[VERIFIED] {prefix:16s} | Genome={g['genomeId']} | "
         f"MaxWeightDiff={max_w_diff:.2e} | MaxFP32TrajDiff={max_f32_diff:.2e} | "
-        f"INT8_MAE={mae_i8:.4f} (Max={max_i8_diff:.4f})"
+        f"Synth_INT8_MAE={mae_i8:.4f} (Max={max_i8_diff:.4f}){real_trace_str}"
     )
 
 def main() -> None:
@@ -172,7 +205,10 @@ def main() -> None:
     print(f"Checking C99 MCU firmware header: {HEADER_PATH} ({HEADER_PATH.stat().st_size} bytes)")
     verify_task(src, "DNA_BASEBALL", ROOT / "presets" / "dna_baseball.json")
     verify_task(src, "DNA_BIN_SORTING", ROOT / "presets" / "dna_bin_sorting.json")
-    print("All C99 FP32 & INT8 kernel integrity checks PASSED (0 heap allocations, 168 B static SRAM).")
+    clear_json = ROOT / "presets" / "dna_clear_red_binC.json"
+    if clear_json.exists() and "DNA_CLEAR_RED_BINC_W_PHYS" in src:
+        verify_task(src, "DNA_CLEAR_RED_BINC", clear_json)
+    print("All C99 FP32 & W8A32 INT8 kernel integrity checks PASSED (0 heap allocations, 96 B state / 200 B total static SRAM; 2,736 B 3-gene Flash).")
 
 if __name__ == "__main__":
     main()

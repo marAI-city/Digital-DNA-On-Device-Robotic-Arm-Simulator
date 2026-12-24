@@ -1,0 +1,90 @@
+{
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "tasks": {
+    "baseball": {
+      "demos": 400,
+      "total_steps": 370000,
+      "models": {
+        "mlp256": {
+          "params": 72712,
+          "fp32_kb": 284.03,
+          "int8_kb": 74.56,
+          "flops_per_query": 144384,
+          "lat_cpu1_ms": 0.028,
+          "lat_cpu4_ms": 0.084,
+          "lat_gpu_ms": 0.092
+        },
+        "lstm128": {
+          "params": 76808,
+          "fp32_kb": 300.03,
+          "int8_kb": 78.76,
+          "flops_per_query": 151552,
+          "lat_cpu1_ms": 0.1,
+          "lat_cpu4_ms": 0.183,
+          "lat_gpu_ms": 0.139
+        },
+        "act_tf": {
+          "params": 3124808,
+          "fp32_kb": 12206.28,
+          "int8_kb": 3204.15,
+          "flops_per_query": 38400000,
+          "lat_cpu1_ms": 2.105,
+          "lat_cpu4_ms": 3.076,
+          "lat_gpu_ms": 2.298
+        },
+        "diffusion1d": {
+          "params": 1741576,
+          "fp32_kb": 6803.03,
+          "int8_kb": 1785.8,
+          "flops_per_query": 165000000,
+          "lat_cpu1_ms": 13.174,
+          "lat_cpu4_ms": 23.791,
+          "lat_gpu_ms": 33.788
+        }
+      }
+    },
+    "bin_sorting": {
+      "demos": 398,
+      "total_steps": 438198,
+      "models": {
+        "mlp256": {
+          "params": 72712,
+          "fp32_kb": 284.03,
+          "int8_kb": 74.56,
+          "flops_per_query": 144384,
+          "lat_cpu1_ms": 0.045,
+          "lat_cpu4_ms": 0.129,
+          "lat_gpu_ms": 0.171
+        },
+        "lstm128": {
+          "params": 76808,
+          "fp32_kb": 300.03,
+          "int8_kb": 78.76,
+          "flops_per_query": 151552,
+          "lat_cpu1_ms": 0.104,
+          "lat_cpu4_ms": 0.186,
+          "lat_gpu_ms": 0.229
+        },
+        "act_tf": {
+          "params": 3124808,
+          "fp32_kb": 12206.28,
+          "int8_kb": 3204.15,
+          "flops_per_query": 38400000,
+          "lat_cpu1_ms": 2.095,
+          "lat_cpu4_ms": 3.125,
+          "lat_gpu_ms": 2.032
+        },
+        "diffusion1d": {
+          "params": 1741576,
+          "fp32_kb": 6803.03,
+          "int8_kb": 1785.8,
+          "flops_per_query": 165000000,
+          "lat_cpu1_ms": 13.555,
+          "lat_cpu4_ms": 27.46,
+          "lat_gpu_ms": 31.847
+        }
+      }
+    }
+  }
+}

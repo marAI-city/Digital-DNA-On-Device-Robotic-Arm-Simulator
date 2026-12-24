@@ -5,7 +5,7 @@ import { TelemetryCharts } from './telemetryCharts';
 import { parseNaturalLanguageToNeuromod, generateNpcInquiry } from '../nlp/lightweightCodec';
 import { formatCount, formatFlops, formatSizeKB } from '../models/benchmarkMetrics';
 import { validateGenome } from '../presets';
-import type { AgentKind, ModelComparisonRow, RenderTelemetryOverlay, ScenarioId, TrialMetrics } from '../types';
+import type { AgentKind, BinDeclutterMode, ModelComparisonRow, RenderTelemetryOverlay, ScenarioId, TrialMetrics } from '../types';
 
 function downloadText(filename: string, text: string, mime: string): void {
   const blob = new Blob([text], { type: mime });
@@ -24,8 +24,9 @@ export class DashboardApp {
   private charts!: TelemetryCharts;
   private videoRecorder = new ExperimentVideoRecorder();
   private autoRecordTargetTrial = 0;
-  private lang: 'ko' | 'en' = 'ko';
+  private lang: 'ko' | 'en' = 'en';
   private rafId = 0;
+  private tickInFlight = false;
   private fpsFrames = 0;
   private fpsLastTime = performance.now();
   private currentFps = 60;
@@ -53,13 +54,16 @@ export class DashboardApp {
       },
       onTrialCompleted: (metrics) => {
         this.onTrialCompleted(metrics);
+      },
+      onStatusChange: (status) => {
+        this.setStatus(status);
       }
     });
 
     this.setStatus('500 Hz WASM Ready');
     this.appendChat(
       'sys',
-      'Digital DNA 온디바이스 로봇 암 시뮬레이터가 준비되었습니다. [Run Next Trial] 또는 [Auto-Run 5 Trials]로 1-Shot 물리 적응을 바로 확인하거나, 아래 대화창에 자연어 힌트를 입력해 보세요.'
+      'Digital DNA On-Device Robotic Arm Simulator ready. Click [Run Next Trial] or [Auto-Run 5 Trials] to verify 500 Hz 21-DoF control, or enter a natural-language hint below.'
     );
     this.startLoop();
   }
@@ -99,12 +103,25 @@ export class DashboardApp {
               </select>
             </div>
             <div class="field">
-              <label for="model-select">Control Policy Model (4-Way Live Demo)</label>
+              <label for="model-select">Control Policy Model (JCDE Paper Suite)</label>
               <select id="model-select">
-                <option value="digital_dna">Proposed: Digital DNA (761p, 6.2 KB, 2.18 KFLOPs)</option>
-                <option value="baseline_mlp">Baseline 1: Static MLP (167K, 651 KB, 333 KFLOPs)</option>
-                <option value="diffusion_act">Baseline 2: Edge Diffusion/ACT (12M, 48 MB, 2.4 GFLOPs)</option>
-                <option value="vla_delay">Baseline 3: Cloud VLA (7B, 14 GB, 14 TFLOPs)</option>
+                <optgroup label="Proposed (Sub-Kilobyte MCU)">
+                  <option value="digital_dna">Digital DNA (728p, 912 B W8A32, 1.54 KFLOPs)</option>
+                </optgroup>
+                <optgroup label="Converged Heavy Baselines (DAgger / BC — Table 9 &amp; 11)">
+                  <option value="heavy_mlp256">Heavy MLP-256 (DAgger, 72.7K, 284 KB, 144 KFLOPs)</option>
+                  <option value="heavy_lstm128">Heavy LSTM-128 (DAgger, 76.8K, 300 KB, 152 KFLOPs)</option>
+                  <option value="act_tf_0ms">ACT Transformer (DAgger, 3.12M, 12.2 MB, 0 ms Ideal)</option>
+                  <option value="act_tf_cpu">ACT Transformer (DAgger, 3.12M, 12.2 MB, 4 ms CPU)</option>
+                  <option value="diffusion_0ms">1D-UNet Diffusion (DAgger, 1.74M, 6.8 MB, 0 ms Ideal)</option>
+                  <option value="diffusion_cpu">1D-UNet Diffusion (DAgger, 1.74M, 6.8 MB, 14 ms CPU)</option>
+                </optgroup>
+                <optgroup label="Classical &amp; Matched-Budget Baselines (Table 3)">
+                  <option value="classical_fsm">Classical Analytical FSM (0p, 0 KB, 0.85 KFLOPs)</option>
+                  <option value="standard_mlp">Standard MLP (Table 3, 5.9K, 23.0 KB, 12.3 KFLOPs)</option>
+                  <option value="compact_gru">Compact GRU (Table 3, 1.22K, 4.77 KB, 3.1 KFLOPs)</option>
+                  <option value="vla_delay">Cloud VLA Reference (7B, 14 GB, 50–150 ms Delay)</option>
+                </optgroup>
               </select>
             </div>
             <div id="vla-delay-row" class="field" style="display:none;">
@@ -163,7 +180,7 @@ export class DashboardApp {
             <div class="transport-bar">
               <button id="btn-next-trial" class="primary">▶ Run Next Trial</button>
               <button id="btn-auto-5" class="accent-green">⏩ Auto-Run 5 Trials</button>
-              <button id="btn-compare-all" class="accent-gold">📊 4-Model Lightweighting & FLOPs Report</button>
+              <button id="btn-compare-all" class="accent-gold">📊 Paper Multi-Model Benchmark</button>
               <button id="btn-record-demo" class="rec-btn">🎬 Record T1→T2 Video</button>
               <button id="btn-manual-rec" class="mini">⏺ Rec</button>
               <button id="btn-pause">⏸ Pause</button>
@@ -270,7 +287,7 @@ export class DashboardApp {
           </div>
           <div class="video-modal-actions">
             <span id="bench-modal-note" style="margin-right:auto;color:#94a3b8;font-size:11px;align-self:center;"></span>
-            <button id="btn-rerun-bench" class="accent-green">↻ Re-run All 4 Models on Current Scenario</button>
+            <button id="btn-rerun-bench" class="accent-green">↻ Re-run All Paper Models on Current Scenario</button>
             <button id="btn-close-bench-ok" class="primary">확인 (Close)</button>
           </div>
         </div>
@@ -302,15 +319,16 @@ export class DashboardApp {
       this.q('#stat-error').textContent = '—';
     });
 
-    // Model switcher
-    this.q<HTMLSelectElement>('#model-select').addEventListener('change', (e) => {
+    // Model switcher (async preload for Heavy MLP/LSTM .bin & ACT/Diffusion PyTorch bridge)
+    this.q<HTMLSelectElement>('#model-select').addEventListener('change', async (e) => {
       const kind = (e.target as HTMLSelectElement).value as AgentKind;
       this.q<HTMLElement>('#vla-delay-row').style.display = kind === 'vla_delay' ? 'flex' : 'none';
-      this.sim.selectAgent(kind);
+      await this.sim.selectAgentAsync(kind);
       this.charts.update(this.sim.trialHistory);
       this.updateFootprintCard();
       this.updatePhysicsMonitor();
       this.q('#stat-error').textContent = '—';
+      this.appendChat('sys', `Switched control policy to: ${this.sim.getAgent().name}`);
     });
 
     // VLA Latency slider
@@ -323,23 +341,29 @@ export class DashboardApp {
 
     // Transport buttons
     this.q('#btn-next-trial').addEventListener('click', () => {
-      this.sim.runNextTrial();
+      void this.sim.runNextTrialAsync();
     });
 
     this.q('#btn-auto-5').addEventListener('click', () => {
-      this.sim.autoRunTrials(5);
+      void this.sim.autoRunTrialsAsync(5);
     });
 
-    // 4-Model Comparative Lightweighting & FLOPs Benchmark Report
-    const openBenchmarkModal = (runNow = true) => {
-      const rows = runNow ? this.sim.runFullFourModelBenchmark() : this.sim.getModelComparisonSummary();
-      this.renderBenchmarkModal(rows);
+    // Full Paper Multi-Model Comparative Lightweighting & FLOPs Benchmark Report
+    const openBenchmarkModal = async (runNow = true) => {
+      if (runNow) {
+        this.setStatus('Running Paper Benchmark...');
+        const rows = await this.sim.runPaperComparisonBenchmarkAsync((msg) => this.setStatus(msg));
+        this.renderBenchmarkModal(rows);
+        this.setStatus('500 Hz WASM Ready');
+      } else {
+        this.renderBenchmarkModal(this.sim.getPaperComparisonSummary());
+      }
       this.q('#bench-modal-backdrop').classList.add('open');
       this.updateFootprintCard();
       this.updatePhysicsMonitor();
     };
-    this.q('#btn-compare-all').addEventListener('click', () => openBenchmarkModal(true));
-    this.q('#btn-rerun-bench').addEventListener('click', () => openBenchmarkModal(true));
+    this.q('#btn-compare-all').addEventListener('click', () => void openBenchmarkModal(true));
+    this.q('#btn-rerun-bench').addEventListener('click', () => void openBenchmarkModal(true));
     this.q('#btn-close-bench-modal').addEventListener('click', () => {
       this.q('#bench-modal-backdrop').classList.remove('open');
     });
@@ -423,7 +447,7 @@ export class DashboardApp {
       this.sim.seed = val;
       this.sim.resetMemory();
       this.charts.update([]);
-      this.sim.runNextTrial();
+      void this.sim.runNextTrialAsync();
     });
     this.q('#btn-random-seed').addEventListener('click', () => {
       const randSeed = Math.floor(1000 + Math.random() * 8900);
@@ -431,7 +455,7 @@ export class DashboardApp {
       this.sim.seed = randSeed;
       this.sim.resetMemory();
       this.charts.update([]);
-      this.sim.runNextTrial();
+      void this.sim.runNextTrialAsync();
     });
 
     // Camera presets
@@ -598,22 +622,72 @@ export class DashboardApp {
         this.updatePhysicsMonitor();
       });
     } else if (sc === 'bin_sorting') {
+      const binSc = this.sim.getBinScenario();
+      const K = binSc.numRedBalls;
+      const mode = binSc.declutterMode;
       container.innerHTML = `
         <div class="field">
-          <div class="field-row"><label>Task Objective</label><span class="mono" style="color:#38bdf8;">Pick BLUE → Bin B</span></div>
-          <div style="font-size:11px;color:#94a3b8;line-height:1.4;">Source Bin A contains 1 BLUE target + 2 RED distractors (randomized per seed). Pure 5-finger contact, zero weld cheats.</div>
+          <div class="field-row">
+            <label>Red Distractor Balls (K)</label>
+            <span id="val-red-k" class="mono" style="color:#f87171;">K = ${K} (${K + 1} total)</span>
+          </div>
+          <input id="sl-red-k" type="range" min="1" max="10" step="1" value="${K}" />
+          <div class="preset-row" style="margin-top:4px;">
+            ${[2, 4, 6, 8, 10]
+              .map(
+                (v) =>
+                  `<button class="mini ${K === v ? 'active-tab' : ''}" data-red-k="${v}">K=${v}</button>`
+              )
+              .join('')}
+          </div>
+        </div>
+        <div class="field" style="margin-top:8px;">
+          <div class="field-row">
+            <label>Decluttering Strategy</label>
+            <span class="mono" style="color:#38bdf8;">${mode === 'single_shot' ? 'Single-Shot' : mode === 'singulation_1skill' ? '1-Skill' : '2-Skill Bin C'}</span>
+          </div>
+          <div class="preset-row" style="margin-top:4px;">
+            <button class="mini ${mode === 'single_shot' ? 'active-tab' : ''}" data-dmode="single_shot">Single-Shot</button>
+            <button class="mini ${mode === 'singulation_1skill' ? 'active-tab' : ''}" data-dmode="singulation_1skill">1-Skill Singul.</button>
+            <button class="mini ${mode === 'binC_2skill' ? 'active-tab' : ''}" data-dmode="binC_2skill">2-Skill Bin C</button>
+          </div>
+          <div style="font-size:10.5px;color:#94a3b8;line-height:1.35;margin-top:4px;">
+            1 BLUE target + K RED distractors in Bin A. 2-Skill Bin C adds Amber Staging Bin C for human-like interactive clearing.
+          </div>
         </div>
         <div class="preset-row" style="margin-top:6px;">
-          <button class="mini" data-vnoise="0">0 mm (Ideal)</button>
+          <button class="mini" data-vnoise="0">0 mm</button>
           <button class="mini" data-vnoise="5">5 mm</button>
           <button class="mini" data-vnoise="10">10 mm</button>
           <button class="mini" data-vnoise="15">15 mm</button>
         </div>
         <div class="field" style="margin-top:6px;">
           <div class="field-row"><label>Upstream Vision Noise (σ)</label><span id="val-vnoise-bin" class="mono">${this.sim.perceptionNoiseMm} mm</span></div>
-          <input id="sl-vnoise-bin" type="range" min="0" max="15" step="5" value="${this.sim.perceptionNoiseMm}" />
+          <input id="sl-vnoise-bin" type="range" min="0" max="20" step="5" value="${this.sim.perceptionNoiseMm}" />
         </div>
       `;
+
+      const applyK = (nextK: number) => {
+        this.sim.setBinConfig({ numRedBalls: nextK });
+        this.charts.update([]);
+      };
+      this.q<HTMLInputElement>('#sl-red-k').addEventListener('change', (e) => {
+        applyK(Number((e.target as HTMLInputElement).value));
+      });
+      this.q<HTMLInputElement>('#sl-red-k').addEventListener('input', (e) => {
+        const v = Number((e.target as HTMLInputElement).value);
+        this.q('#val-red-k').textContent = `K = ${v} (${v + 1} total)`;
+      });
+      container.querySelectorAll<HTMLButtonElement>('[data-red-k]').forEach((btn) => {
+        btn.addEventListener('click', () => applyK(Number(btn.dataset.redK)));
+      });
+      container.querySelectorAll<HTMLButtonElement>('[data-dmode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextMode = btn.dataset.dmode as BinDeclutterMode;
+          this.sim.setBinConfig({ declutterMode: nextMode });
+          this.charts.update([]);
+        });
+      });
       container.querySelectorAll<HTMLButtonElement>('[data-vnoise]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const v = Number(btn.dataset.vnoise);
@@ -733,14 +807,15 @@ export class DashboardApp {
       badge.style.color = '#f97316';
     }
 
-    // Live lightweighting % badges vs. 3 baselines
-    const rows = this.sim.getModelComparisonSummary().filter((r) => r.kind !== 'digital_dna');
+    // Live lightweighting % badges vs. top 3 paper heavy baselines (MLP-256, Diffusion 1.74M, ACT 3.12M)
+    const keySet = new Set<AgentKind>(['heavy_mlp256', 'diffusion_cpu', 'act_tf_cpu']);
+    const rows = this.sim.getPaperComparisonSummary().filter((r) => keySet.has(r.kind));
     const grid = this.q<HTMLElement>('#mini-savings-grid');
     grid.innerHTML = rows
       .map(
         (r) => `
         <div class="mini-saving-pill" title="Digital DNA vs. ${r.name}">
-          <div class="lbl">vs ${r.shortName.replace(' (21-DoF)', '').replace(' (18-DoF)', '')}</div>
+          <div class="lbl">vs ${r.shortName}</div>
           <div class="val">-${r.paramReductionPct}%</div>
           <div class="sub">FLOPs -${r.flopsReductionPct}%</div>
         </div>`
@@ -749,9 +824,12 @@ export class DashboardApp {
   }
 
   private renderBenchmarkModal(rows: ModelComparisonRow[]): void {
-    const baselines = rows.filter((r) => r.kind !== 'digital_dna');
+    const baselines = rows.filter((r) =>
+      r.kind === 'heavy_mlp256' || r.kind === 'diffusion_cpu' || r.kind === 'act_tf_cpu'
+    );
+    const kpiRows = baselines.length > 0 ? baselines : rows.filter((r) => r.kind !== 'digital_dna').slice(0, 3);
     const kpiWrap = this.q<HTMLElement>('#bench-kpi-cards');
-    kpiWrap.innerHTML = baselines
+    kpiWrap.innerHTML = kpiRows
       .map(
         (b) => `
         <div class="bench-kpi">
@@ -809,11 +887,19 @@ export class DashboardApp {
     } else if (sc === 'bin_sorting') {
       const last = this.sim.trialHistory[this.sim.trialHistory.length - 1];
       const d = last?.discrepancy;
+      const binSc = this.sim.getBinScenario();
       const liftCm = d?.maxBlueLiftCm ?? 0;
       const redOk = d ? !d.redDistractorDisturbed : true;
+      const cleared = d?.redClearedToBinC ?? 0;
+      const redLabel =
+        binSc.declutterMode === 'single_shot'
+          ? redOk
+            ? `Intact (${binSc.numRedBalls}/${binSc.numRedBalls})`
+            : 'Disturbed'
+          : `Bin C: ${cleared} · Bin B ${d?.noRedInBinB === false ? 'Contam.' : 'Clean'}`;
       rows.push(['Blue Ball Lift', `${liftCm.toFixed(1)} cm`, '≥ 13.0 cm', Math.min(100, (liftCm / 15) * 100)]);
-      rows.push(['Red Distractors', redOk ? 'Intact (Bin A)' : 'Disturbed', 'Intact (2/2)', redOk ? 100 : 15]);
-      rows.push(['Vision Noise σ', `${this.sim.perceptionNoiseMm} mm`, '0–15 mm', Math.max(20, 100 - this.sim.perceptionNoiseMm * 4)]);
+      rows.push([`Red Balls (K=${binSc.numRedBalls})`, redLabel, binSc.declutterMode === 'single_shot' ? `Intact (${binSc.numRedBalls})` : 'Bin B Clean', redOk ? 100 : 20]);
+      rows.push(['Vision Noise σ', `${this.sim.perceptionNoiseMm} mm`, '0–20 mm', Math.max(20, 100 - this.sim.perceptionNoiseMm * 4)]);
     } else if (sc === 'slosh_cup') {
       const massMatch = Math.max(0, 100 - Math.abs(est.payloadMassKg - truth.payloadMassKg) * 65);
       const freqMatch = Math.max(0, 100 - Math.abs(est.sloshFreqHz - truth.sloshFreqHz) * 60);
@@ -855,16 +941,16 @@ export class DashboardApp {
         : `Trial ${m.trialIndex} done · Err ${m.taskErrorCm.toFixed(1)} cm · E ${m.mechanicalEnergyJ.toFixed(1)} J (Arm ${m.armEnergyJ.toFixed(1)} + Hand15 ${m.handEnergyJ.toFixed(1)}) · ${formatFlops(m.flopsPerStep)}/step${cfgSummary ? ` | ${cfgSummary}` : ''}`;
     this.appendChat('sys', summary);
 
-    // At the end of Trial 2 (or 5-trial batch), highlight lightweighting % & FLOPs savings vs. 3 baselines!
+    // At the end of Trial 2 (or 5-trial batch), highlight lightweighting % & FLOPs savings vs. converged heavy baselines!
     if (m.trialIndex === 2 || m.trialIndex === 5) {
-      const comp = this.sim.getModelComparisonSummary();
-      const mlp = comp.find((c) => c.kind === 'baseline_mlp');
-      const diff = comp.find((c) => c.kind === 'diffusion_act');
-      const vla = comp.find((c) => c.kind === 'vla_delay');
-      if (mlp && diff && vla) {
+      const comp = this.sim.getPaperComparisonSummary();
+      const mlp = comp.find((c) => c.kind === 'heavy_mlp256');
+      const diff = comp.find((c) => c.kind === 'diffusion_cpu');
+      const act = comp.find((c) => c.kind === 'act_tf_cpu');
+      if (mlp && diff && act) {
         this.appendChat(
           'sys',
-          `⚡ 경량화 요약 (21-DoF 팔+5손가락): vs MLP(-${mlp.paramReductionPct}% Params / -${mlp.flopsReductionPct}% FLOPs) · vs Diffusion/ACT(-${diff.paramReductionPct}% / -${diff.flopsReductionPct}%) · vs 7B VLA(-${vla.paramReductionPct}% / -${vla.flopsReductionPct}%). 상단 [📊 4-Model Report]로 전체 비교표를 확인하세요!`
+          `⚡ Lightweighting Summary (21-DoF): vs Heavy MLP-256 (-${mlp.paramReductionPct}% Params / -${mlp.flopsReductionPct}% FLOPs) · vs Diffusion 1.74M (-${diff.paramReductionPct}% / -${diff.flopsReductionPct}%) · vs ACT 3.12M (-${act.paramReductionPct}% / -${act.flopsReductionPct}%). Click [📊 Paper Multi-Model Benchmark] for the full comparison table.`
         );
       }
     }
@@ -874,12 +960,7 @@ export class DashboardApp {
       this.appendChat('npc', inquiry);
     }
 
-    // Auto-open the End-of-Experiment Lightweighting Report when Auto-Run 5 Trials finishes
-    if (!this.sim.isRunning && m.trialIndex === 5 && !this.videoRecorder.isRecording()) {
-      const rows = this.sim.runFullFourModelBenchmark();
-      this.renderBenchmarkModal(rows);
-      this.q('#bench-modal-backdrop').classList.add('open');
-    }
+    // Do not auto-block after 5 trials with an unrequested full 10-model sweep; user clicks [Paper Multi-Model Benchmark] on demand.
 
     // Auto-stop T1 -> T2 demo recording cleanly right after target trial completes
     if (this.autoRecordTargetTrial > 0 && m.trialIndex >= this.autoRecordTargetTrial && this.videoRecorder.isRecording()) {
@@ -961,43 +1042,55 @@ export class DashboardApp {
 
   private startLoop(): void {
     const frame = () => {
-      const overlay = this.sim.tickPhysics(8); // 8 x 2ms = 16ms -> real-time 500 Hz physics at 60 FPS!
-      this.renderer.syncAndRender(this.sim.engine, overlay);
-      this.updateLiveHud(overlay);
+      if (!this.tickInFlight) {
+        this.tickInFlight = true;
+        this.sim
+          .tickPhysicsAsync(8)
+          .then((overlay) => {
+            this.renderer.syncAndRender(this.sim.engine, overlay);
+            this.updateLiveHud(overlay);
 
-      if (this.videoRecorder.isRecording()) {
-        const m = this.sim.engine.metrics;
-        const curTrial = this.sim.isRunning ? this.sim.trialIndex + 1 : Math.max(1, this.sim.trialIndex);
-        const last = this.sim.trialHistory[this.sim.trialHistory.length - 1];
-        const customHud = (window as unknown as { __videoHudOverride?: { title?: string; tag?: string; color?: string } }).__videoHudOverride;
-        const statusTag =
-          customHud?.tag ??
-          (curTrial === 1
-            ? 'TRIAL 1 · UNADAPTED'
-            : `TRIAL ${curTrial} · 1-SHOT ADAPTED`);
-        const statusColor = customHud?.color ?? (curTrial === 1 ? '#f97316' : '#10b981');
-        const touchStr =
-          this.sim.activeScenarioId === 'baseball'
-            ? ` | Touch:${m.handContact.activePartsCount}/6`
-            : '';
-        const lastErrStr = last
-          ? ` | Last:${last.success ? 'CAUGHT' : `${last.taskErrorCm.toFixed(1)}cm`}`
-          : '';
-        this.videoRecorder.captureFrame(this.renderer.renderer.domElement, {
-          title: customHud?.title ?? `Digital DNA 3D Simulator — ${this.sim.getScenario().name}`,
-          subtitle: `Trial #${curTrial} | t=${m.simTime.toFixed(2)}s | E=${m.mechanicalEnergyJ.toFixed(1)}J (Hand ${m.handEnergyJ.toFixed(1)}J)${touchStr}${lastErrStr}`,
-          statusTag,
-          statusColor
-        });
-      }
+            if (this.videoRecorder.isRecording()) {
+              const m = this.sim.engine.metrics;
+              const curTrial = this.sim.isRunning ? this.sim.trialIndex + 1 : Math.max(1, this.sim.trialIndex);
+              const last = this.sim.trialHistory[this.sim.trialHistory.length - 1];
+              const customHud = (window as unknown as { __videoHudOverride?: { title?: string; tag?: string; color?: string } }).__videoHudOverride;
+              const statusTag =
+                customHud?.tag ??
+                (curTrial === 1
+                  ? 'TRIAL 1 · UNADAPTED'
+                  : `TRIAL ${curTrial} · 1-SHOT ADAPTED`);
+              const statusColor = customHud?.color ?? (curTrial === 1 ? '#f97316' : '#10b981');
+              const touchStr =
+                this.sim.activeScenarioId === 'baseball'
+                  ? ` | Touch:${m.handContact.activePartsCount}/6`
+                  : '';
+              const lastErrStr = last
+                ? ` | Last:${last.success ? 'SUCCESS' : `${last.taskErrorCm.toFixed(1)}cm`}`
+                : '';
+              this.videoRecorder.captureFrame(this.renderer.renderer.domElement, {
+                title: customHud?.title ?? `Digital DNA 3D Simulator — ${this.sim.getScenario().name}`,
+                subtitle: `Trial #${curTrial} | t=${m.simTime.toFixed(2)}s | E=${m.mechanicalEnergyJ.toFixed(1)}J (Hand ${m.handEnergyJ.toFixed(1)}J)${touchStr}${lastErrStr}`,
+                statusTag,
+                statusColor
+              });
+            }
 
-      this.fpsFrames += 1;
-      const now = performance.now();
-      if (now - this.fpsLastTime >= 600) {
-        this.currentFps = Math.round((this.fpsFrames * 1000) / (now - this.fpsLastTime));
-        this.q('#fps-pill').textContent = `${this.currentFps} FPS / 500 Hz`;
-        this.fpsFrames = 0;
-        this.fpsLastTime = now;
+            this.fpsFrames += 1;
+            const now = performance.now();
+            if (now - this.fpsLastTime >= 600) {
+              this.currentFps = Math.round((this.fpsFrames * 1000) / (now - this.fpsLastTime));
+              this.q('#fps-pill').textContent = `${this.currentFps} FPS / 500 Hz`;
+              this.fpsFrames = 0;
+              this.fpsLastTime = now;
+            }
+          })
+          .catch((err) => {
+            console.error('[tickPhysicsAsync]', err);
+          })
+          .finally(() => {
+            this.tickInFlight = false;
+          });
       }
 
       this.rafId = requestAnimationFrame(frame);
