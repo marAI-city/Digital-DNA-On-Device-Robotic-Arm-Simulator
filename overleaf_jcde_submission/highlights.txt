@@ -1,5 +1,0 @@
-- 728-parameter continuous-time neural core fits in 912 B W8A32 Flash (4.0 KB ARM ELF).
-- Leak-free 100-seed testing reaches 90%/74% nominal and 84%/62% severe-DR accuracy.
-- Non-inferior to 72.7K-3.12M baselines on catching while avoiding 14 ms diffusion lag.
-- Unified 5-seed study shows 152-param linear policies reach 99%/68% atop synergy scaffold.
-- Retry-only clutter control separates retry gains from Bin-C staging and rim spillage.

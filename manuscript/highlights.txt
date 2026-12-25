@@ -1,5 +1,0 @@
-- Genotype-to-phenotype 728-parameter neural core co-designed for 21-DoF manipulation.
-- Retains near-parity with 3.12M ACT and 1.74M diffusion policies at 13,700x smaller Flash.
-- Avoids 14 ms CPU diffusion latency lag across 5-tier dynamic stress up to 4.8 m/s.
-- Modular 1.8 KB skill bank matches 600 KB-24 MB decluttering across dense K=2..10 clutter.
-- Zero-dependency C99 firmware verifies 3 motor genes in 2,736 B Flash and 96 B SRAM.
