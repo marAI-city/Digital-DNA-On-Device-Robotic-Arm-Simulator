@@ -1,0 +1,84 @@
+{
+  "device": "cuda",
+  "tasks": {
+    "baseball": {
+      "episodes": 405,
+      "steps": 374625,
+      "trainEps": 365,
+      "valEps": 40,
+      "models": {
+        "mlp256": {
+          "params": 72712,
+          "bestValLoss": 0.008375,
+          "sec": 11.7
+        },
+        "lstm128": {
+          "params": 76808,
+          "bestValLoss": 0.009382,
+          "sec": 4.5
+        },
+        "act_tf": {
+          "params": 3124808,
+          "bestValLoss": 0.008992,
+          "sec": 119.6
+        },
+        "diffusion1d": {
+          "params": 1741576,
+          "bestValLoss": 0.020678,
+          "sec": 91.8
+        }
+      }
+    },
+    "bin_sorting": {
+      "episodes": 426,
+      "steps": 469026,
+      "trainEps": 383,
+      "valEps": 43,
+      "models": {
+        "mlp256": {
+          "params": 72712,
+          "bestValLoss": 0.008481,
+          "sec": 12.1
+        },
+        "lstm128": {
+          "params": 76808,
+          "bestValLoss": 0.010203,
+          "sec": 5.4
+        },
+        "act_tf": {
+          "params": 3124808,
+          "bestValLoss": 0.008462,
+          "sec": 153.0
+        },
+        "diffusion1d": {
+          "params": 1741576,
+          "bestValLoss": 0.021913,
+          "sec": 105.8
+        }
+      }
+    },
+    "clear_red": {
+      "episodes": 92,
+      "steps": 96600,
+      "trainEps": 83,
+      "valEps": 9,
+      "models": {
+        "mlp256": {
+          "params": 72712,
+          "bestValLoss": 0.018434,
+          "sec": 2.9
+        },
+        "lstm128": {
+          "params": 76808,
+          "bestValLoss": 0.025101,
+          "sec": 1.3
+        },
+        "act_tf": {
+          "params": 3124808,
+          "bestValLoss": 0.017182,
+          "sec": 32.1
+        }
+      }
+    }
+  }
+}

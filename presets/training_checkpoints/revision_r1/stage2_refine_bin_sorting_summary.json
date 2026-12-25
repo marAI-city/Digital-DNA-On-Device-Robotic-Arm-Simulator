@@ -1,0 +1,23 @@
+{
+  "gitCommit": "4941412",
+  "generatedAt": "2026-12-24T11:27:54.714Z",
+  "task": "bin_sorting",
+  "stage1Source": "dna_bin_sorting_r1_stage1_val_selected.json",
+  "stage2Rollouts": 2280,
+  "bestStage2Gen": 20,
+  "bestVal40": 28,
+  "bestValScore": 156.766,
+  "testNomPct": 74,
+  "testNomCI": [
+    64.6,
+    81.6
+  ],
+  "testNomE": 58.36,
+  "testDrPct": 62,
+  "testDrCI": [
+    52.2,
+    70.9
+  ],
+  "testDrE": 57.7,
+  "elapsedSec": 532.4
+}

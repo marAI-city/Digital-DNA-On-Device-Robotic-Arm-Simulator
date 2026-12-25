@@ -1,0 +1,23 @@
+{
+  "gitCommit": "4941412",
+  "generatedAt": "2026-12-24T11:23:52.362Z",
+  "task": "baseball",
+  "stage1Source": "dna_baseball_r1_stage1_val_selected.json",
+  "stage2Rollouts": 2280,
+  "bestStage2Gen": 25,
+  "bestVal40": 35,
+  "bestValScore": 54.608,
+  "testNomPct": 90,
+  "testNomCI": [
+    82.6,
+    94.5
+  ],
+  "testNomE": 66.44,
+  "testDrPct": 84,
+  "testDrCI": [
+    75.6,
+    89.9
+  ],
+  "testDrE": 79.34,
+  "elapsedSec": 291.2
+}

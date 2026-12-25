@@ -17,7 +17,10 @@ __pycache__/
 *.synctex.gz
 # Large regenerable binary demo buffers & parallel shard scratch files
 presets/training_checkpoints/heavy_pareto/demos/
+presets/training_checkpoints/revision_r1/heavy_demos/
 presets/training_checkpoints/round3_final/shard_*.json
+overleaf_jcde_submission/main.pdf
+overleaf_jcde_submission/cover_letter.pdf
 # Local editorial reference downloads (not part of open-source codebase)
 jcde-all-templates-and-checklists.zip
 jcde-all-templates-and-checklists/

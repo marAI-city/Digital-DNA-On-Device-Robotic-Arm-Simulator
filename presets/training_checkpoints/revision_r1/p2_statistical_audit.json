@@ -1,0 +1,1507 @@
+{
+  "preRegisteredNonInferiorityMarginPct": 5.0,
+  "alphaOneSidedNI": 0.05,
+  "alphaTwoSidedDiff": 0.05,
+  "p0_5seed_distributions": {
+    "baseball": {
+      "full_dna": {
+        "nSeeds": 5,
+        "nomMeanSd": {
+          "mean": 29.8,
+          "sd_n_minus_1": 41.15,
+          "n": 5
+        },
+        "drMeanSd": {
+          "mean": 28.4,
+          "sd_n_minus_1": 39.66,
+          "n": 5
+        },
+        "eNomMeanSd": {
+          "mean": 65.34,
+          "sd_n_minus_1": 17.35,
+          "n": 5
+        },
+        "eDrMeanSd": {
+          "mean": 83.31,
+          "sd_n_minus_1": 18.97,
+          "n": 5
+        },
+        "perSeedNom": [
+          82,
+          67,
+          0,
+          0,
+          0
+        ],
+        "perSeedDr": [
+          82,
+          60,
+          0,
+          0,
+          0
+        ],
+        "valSelectedSeed": 101,
+        "valSelectedTestNomPct": 82,
+        "valSelectedTestDrPct": 82
+      },
+      "single_tau": {
+        "nSeeds": 5,
+        "nomMeanSd": {
+          "mean": 15.8,
+          "sd_n_minus_1": 35.33,
+          "n": 5
+        },
+        "drMeanSd": {
+          "mean": 13.8,
+          "sd_n_minus_1": 30.86,
+          "n": 5
+        },
+        "eNomMeanSd": {
+          "mean": 56.58,
+          "sd_n_minus_1": 10.53,
+          "n": 5
+        },
+        "eDrMeanSd": {
+          "mean": 76.98,
+          "sd_n_minus_1": 15.4,
+          "n": 5
+        },
+        "perSeedNom": [
+          0,
+          79,
+          0,
+          0,
+          0
+        ],
+        "perSeedDr": [
+          0,
+          69,
+          0,
+          0,
+          0
+        ],
+        "valSelectedSeed": 202,
+        "valSelectedTestNomPct": 79,
+        "valSelectedTestDrPct": 69
+      },
+      "ctrnn": {
+        "nSeeds": 5,
+        "nomMeanSd": {
+          "mean": 31.2,
+          "sd_n_minus_1": 39.72,
+          "n": 5
+        },
+        "drMeanSd": {
+          "mean": 26.8,
+          "sd_n_minus_1": 35.8,
+          "n": 5
+        },
+        "eNomMeanSd": {
+          "mean": 76.22,
+          "sd_n_minus_1": 12.19,
+          "n": 5
+        },
+        "eDrMeanSd": {
+          "mean": 92.83,
+          "sd_n_minus_1": 9.88,
+          "n": 5
+        },
+        "perSeedNom": [
+          1,
+          79,
+          6,
+          70,
+          0
+        ],
+        "perSeedDr": [
+          0,
+          67,
+          2,
+          65,
+          0
+        ],
+        "valSelectedSeed": 202,
+        "valSelectedTestNomPct": 79,
+        "valSelectedTestDrPct": 67
+      },
+      "no_l2": {
+        "nSeeds": 5,
+        "nomMeanSd": {
+          "mean": 21.8,
+          "sd_n_minus_1": 29.95,
+          "n": 5
+        },
+        "drMeanSd": {
+          "mean": 19.4,
+          "sd_n_minus_1": 27.24,
+          "n": 5
+        },
+        "eNomMeanSd": {
+          "mean": 62.72,
+          "sd_n_minus_1": 11.7,
+          "n": 5
+        },
+        "eDrMeanSd": {
+          "mean": 79.38,
+          "sd_n_minus_1": 13.62,
+          "n": 5
+        },
+        "perSeedNom": [
+          58,
+          51,
+          0,
+          0,
+          0
+        ],
+        "perSeedDr": [
+          57,
+          40,
+          0,
+          0,
+          0
+        ],
+        "valSelectedSeed": 101,
+        "valSelectedTestNomPct": 58,
+        "valSelectedTestDrPct": 57
+      },
+      "compact_mlp": {
+        "nSeeds": 5,
+        "nomMeanSd": {
+          "mean": 44.8,
+          "sd_n_minus_1": 43.51,
+          "n": 5
+        },
+        "drMeanSd": {
+          "mean": 45.2,
+          "sd_n_minus_1": 42.89,
+          "n": 5
+        },
+        "eNomMeanSd": {
+          "mean": 79.92,
+          "sd_n_minus_1": 13.82,
+          "n": 5
+        },
+        "eDrMeanSd": {
+          "mean": 101.16,
+          "sd_n_minus_1": 21.52,
+          "n": 5
+        },
+        "perSeedNom": [
+          74,
+          0,
+          0,
+          96,
+          54
+        ],
+        "perSeedDr": [
+          77,
+          0,
+          0,
+          91,
+          58
+        ],
+        "valSelectedSeed": 404,
+        "valSelectedTestNomPct": 96,
+        "valSelectedTestDrPct": 91
+      },
+      "compact_gru": {
+        "nSeeds": 5,
+        "nomMeanSd": {
+          "mean": 0.0,
+          "sd_n_minus_1": 0.0,
+          "n": 5
+        },
+        "drMeanSd": {
+          "mean": 0.0,
+          "sd_n_minus_1": 0.0,
+          "n": 5
+        },
+        "eNomMeanSd": {
+          "mean": 48.22,
+          "sd_n_minus_1": 3.78,
+          "n": 5
+        },
+        "eDrMeanSd": {
+          "mean": 62.75,
+          "sd_n_minus_1": 4.12,
+          "n": 5
+        },
+        "perSeedNom": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "perSeedDr": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "valSelectedSeed": 404,
+        "valSelectedTestNomPct": 0,
+        "valSelectedTestDrPct": 0
+      },
+      "linear_152": {
+        "nSeeds": 5,
+        "nomMeanSd": {
+          "mean": 55.0,
+          "sd_n_minus_1": 50.81,
+          "n": 5
+        },
+        "drMeanSd": {
+          "mean": 49.0,
+          "sd_n_minus_1": 45.12,
+          "n": 5
+        },
+        "eNomMeanSd": {
+          "mean": 57.43,
+          "sd_n_minus_1": 7.53,
+          "n": 5
+        },
+        "eDrMeanSd": {
+          "mean": 81.77,
+          "sd_n_minus_1": 8.28,
+          "n": 5
+        },
+        "perSeedNom": [
+          97,
+          0,
+          99,
+          79,
+          0
+        ],
+        "perSeedDr": [
+          86,
+          0,
+          87,
+          72,
+          0
+        ],
+        "valSelectedSeed": 303,
+        "valSelectedTestNomPct": 99,
+        "valSelectedTestDrPct": 87
+      }
+    },
+    "bin_sorting": {
+      "full_dna": {
+        "nSeeds": 5,
+        "nomMeanSd": {
+          "mean": 28.6,
+          "sd_n_minus_1": 23.73,
+          "n": 5
+        },
+        "drMeanSd": {
+          "mean": 20.2,
+          "sd_n_minus_1": 13.37,
+          "n": 5
+        },
+        "eNomMeanSd": {
+          "mean": 54.7,
+          "sd_n_minus_1": 7.77,
+          "n": 5
+        },
+        "eDrMeanSd": {
+          "mean": 54.82,
+          "sd_n_minus_1": 7.61,
+          "n": 5
+        },
+        "perSeedNom": [
+          29,
+          66,
+          19,
+          28,
+          1
+        ],
+        "perSeedDr": [
+          30,
+          34,
+          5,
+          25,
+          7
+        ],
+        "valSelectedSeed": 202,
+        "valSelectedTestNomPct": 66,
+        "valSelectedTestDrPct": 34
+      },
+      "single_tau": {
+        "nSeeds": 5,
+        "nomMeanSd": {
+          "mean": 35.4,
+          "sd_n_minus_1": 34.29,
+          "n": 5
+        },
+        "drMeanSd": {
+          "mean": 28.4,
+          "sd_n_minus_1": 33.38,
+          "n": 5
+        },
+        "eNomMeanSd": {
+          "mean": 48.13,
+          "sd_n_minus_1": 7.38,
+          "n": 5
+        },
+        "eDrMeanSd": {
+          "mean": 48.51,
+          "sd_n_minus_1": 8.02,
+          "n": 5
+        },
+        "perSeedNom": [
+          56,
+          84,
+          10,
+          26,
+          1
+        ],
+        "perSeedDr": [
+          48,
+          77,
+          1,
+          16,
+          0
+        ],
+        "valSelectedSeed": 202,
+        "valSelectedTestNomPct": 84,
+        "valSelectedTestDrPct": 77
+      },
+      "ctrnn": {
+        "nSeeds": 5,
+        "nomMeanSd": {
+          "mean": 35.2,
+          "sd_n_minus_1": 26.13,
+          "n": 5
+        },
+        "drMeanSd": {
+          "mean": 18.6,
+          "sd_n_minus_1": 18.13,
+          "n": 5
+        },
+        "eNomMeanSd": {
+          "mean": 62.56,
+          "sd_n_minus_1": 15.71,
+          "n": 5
+        },
+        "eDrMeanSd": {
+          "mean": 61.1,
+          "sd_n_minus_1": 13.03,
+          "n": 5
+        },
+        "perSeedNom": [
+          58,
+          64,
+          29,
+          0,
+          25
+        ],
+        "perSeedDr": [
+          7,
+          40,
+          36,
+          0,
+          10
+        ],
+        "valSelectedSeed": 101,
+        "valSelectedTestNomPct": 58,
+        "valSelectedTestDrPct": 7
+      },
+      "no_l2": {
+        "nSeeds": 5,
+        "nomMeanSd": {
+          "mean": 32.0,
+          "sd_n_minus_1": 32.02,
+          "n": 5
+        },
+        "drMeanSd": {
+          "mean": 26.4,
+          "sd_n_minus_1": 25.64,
+          "n": 5
+        },
+        "eNomMeanSd": {
+          "mean": 54.75,
+          "sd_n_minus_1": 12.36,
+          "n": 5
+        },
+        "eDrMeanSd": {
+          "mean": 54.55,
+          "sd_n_minus_1": 9.53,
+          "n": 5
+        },
+        "perSeedNom": [
+          18,
+          88,
+          12,
+          29,
+          13
+        ],
+        "perSeedDr": [
+          13,
+          72,
+          19,
+          16,
+          12
+        ],
+        "valSelectedSeed": 202,
+        "valSelectedTestNomPct": 88,
+        "valSelectedTestDrPct": 72
+      },
+      "compact_mlp": {
+        "nSeeds": 5,
+        "nomMeanSd": {
+          "mean": 23.2,
+          "sd_n_minus_1": 21.7,
+          "n": 5
+        },
+        "drMeanSd": {
+          "mean": 18.8,
+          "sd_n_minus_1": 14.52,
+          "n": 5
+        },
+        "eNomMeanSd": {
+          "mean": 53.39,
+          "sd_n_minus_1": 14.1,
+          "n": 5
+        },
+        "eDrMeanSd": {
+          "mean": 58.81,
+          "sd_n_minus_1": 16.57,
+          "n": 5
+        },
+        "perSeedNom": [
+          30,
+          57,
+          13,
+          16,
+          0
+        ],
+        "perSeedDr": [
+          29,
+          37,
+          12,
+          16,
+          0
+        ],
+        "valSelectedSeed": 101,
+        "valSelectedTestNomPct": 30,
+        "valSelectedTestDrPct": 29
+      },
+      "compact_gru": {
+        "nSeeds": 5,
+        "nomMeanSd": {
+          "mean": 20.0,
+          "sd_n_minus_1": 14.11,
+          "n": 5
+        },
+        "drMeanSd": {
+          "mean": 14.4,
+          "sd_n_minus_1": 14.01,
+          "n": 5
+        },
+        "eNomMeanSd": {
+          "mean": 45.1,
+          "sd_n_minus_1": 6.12,
+          "n": 5
+        },
+        "eDrMeanSd": {
+          "mean": 46.52,
+          "sd_n_minus_1": 7.66,
+          "n": 5
+        },
+        "perSeedNom": [
+          0,
+          17,
+          19,
+          39,
+          25
+        ],
+        "perSeedDr": [
+          0,
+          10,
+          8,
+          37,
+          17
+        ],
+        "valSelectedSeed": 404,
+        "valSelectedTestNomPct": 39,
+        "valSelectedTestDrPct": 37
+      },
+      "linear_152": {
+        "nSeeds": 5,
+        "nomMeanSd": {
+          "mean": 32.0,
+          "sd_n_minus_1": 32.71,
+          "n": 5
+        },
+        "drMeanSd": {
+          "mean": 24.6,
+          "sd_n_minus_1": 27.27,
+          "n": 5
+        },
+        "eNomMeanSd": {
+          "mean": 40.99,
+          "sd_n_minus_1": 10.89,
+          "n": 5
+        },
+        "eDrMeanSd": {
+          "mean": 42.17,
+          "sd_n_minus_1": 11.82,
+          "n": 5
+        },
+        "perSeedNom": [
+          0,
+          2,
+          64,
+          26,
+          68
+        ],
+        "perSeedDr": [
+          0,
+          2,
+          32,
+          22,
+          67
+        ],
+        "valSelectedSeed": 505,
+        "valSelectedTestNomPct": 68,
+        "valSelectedTestDrPct": 67
+      }
+    }
+  },
+  "pareto_non_inferiority_and_mcnemar": {
+    "task1": {
+      "nom": {
+        "Heavy_MLP256": {
+          "dnaPct": 90,
+          "otherPct": 90,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 90.0,
+            "p_ref_pct": 90.0,
+            "diff_pp": 0.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": -2.33,
+            "p_non_inferiority": 0.0002,
+            "non_inferiority_established": true,
+            "p_mcnemar_two_sided": 1.0,
+            "discordant_dna_win_ref_win": [
+              1,
+              1
+            ],
+            "p_mcnemar_holm_4heavy": 1.0,
+            "p_ni_holm_4heavy": 0.0006,
+            "nonInferior_holm": true
+          }
+        },
+        "Heavy_LSTM128": {
+          "dnaPct": 90,
+          "otherPct": 89,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 90.0,
+            "p_ref_pct": 89.0,
+            "diff_pp": 1.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": -0.64,
+            "p_non_inferiority": 0.0,
+            "non_inferiority_established": true,
+            "p_mcnemar_two_sided": 1.0,
+            "discordant_dna_win_ref_win": [
+              1,
+              0
+            ],
+            "p_mcnemar_holm_4heavy": 1.0,
+            "p_ni_holm_4heavy": 0.0,
+            "nonInferior_holm": true
+          }
+        },
+        "ACT_0ms": {
+          "dnaPct": 90,
+          "otherPct": 89,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 90.0,
+            "p_ref_pct": 89.0,
+            "diff_pp": 1.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": -1.84,
+            "p_non_inferiority": 0.00026,
+            "non_inferiority_established": true,
+            "p_mcnemar_two_sided": 1.0,
+            "discordant_dna_win_ref_win": [
+              2,
+              1
+            ],
+            "p_mcnemar_holm_4heavy": 1.0,
+            "p_ni_holm_4heavy": 0.0006,
+            "nonInferior_holm": true
+          }
+        },
+        "ACT_4ms_CPU": {
+          "dnaPct": 90,
+          "otherPct": 87,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 90.0,
+            "p_ref_pct": 87.0,
+            "diff_pp": 3.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": -0.64,
+            "p_non_inferiority": 0.00015,
+            "non_inferiority_established": true,
+            "p_mcnemar_two_sided": 0.375,
+            "discordant_dna_win_ref_win": [
+              4,
+              1
+            ]
+          }
+        },
+        "Diffusion_0ms": {
+          "dnaPct": 90,
+          "otherPct": 88,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 90.0,
+            "p_ref_pct": 88.0,
+            "diff_pp": 2.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": -1.27,
+            "p_non_inferiority": 0.00022,
+            "non_inferiority_established": true,
+            "p_mcnemar_two_sided": 0.625,
+            "discordant_dna_win_ref_win": [
+              3,
+              1
+            ],
+            "p_mcnemar_holm_4heavy": 1.0,
+            "p_ni_holm_4heavy": 0.0006,
+            "nonInferior_holm": true
+          }
+        },
+        "Diffusion_14ms_CPU": {
+          "dnaPct": 90,
+          "otherPct": 63,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 90.0,
+            "p_ref_pct": 63.0,
+            "diff_pp": 27.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": 19.7,
+            "p_non_inferiority": 0.0,
+            "non_inferiority_established": true,
+            "p_mcnemar_two_sided": 0.0,
+            "discordant_dna_win_ref_win": [
+              27,
+              0
+            ]
+          }
+        },
+        "FSM_Tuned": {
+          "dnaPct": 90,
+          "otherPct": 0,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 90.0,
+            "p_ref_pct": 0.0,
+            "diff_pp": 90.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": 85.07,
+            "p_non_inferiority": 0.0,
+            "non_inferiority_established": true,
+            "p_mcnemar_two_sided": 0.0,
+            "discordant_dna_win_ref_win": [
+              90,
+              0
+            ]
+          }
+        },
+        "DNA_R1_PostHocSingleTau": {
+          "dnaPct": 90,
+          "otherPct": 27,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 90.0,
+            "p_ref_pct": 27.0,
+            "diff_pp": 63.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": 55.06,
+            "p_non_inferiority": 0.0,
+            "non_inferiority_established": true,
+            "p_mcnemar_two_sided": 0.0,
+            "discordant_dna_win_ref_win": [
+              63,
+              0
+            ]
+          }
+        },
+        "DNA_R1_W8A32": {
+          "dnaPct": 90,
+          "otherPct": 90,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 90.0,
+            "p_ref_pct": 90.0,
+            "diff_pp": 0.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": -2.33,
+            "p_non_inferiority": 0.0002,
+            "non_inferiority_established": true,
+            "p_mcnemar_two_sided": 1.0,
+            "discordant_dna_win_ref_win": [
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "dr": {
+        "Heavy_MLP256": {
+          "dnaPct": 84,
+          "otherPct": 85,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 84.0,
+            "p_ref_pct": 85.0,
+            "diff_pp": -1.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": -5.35,
+            "p_non_inferiority": 0.06515,
+            "non_inferiority_established": false,
+            "p_mcnemar_two_sided": 1.0,
+            "discordant_dna_win_ref_win": [
+              3,
+              4
+            ],
+            "p_mcnemar_holm_4heavy": 1.0,
+            "p_ni_holm_4heavy": 0.06515,
+            "nonInferior_holm": false
+          }
+        },
+        "Heavy_LSTM128": {
+          "dnaPct": 84,
+          "otherPct": 84,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 84.0,
+            "p_ref_pct": 84.0,
+            "diff_pp": 0.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": -3.29,
+            "p_non_inferiority": 0.00621,
+            "non_inferiority_established": true,
+            "p_mcnemar_two_sided": 1.0,
+            "discordant_dna_win_ref_win": [
+              2,
+              2
+            ],
+            "p_mcnemar_holm_4heavy": 1.0,
+            "p_ni_holm_4heavy": 0.01863,
+            "nonInferior_holm": true
+          }
+        },
+        "ACT_0ms": {
+          "dnaPct": 84,
+          "otherPct": 81,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 84.0,
+            "p_ref_pct": 81.0,
+            "diff_pp": 3.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": -1.32,
+            "p_non_inferiority": 0.00117,
+            "non_inferiority_established": true,
+            "p_mcnemar_two_sided": 0.453125,
+            "discordant_dna_win_ref_win": [
+              5,
+              2
+            ],
+            "p_mcnemar_holm_4heavy": 1.0,
+            "p_ni_holm_4heavy": 0.00468,
+            "nonInferior_holm": true
+          }
+        },
+        "ACT_4ms_CPU": {
+          "dnaPct": 84,
+          "otherPct": 78,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 84.0,
+            "p_ref_pct": 78.0,
+            "diff_pp": 6.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": 0.39,
+            "p_non_inferiority": 0.00063,
+            "non_inferiority_established": true,
+            "p_mcnemar_two_sided": 0.145996,
+            "discordant_dna_win_ref_win": [
+              9,
+              3
+            ]
+          }
+        },
+        "Diffusion_0ms": {
+          "dnaPct": 84,
+          "otherPct": 84,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 84.0,
+            "p_ref_pct": 84.0,
+            "diff_pp": 0.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": -4.03,
+            "p_non_inferiority": 0.02061,
+            "non_inferiority_established": true,
+            "p_mcnemar_two_sided": 1.0,
+            "discordant_dna_win_ref_win": [
+              3,
+              3
+            ],
+            "p_mcnemar_holm_4heavy": 1.0,
+            "p_ni_holm_4heavy": 0.04122,
+            "nonInferior_holm": true
+          }
+        },
+        "Diffusion_14ms_CPU": {
+          "dnaPct": 84,
+          "otherPct": 61,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 84.0,
+            "p_ref_pct": 61.0,
+            "diff_pp": 23.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": 14.99,
+            "p_non_inferiority": 0.0,
+            "non_inferiority_established": true,
+            "p_mcnemar_two_sided": 1.5e-05,
+            "discordant_dna_win_ref_win": [
+              26,
+              3
+            ]
+          }
+        },
+        "FSM_Tuned": {
+          "dnaPct": 84,
+          "otherPct": 0,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 84.0,
+            "p_ref_pct": 0.0,
+            "diff_pp": 84.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": 77.97,
+            "p_non_inferiority": 0.0,
+            "non_inferiority_established": true,
+            "p_mcnemar_two_sided": 0.0,
+            "discordant_dna_win_ref_win": [
+              84,
+              0
+            ]
+          }
+        },
+        "DNA_R1_PostHocSingleTau": {
+          "dnaPct": 84,
+          "otherPct": 30,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 84.0,
+            "p_ref_pct": 30.0,
+            "diff_pp": 54.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": 44.57,
+            "p_non_inferiority": 0.0,
+            "non_inferiority_established": true,
+            "p_mcnemar_two_sided": 0.0,
+            "discordant_dna_win_ref_win": [
+              58,
+              4
+            ]
+          }
+        },
+        "DNA_R1_W8A32": {
+          "dnaPct": 84,
+          "otherPct": 84,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 84.0,
+            "p_ref_pct": 84.0,
+            "diff_pp": 0.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": -2.33,
+            "p_non_inferiority": 0.0002,
+            "non_inferiority_established": true,
+            "p_mcnemar_two_sided": 1.0,
+            "discordant_dna_win_ref_win": [
+              1,
+              1
+            ]
+          }
+        }
+      }
+    },
+    "task2": {
+      "nom": {
+        "Heavy_MLP256": {
+          "dnaPct": 74,
+          "otherPct": 79,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 74.0,
+            "p_ref_pct": 79.0,
+            "diff_pp": -5.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": -9.87,
+            "p_non_inferiority": 0.5,
+            "non_inferiority_established": false,
+            "p_mcnemar_two_sided": 0.179688,
+            "discordant_dna_win_ref_win": [
+              2,
+              7
+            ],
+            "p_mcnemar_holm_4heavy": 0.359376,
+            "p_ni_holm_4heavy": 1.0,
+            "nonInferior_holm": false
+          }
+        },
+        "Heavy_LSTM128": {
+          "dnaPct": 74,
+          "otherPct": 82,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 74.0,
+            "p_ref_pct": 82.0,
+            "diff_pp": -8.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": -13.03,
+            "p_non_inferiority": 0.8366,
+            "non_inferiority_established": false,
+            "p_mcnemar_two_sided": 0.021484,
+            "discordant_dna_win_ref_win": [
+              1,
+              9
+            ],
+            "p_mcnemar_holm_4heavy": 0.085936,
+            "p_ni_holm_4heavy": 1.0,
+            "nonInferior_holm": false
+          }
+        },
+        "ACT_0ms": {
+          "dnaPct": 74,
+          "otherPct": 82,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 74.0,
+            "p_ref_pct": 82.0,
+            "diff_pp": -8.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": -13.03,
+            "p_non_inferiority": 0.8366,
+            "non_inferiority_established": false,
+            "p_mcnemar_two_sided": 0.021484,
+            "discordant_dna_win_ref_win": [
+              1,
+              9
+            ],
+            "p_mcnemar_holm_4heavy": 0.085936,
+            "p_ni_holm_4heavy": 1.0,
+            "nonInferior_holm": false
+          }
+        },
+        "ACT_4ms_CPU": {
+          "dnaPct": 74,
+          "otherPct": 76,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 74.0,
+            "p_ref_pct": 76.0,
+            "diff_pp": -2.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": -8.15,
+            "p_non_inferiority": 0.21101,
+            "non_inferiority_established": false,
+            "p_mcnemar_two_sided": 0.790527,
+            "discordant_dna_win_ref_win": [
+              6,
+              8
+            ]
+          }
+        },
+        "Diffusion_0ms": {
+          "dnaPct": 74,
+          "otherPct": 79,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 74.0,
+            "p_ref_pct": 79.0,
+            "diff_pp": -5.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": -10.39,
+            "p_non_inferiority": 0.5,
+            "non_inferiority_established": false,
+            "p_mcnemar_two_sided": 0.226562,
+            "discordant_dna_win_ref_win": [
+              3,
+              8
+            ],
+            "p_mcnemar_holm_4heavy": 0.359376,
+            "p_ni_holm_4heavy": 1.0,
+            "nonInferior_holm": false
+          }
+        },
+        "Diffusion_14ms_CPU": {
+          "dnaPct": 74,
+          "otherPct": 73,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 74.0,
+            "p_ref_pct": 73.0,
+            "diff_pp": 1.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": -6.17,
+            "p_non_inferiority": 0.08428,
+            "non_inferiority_established": false,
+            "p_mcnemar_two_sided": 1.0,
+            "discordant_dna_win_ref_win": [
+              10,
+              9
+            ]
+          }
+        },
+        "FSM_Tuned": {
+          "dnaPct": 74,
+          "otherPct": 36,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 74.0,
+            "p_ref_pct": 36.0,
+            "diff_pp": 38.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": 27.65,
+            "p_non_inferiority": 0.0,
+            "non_inferiority_established": true,
+            "p_mcnemar_two_sided": 0.0,
+            "discordant_dna_win_ref_win": [
+              46,
+              8
+            ]
+          }
+        },
+        "DNA_R1_PostHocSingleTau": {
+          "dnaPct": 74,
+          "otherPct": 78,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 74.0,
+            "p_ref_pct": 78.0,
+            "diff_pp": -4.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": -10.12,
+            "p_non_inferiority": 0.39404,
+            "non_inferiority_established": false,
+            "p_mcnemar_two_sided": 0.42395,
+            "discordant_dna_win_ref_win": [
+              5,
+              9
+            ]
+          }
+        },
+        "DNA_R1_W8A32": {
+          "dnaPct": 74,
+          "otherPct": 79,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 74.0,
+            "p_ref_pct": 79.0,
+            "diff_pp": -5.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": -8.58,
+            "p_non_inferiority": 0.5,
+            "non_inferiority_established": false,
+            "p_mcnemar_two_sided": 0.0625,
+            "discordant_dna_win_ref_win": [
+              0,
+              5
+            ]
+          }
+        }
+      },
+      "dr": {
+        "Heavy_MLP256": {
+          "dnaPct": 62,
+          "otherPct": 62,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 62.0,
+            "p_ref_pct": 62.0,
+            "diff_pp": 0.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": -5.7,
+            "p_non_inferiority": 0.07446,
+            "non_inferiority_established": false,
+            "p_mcnemar_two_sided": 1.0,
+            "discordant_dna_win_ref_win": [
+              6,
+              6
+            ],
+            "p_mcnemar_holm_4heavy": 1.0,
+            "p_ni_holm_4heavy": 0.22338,
+            "nonInferior_holm": false
+          }
+        },
+        "Heavy_LSTM128": {
+          "dnaPct": 62,
+          "otherPct": 62,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 62.0,
+            "p_ref_pct": 62.0,
+            "diff_pp": 0.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": -5.7,
+            "p_non_inferiority": 0.07446,
+            "non_inferiority_established": false,
+            "p_mcnemar_two_sided": 1.0,
+            "discordant_dna_win_ref_win": [
+              6,
+              6
+            ],
+            "p_mcnemar_holm_4heavy": 1.0,
+            "p_ni_holm_4heavy": 0.22338,
+            "nonInferior_holm": false
+          }
+        },
+        "ACT_0ms": {
+          "dnaPct": 62,
+          "otherPct": 61,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 62.0,
+            "p_ref_pct": 61.0,
+            "diff_pp": 1.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": -4.45,
+            "p_non_inferiority": 0.03516,
+            "non_inferiority_established": true,
+            "p_mcnemar_two_sided": 1.0,
+            "discordant_dna_win_ref_win": [
+              6,
+              5
+            ],
+            "p_mcnemar_holm_4heavy": 1.0,
+            "p_ni_holm_4heavy": 0.14064,
+            "nonInferior_holm": false
+          }
+        },
+        "ACT_4ms_CPU": {
+          "dnaPct": 62,
+          "otherPct": 60,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 62.0,
+            "p_ref_pct": 60.0,
+            "diff_pp": 2.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": -4.57,
+            "p_non_inferiority": 0.03987,
+            "non_inferiority_established": true,
+            "p_mcnemar_two_sided": 0.803619,
+            "discordant_dna_win_ref_win": [
+              9,
+              7
+            ]
+          }
+        },
+        "Diffusion_0ms": {
+          "dnaPct": 62,
+          "otherPct": 62,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 62.0,
+            "p_ref_pct": 62.0,
+            "diff_pp": 0.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": -5.7,
+            "p_non_inferiority": 0.07446,
+            "non_inferiority_established": false,
+            "p_mcnemar_two_sided": 1.0,
+            "discordant_dna_win_ref_win": [
+              6,
+              6
+            ],
+            "p_mcnemar_holm_4heavy": 1.0,
+            "p_ni_holm_4heavy": 0.22338,
+            "nonInferior_holm": false
+          }
+        },
+        "Diffusion_14ms_CPU": {
+          "dnaPct": 62,
+          "otherPct": 54,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 62.0,
+            "p_ref_pct": 54.0,
+            "diff_pp": 8.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": -0.6,
+            "p_non_inferiority": 0.00647,
+            "non_inferiority_established": true,
+            "p_mcnemar_two_sided": 0.184933,
+            "discordant_dna_win_ref_win": [
+              18,
+              10
+            ]
+          }
+        },
+        "FSM_Tuned": {
+          "dnaPct": 62,
+          "otherPct": 7,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 62.0,
+            "p_ref_pct": 7.0,
+            "diff_pp": 55.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": 46.18,
+            "p_non_inferiority": 0.0,
+            "non_inferiority_established": true,
+            "p_mcnemar_two_sided": 0.0,
+            "discordant_dna_win_ref_win": [
+              57,
+              2
+            ]
+          }
+        },
+        "DNA_R1_PostHocSingleTau": {
+          "dnaPct": 62,
+          "otherPct": 63,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 62.0,
+            "p_ref_pct": 63.0,
+            "diff_pp": -1.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": -9.22,
+            "p_non_inferiority": 0.21181,
+            "non_inferiority_established": false,
+            "p_mcnemar_two_sided": 1.0,
+            "discordant_dna_win_ref_win": [
+              12,
+              13
+            ]
+          }
+        },
+        "DNA_R1_W8A32": {
+          "dnaPct": 62,
+          "otherPct": 63,
+          "nonInferiority_5pp": {
+            "n": 100,
+            "p_dna_pct": 62.0,
+            "p_ref_pct": 63.0,
+            "diff_pp": -1.0,
+            "margin_pp": 5.0,
+            "lower_95_one_sided_pp": -4.67,
+            "p_non_inferiority": 0.03668,
+            "non_inferiority_established": true,
+            "p_mcnemar_two_sided": 1.0,
+            "discordant_dna_win_ref_win": [
+              2,
+              3
+            ]
+          }
+        }
+      }
+    }
+  },
+  "clutter_p1_4_comparisons": {
+    "1Gene_vs_RetryOnly": {
+      "K2": {
+        "aPrimary": 82,
+        "bPrimary": 80,
+        "pMcNemarPrimary": 1.0,
+        "aStrict": 82,
+        "bStrict": 80,
+        "pMcNemarStrict": 1.0,
+        "pMcNemarPrimary_holm_5K": 1.0
+      },
+      "K4": {
+        "aPrimary": 72,
+        "bPrimary": 74,
+        "pMcNemarPrimary": 1.0,
+        "aStrict": 56,
+        "bStrict": 56,
+        "pMcNemarStrict": 1.0,
+        "pMcNemarPrimary_holm_5K": 1.0
+      },
+      "K6": {
+        "aPrimary": 40,
+        "bPrimary": 56,
+        "pMcNemarPrimary": 0.007812,
+        "aStrict": 24,
+        "bStrict": 42,
+        "pMcNemarStrict": 0.011719,
+        "pMcNemarPrimary_holm_5K": 0.039062
+      },
+      "K8": {
+        "aPrimary": 26,
+        "bPrimary": 34,
+        "pMcNemarPrimary": 0.454498,
+        "aStrict": 10,
+        "bStrict": 18,
+        "pMcNemarStrict": 0.21875,
+        "pMcNemarPrimary_holm_5K": 1.0
+      },
+      "K10": {
+        "aPrimary": 28,
+        "bPrimary": 22,
+        "pMcNemarPrimary": 0.629059,
+        "aStrict": 6,
+        "bStrict": 6,
+        "pMcNemarStrict": 1.0,
+        "pMcNemarPrimary_holm_5K": 1.0
+      }
+    },
+    "2Gene_vs_RetryOnly": {
+      "K2": {
+        "aPrimary": 78,
+        "bPrimary": 80,
+        "pMcNemarPrimary": 1.0,
+        "aStrict": 78,
+        "bStrict": 80,
+        "pMcNemarStrict": 1.0,
+        "pMcNemarPrimary_holm_5K": 1.0
+      },
+      "K4": {
+        "aPrimary": 74,
+        "bPrimary": 74,
+        "pMcNemarPrimary": 1.0,
+        "aStrict": 50,
+        "bStrict": 56,
+        "pMcNemarStrict": 0.25,
+        "pMcNemarPrimary_holm_5K": 1.0
+      },
+      "K6": {
+        "aPrimary": 46,
+        "bPrimary": 56,
+        "pMcNemarPrimary": 0.38331,
+        "aStrict": 16,
+        "bStrict": 42,
+        "pMcNemarStrict": 0.000977,
+        "pMcNemarPrimary_holm_5K": 1.0
+      },
+      "K8": {
+        "aPrimary": 36,
+        "bPrimary": 34,
+        "pMcNemarPrimary": 1.0,
+        "aStrict": 4,
+        "bStrict": 18,
+        "pMcNemarStrict": 0.039062,
+        "pMcNemarPrimary_holm_5K": 1.0
+      },
+      "K10": {
+        "aPrimary": 24,
+        "bPrimary": 22,
+        "pMcNemarPrimary": 1.0,
+        "aStrict": 2,
+        "bStrict": 6,
+        "pMcNemarStrict": 0.625,
+        "pMcNemarPrimary_holm_5K": 1.0
+      }
+    },
+    "1Gene_vs_2Gene": {
+      "K2": {
+        "aPrimary": 82,
+        "bPrimary": 78,
+        "pMcNemarPrimary": 0.5,
+        "aStrict": 82,
+        "bStrict": 78,
+        "pMcNemarStrict": 0.5,
+        "pMcNemarPrimary_holm_5K": 1.0
+      },
+      "K4": {
+        "aPrimary": 72,
+        "bPrimary": 74,
+        "pMcNemarPrimary": 1.0,
+        "aStrict": 56,
+        "bStrict": 50,
+        "pMcNemarStrict": 0.25,
+        "pMcNemarPrimary_holm_5K": 1.0
+      },
+      "K6": {
+        "aPrimary": 40,
+        "bPrimary": 46,
+        "pMcNemarPrimary": 0.647606,
+        "aStrict": 24,
+        "bStrict": 16,
+        "pMcNemarStrict": 0.289062,
+        "pMcNemarPrimary_holm_5K": 1.0
+      },
+      "K8": {
+        "aPrimary": 26,
+        "bPrimary": 36,
+        "pMcNemarPrimary": 0.424356,
+        "aStrict": 10,
+        "bStrict": 4,
+        "pMcNemarStrict": 0.375,
+        "pMcNemarPrimary_holm_5K": 1.0
+      },
+      "K10": {
+        "aPrimary": 28,
+        "bPrimary": 24,
+        "pMcNemarPrimary": 0.814529,
+        "aStrict": 6,
+        "bStrict": 2,
+        "pMcNemarStrict": 0.625,
+        "pMcNemarPrimary_holm_5K": 1.0
+      }
+    },
+    "2Gene_FP64_vs_W8A32": {
+      "K2": {
+        "aPrimary": 78,
+        "bPrimary": 78,
+        "pMcNemarPrimary": 1.0,
+        "aStrict": 78,
+        "bStrict": 74,
+        "pMcNemarStrict": 0.625,
+        "pMcNemarPrimary_holm_5K": 1.0
+      },
+      "K4": {
+        "aPrimary": 74,
+        "bPrimary": 76,
+        "pMcNemarPrimary": 1.0,
+        "aStrict": 50,
+        "bStrict": 48,
+        "pMcNemarStrict": 1.0,
+        "pMcNemarPrimary_holm_5K": 1.0
+      },
+      "K6": {
+        "aPrimary": 46,
+        "bPrimary": 58,
+        "pMcNemarPrimary": 0.179565,
+        "aStrict": 16,
+        "bStrict": 22,
+        "pMcNemarStrict": 0.375,
+        "pMcNemarPrimary_holm_5K": 0.718262
+      },
+      "K8": {
+        "aPrimary": 36,
+        "bPrimary": 34,
+        "pMcNemarPrimary": 1.0,
+        "aStrict": 4,
+        "bStrict": 4,
+        "pMcNemarStrict": 1.0,
+        "pMcNemarPrimary_holm_5K": 1.0
+      },
+      "K10": {
+        "aPrimary": 24,
+        "bPrimary": 40,
+        "pMcNemarPrimary": 0.038574,
+        "aStrict": 2,
+        "bStrict": 4,
+        "pMcNemarStrict": 1.0,
+        "pMcNemarPrimary_holm_5K": 0.192871
+      }
+    }
+  }
+}

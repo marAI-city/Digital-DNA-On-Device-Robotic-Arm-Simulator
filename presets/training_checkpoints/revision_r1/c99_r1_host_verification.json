@@ -1,0 +1,55 @@
+{
+  "hostPlatform": "Windows-11-10.0.26300-SP0",
+  "hostNote": "Desktop Intel Core i5-14500 x86_64 host-side ISO C99 verification (NOT physical STM32 MCU timing)",
+  "compilerFlags": "gcc -std=c99 -O2 -Wall -Wextra -Werror -lm",
+  "genes": {
+    "baseball": {
+      "gene": "baseball",
+      "steps": 600,
+      "fp32_mae": 1e-07,
+      "fp32_max": 9e-07,
+      "w8a32_mae": 0.0039861,
+      "w8a32_max": 0.0278952,
+      "fp32_us": 0.3207,
+      "w8a32_us": 0.3908,
+      "sizeof_f32": 2912,
+      "sizeof_i8": 912,
+      "sizeof_state": 96,
+      "maxW": 1.7846,
+      "maxWeightQuantErr": 0.00701,
+      "traceSeed": 41001
+    },
+    "bin_sorting": {
+      "gene": "bin_sorting",
+      "steps": 600,
+      "fp32_mae": 1e-07,
+      "fp32_max": 1.3e-06,
+      "w8a32_mae": 0.00554,
+      "w8a32_max": 0.0262801,
+      "fp32_us": 0.3205,
+      "w8a32_us": 0.391,
+      "sizeof_f32": 2912,
+      "sizeof_i8": 912,
+      "sizeof_state": 96,
+      "maxW": 1.9099,
+      "maxWeightQuantErr": 0.00742,
+      "traceSeed": 42001
+    },
+    "clear_red": {
+      "gene": "clear_red",
+      "steps": 600,
+      "fp32_mae": 1e-07,
+      "fp32_max": 7e-07,
+      "w8a32_mae": 0.0039618,
+      "w8a32_max": 0.1218259,
+      "fp32_us": 0.3228,
+      "w8a32_us": 0.3981,
+      "sizeof_f32": 2912,
+      "sizeof_i8": 912,
+      "sizeof_state": 96,
+      "maxW": 2.0531,
+      "maxWeightQuantErr": 0.00805,
+      "traceSeed": 43001
+    }
+  }
+}

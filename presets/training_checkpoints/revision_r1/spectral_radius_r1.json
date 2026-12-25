@@ -1,0 +1,26 @@
+{
+  "baseball": {
+    "steps": 600,
+    "rho_mean": 0.99912,
+    "rho_max": 0.99994,
+    "rho_min": 0.9982,
+    "frac_contractive_pct": 100.0,
+    "max_bibo_h_bound": 1.3
+  },
+  "bin_sorting": {
+    "steps": 600,
+    "rho_mean": 1.00013,
+    "rho_max": 1.01085,
+    "rho_min": 0.99543,
+    "frac_contractive_pct": 49.0,
+    "max_bibo_h_bound": 1.0
+  },
+  "clear_red": {
+    "steps": 600,
+    "rho_mean": 0.99962,
+    "rho_max": 1.01095,
+    "rho_min": 0.99596,
+    "frac_contractive_pct": 77.3,
+    "max_bibo_h_bound": 1.0
+  }
+}

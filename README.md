@@ -2,93 +2,86 @@
 
 [![Live Demo (GitHub Pages)](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-0284c7?logo=github)](https://marai-city.github.io/Digital-DNA-On-Device-Robotic-Arm-Simulator/)
 [![Physics](https://img.shields.io/badge/Physics-MuJoCo%20WASM%20500Hz-10b981)](https://mujoco.org/)
-[![Edge MCU](https://img.shields.io/badge/Edge%20C99-912B%20W8A32%20%7C%2096B%20SRAM-8b5cf6)](./edge_c/digital_dna_mcu.h)
+[![Edge MCU](https://img.shields.io/badge/Edge%20C99-912B%20W8A32%20%7C%204.0KB%20ARM%20ELF-8b5cf6)](./presets/training_checkpoints/revision_r1/digital_dna_mcu_r1.h)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Target Journal](https://img.shields.io/badge/Target%20Journal-JCDE%20(Oxford)-f97316)](https://academic.oup.com/jcde/pages/general-instructions)
 
-> **📘 Detailed Step-by-Step Reviewer & User Execution Guide:** [HOW_TO_RUN.md](./HOW_TO_RUN.md)
+> **📘 Detailed Step-by-Step Reviewer & User Execution Guide:** [HOW_TO_RUN.md](./HOW_TO_RUN.md)  
+> **🛠️ STM32 ARM Cortex-M4F/M7 Cross-Compilation & DWT Timing Guide:** [edge_c/BUILD_STM32.md](./edge_c/BUILD_STM32.md)
 
-An open-source **500 Hz 21-DoF MuJoCo WASM + Three.js 3D research testbed** and **zero-dependency ISO C99 edge microcontroller firmware suite** accompanying the *Journal of Computational Design and Engineering (JCDE)* manuscript:
+An open-source **500 Hz 21-DoF MuJoCo WASM + Three.js 3D simulation testbed** and **zero-dependency ISO C99 edge microcontroller firmware suite** accompanying the *Journal of Computational Design and Engineering (JCDE)* manuscript:
 
 > **Digital DNA: Sub-Kilobyte Dual-Timescale Neural Controllers for Real-Time Dexterous Robotic Manipulation**  
 > Sooyoung Jang, Sungpil Woo, and Ahyun Lee (Hanbat National University)
 
 ---
 
-## Key Highlights & Verified Quantitative Results
+## Key Verified Results (Revision R1 — Leak-Free Validation-Only Selection, Fresh $n = 100$ Held-Out Test Sets)
 
-The robot is a physically unconstrained **21-DoF UR5e Arm (6 DoF) + Anatomical 5-Finger Human Hand (15 DoF = 71.4% hand actuators)** at **500 Hz RK4** with zero paddle discs and zero weld/magnet cheats. **Digital DNA** embeds a **728-active-parameter dual-timescale continuous-time neural core** (**912 B W8A32 Flash per skill gene**, **2,736 B total across 3 genes**, **96 B persistent state SRAM**, **1,536 core FLOPs/step**, **0.58–0.70 µs/step** host C99) atop a shared 21-DoF operational-space impedance and five-finger postural synergy interface.
+All Revision R1 checkpoints and raw JSON logs are archived separately in [`presets/training_checkpoints/revision_r1/`](./presets/training_checkpoints/revision_r1/) without overwriting earlier files. Runtime seed-partition checks (`assertDisjointSeedPartitions`) enforce 0% overlap across training (`16001..29999`), validation (`41001..43020`), teacher demonstrations (`31001..33500`), and fresh test suites (`50001..65100`).
 
-### 1. Accuracy–Memory–Latency Pareto Frontier ($n = 100$ Unseen Seeds per Task)
-Benchmarked against converged heavy baselines trained via closed-loop DAgger (Task 1 & Bin-C clearing) and behavioral cloning (Task 2 base sorting):
+### 1. Accuracy–Memory–Latency Pareto Frontier ($n = 100$ Fresh Test Seeds per Task)
+Heavy baselines are trained via multi-regime noisy behavioral cloning from Revision R1 Digital DNA trajectories (matched-interface capacity references, not independent from-scratch deep RL upper bounds):
 
 | Control Policy Model | Params | Flash (FP32 / INT8) | Amortized 500 Hz FLOPs/step | CPU-1T Latency | Task 1 Nom / DR | Task 2 Nom / DR |
 |---|---:|---:|---:|---:|---:|---:|
-| **Digital DNA (SPG-NES, W8A32)** | **728** | **2.84 KB / 0.89 KB** | **1.54 K** | **0.0006 ms** | **96% / 90%** | **78% / 87%** |
-| Classical Analytical FSM | 0 | 0 KB | 0.85 K | <0.001 ms | 0% / 0% | 20% / 12% |
-| Heavy MLP-256 (DAgger / BC) | 72.7 K | 284.0 KB / 74.6 KB | 144.4 K | 0.037 ms | 94% / 94% | 74% / 83% |
-| Heavy LSTM-128 (DAgger / Seq-BC) | 76.8 K | 300.0 KB / 78.8 KB | 151.6 K | 0.102 ms | 95% / 94% | 78% / 83% |
-| ACT Transformer (0 ms ideal / 4 ms CPU) | 3.12 M | 12.21 MB / 3.20 MB | 4.80 M | 2.10 ms (4 ms) | 93% / 94% | 79→77% / 88→85% |
-| 1D-UNet Diffusion (0 ms ideal) | 1.74 M | 6.80 MB / 1.79 MB | 10.31 M | (0 ms) | 95% / 95% | 80% / 85% |
-| **1D-UNet Diffusion (14 ms real CPU)** | **1.74 M** | **6.80 MB / 1.79 MB** | **10.31 M** | **13.36 ms (14 ms)** | **88% / 87%** *(p=0.0215)* | **79% / 79%** |
+| Static Linear-152 (SPG-NES) | 152 | 0.61 KB / 0.18 KB | 0.30 K | <0.001 ms | 99% / 87% | 68% / 67% |
+| **Digital DNA R1 (SPG-NES, W8A32)** | **728** | **2.84 KB / 0.89 KB** | **1.54 K** | **0.0004 ms (host i5)** | **90% / 84%** | **79% / 63%** *(FP64: 74%/62%)* |
+| Classical Analytical FSM ($V_{\text{val}}$-tuned) | 0 | 0 KB | 0.85 K | <0.001 ms | 0% / 0% | 36% / 7% |
+| Heavy MLP-256 (Noisy BC) | 72.7 K | 284.0 KB / 74.6 KB | 144.4 K | 0.037 ms | 90% / 85% | 79% / 62% |
+| Heavy LSTM-128 (Seq-BC) | 76.8 K | 300.0 KB / 78.8 KB | 151.6 K | 0.102 ms | 89% / 84% | 82% / 62% |
+| ACT Transformer (0 ms ideal / 4 ms CPU) | 3.12 M | 12.21 MB / 3.20 MB | 4.80 M | 2.10 ms (4 ms) | 89→87% / 81→78% | 82→76% / 61→60% |
+| 1D-UNet Diffusion (0 ms ideal) | 1.74 M | 6.80 MB / 1.79 MB | 10.31 M | (0 ms) | 88% / 84% | 79% / 62% |
+| **1D-UNet Diffusion (14 ms real CPU)** | **1.74 M** | **6.80 MB / 1.79 MB** | **10.31 M** | **13.36 ms (14 ms)** | **63% / 61%** *(−25 pp)* | **73% / 54%** |
 
-* **Pareto Efficiency:** Digital DNA retains **95–100%** of converged heavy-model closed-loop dexterity at **$84\times$–$3{,}680\times$ smaller same-precision INT8 storage** ($319\times$–$13{,}700\times$ vs. FP32) and **$94\times$–$6{,}714\times$ fewer amortized 500 Hz FLOPs** ($94\times$–$107{,}400\times$ per query), while avoiding the real 14 ms CPU latency lag that degrades iterative diffusion policies on high-speed dynamic catching.
+* **Pre-Registered Non-Inferiority ($\Delta = 5.0\%\text{p}$, Holm-Bonferroni):** Established across all 4 primary 0 ms heavy baselines on Task 1 Nominal ($p_{\text{NI}} \le 0.0006$) and 3/4 on Task 1 DR; on Task 2 Nominal heavy models hold a 5–8 pp edge over FP64 DNA (`79–82% vs 74%`, though W8A32 DNA attains `79%`), while Task 2 Severe DR shows no statistically significant difference (`61–62%`, McNemar $p=1.00$).
+* **Unified 5-Seed Ablations & Scaffold Controls:** Zero/Constant outputs score **0%/0%** on both tasks; Static Linear-152 reaches **99%/87%** (T1, 5-seed mean `55.0±50.8%`) and **68%/67%** (T2, `32.0±32.7%`). Under identical 3,240-rollout budgets, Single-$\tau$ DNA (`35.4±34.3%` T2) and Standard CTRNN (`31.2%` T1 / `35.2%` T2) also converge reliably.
+* **Realistic Sim-to-Real Physics Boundary:** Under combined realistic $\mu_{\text{eff}}=0.8$, $\pm 1.5\text{ N}\cdot\text{m}$ finger torque cap, and $\zeta=0.80$ contact damping, zero-shot accuracy drops to **49% T1 / 40% T2** for DNA (**48%/49%** MLP-256, **47%/61%** LSTM-128).
 
-### 2. High-Density Clutter Scaling ($K \in \{2,4,6,8,10\}$) & Modular Bin-C Decluttering
-When single-shot extraction collapses universally across all model scales (`1–14%` at $K \ge 6$), a 1–10 Hz visual-verification coordinator driving a modular **912 B (1-Gene) / 1,824 B (2-Gene)** Digital DNA skill bank over solid Auxiliary Staging **Bin C** restores sorting accuracy into the same band as **284 KB–24.4 MB** heavy skill banks (`K=4: 80–86%`, `K=6: 38–58%`, `K=8: 46–50%`, `K=10: 22–40%`).
+### 2. Dense Clutter ($K \in \{2,4,6,8,10\}$) — Retry-Only Control vs. Bin-C Staging
+Single-shot extraction collapses uniformly across all models (`67–73%` at $K=2$ down to `3–5%` at $K=10$). Adding an explicit **Retry-Only Control** (up to 4 direct picks, zero clearing) shows that multi-pass retrying drives most primary recovery (`K=6: 56%`, `K=8: 34%`, `K=10: 22%`) while preserving higher **strict zero-spillage Red containment** (`42% vs. 16%` at $K=6$, $p=0.0010$; `18% vs. 4%` at $K=8$, $p=0.0391$) than repeated Bin-C clearing passes (`2-Gene DNA`: `46%/16%` at $K=6$, `36%/4%` at $K=8$; `LSTM 2-Skill`: `44%/18%`, `34%/12%`).
 
-### 3. Zero-Dependency ISO C99 MCU Firmware (`edge_c/digital_dna_mcu.h`)
-All three motor genes (`DNA_BASEBALL`, `DNA_BIN_SORTING`, `DNA_CLEAR_RED_BINC`) compile cleanly under `gcc -std=c99 -O2 -Wall -Wextra -Werror` with **0 warnings**, **0 heap allocations**, **2,736 B total W8A32 Flash**, **96 B persistent state SRAM** (`200 B` stack), **0.00e+00 FP32 trajectory divergence**, and **0.0034–0.0078 real-500Hz W8A32 readout MAE**.
+### 3. Host-Side ISO C99 & Official ARM Cortex-M4F / Cortex-M7 Cross-Compilation
+- **Host-Side C99 Verification (Desktop Intel Core i5-14500, `gcc -std=c99 -O2 -Wall -Wextra -Werror`):** All 3 Revision R1 genes (`Catch`, `Sort-B`, `Clear-C`) execute in **0.321–0.323 µs** (FP32) and **0.391–0.398 µs** (W8A32) with `1.0e-7` FP32 MAE and `0.0040–0.0055` W8A32 MAE.
+- **ARM Cortex-M4F & Cortex-M7 Linked ELF (`arm-none-eabi-gcc 13.3.1`, incl. `libm` `tanhf`):**
+  - **DNA W8A32:** **4,012 B Flash** (3.9 KB) / **1,104 B SRAM** (10-skill shared-code library: **11.9 KB**)
+  - **MLP-256 W8A32:** **77,116 B Flash** (75.3 KB) / **3,152 B SRAM** (10-skill library: **728.1 KB**, exceeding 512 KB STM32F407 Flash)
+  - *Physical STM32 DWT cycle timing is pending physical MCU hardware access (ready-to-flash DWT benchmark in [`edge_c/stm32_dwt_benchmark.c`](./edge_c/stm32_dwt_benchmark.c)).*
 
 ---
 
-## Quick Start for Reviewers & Researchers
+## Quick Start & Revision R1 Reproduction
 
-> **Full guide (Korean & English):** [HOW_TO_RUN.md](./HOW_TO_RUN.md)
-
-### 1. Run Interactive 3D Web Simulator (All Paper Baselines + Variable $K=1..10$ Bin-C)
+### 1. Run Interactive 3D Web Simulator
 ```bash
 git clone https://github.com/marAI-city/Digital-DNA-On-Device-Robotic-Arm-Simulator.git
 cd Digital-DNA-On-Device-Robotic-Arm-Simulator/web
 npm install
 npm run dev
 ```
-Open **`http://localhost:5173/`** in Chrome/Edge:
-- Select any policy in **Control Policy Model (JCDE Paper Suite)**: Digital DNA (912 B), Heavy MLP-256 (284 KB), Heavy LSTM-128 (300 KB), ACT Transformer (3.12M, 0 ms / 4 ms CPU), 1D-UNet Diffusion (1.74M, 0 ms / 14 ms CPU), Classical FSM, Standard MLP (5.9K), Compact GRU (1.22K), or Cloud VLA Reference.
-- In **Scenario 2 (Selective Blue-Ball Bin Pick-and-Place)**, adjust **Red Distractor Balls ($K = 1..10$)** and switch between **Single-Shot**, **1-Skill Singulation**, and **2-Skill Bin C** (solid Amber Staging Bin C rendered live in 3D).
-- *(Optional)* Live PyTorch inference for ACT Transformer & 1D-UNet Diffusion runs automatically via Vite dev-server middleware (`web/scripts/heavy_policy_bridge.py`) when Python + PyTorch is available (`HEAVY_POLICY_PYTHON=/path/to/python npm run dev`). All other models run 100% client-side in WebAssembly/TypeScript.
+Open **`http://localhost:5173/`** in Chrome/Edge. Full setup instructions are in [HOW_TO_RUN.md](./HOW_TO_RUN.md).
 
-### 2. Run Automated Physics Tests, Build, and C99 Firmware Audits
-```bash
-# 7 automated 500 Hz MuJoCo WASM physics & footprint tests + TypeScript/Vite build
-cd web
-npm test
-npm run build
-
-# Verify bit-exact FP32 & 912 B W8A32 equivalence across all 3 compiled motor genes
-python ../edge_c/verify_c99_equivalence.py
-
-# Compile & benchmark zero-dependency ISO C99 kernel (Linux / macOS / WSL)
-gcc -std=c99 -O2 -Wall -Wextra -Werror ../edge_c/bench_c99_mcu.c -lm -o /tmp/bench_c99_mcu && /tmp/bench_c99_mcu
-```
-
-### 3. Reproduce Paper Benchmarks & High-DPI Figures
+### 2. Reproduce Leak-Free Revision R1 Benchmarks & Figures
 ```bash
 cd web
-npx tsx scripts/jcde_revision_experiments.ts        # Matched-budget DR, latency, exact 24x24 Jacobian spectral radius
-npx tsx scripts/jcde_pareto_and_scaling.ts          # n=100 Pareto frontier, 5-tier stress, K=2..10 single-shot
-npx tsx scripts/jcde_eval_part2_binC.ts             # Apples-to-apples 1-Skill & 2-Skill Bin-C decluttering
-npx tsx scripts/jcde_round3_diagnostics.ts          # Task 2 DR decomposition, realistic physics sweep, Clear-C W8A32 parity
-node scripts/run_round3_ablation_pool.mjs           # n=100 ablations, 3-seed single-tau, 712p CTRNN, L2=0 co-design
-node scripts/generate_round3_arch_figure.mjs        # Structural comparison figure (300+ DPI)
-node scripts/generate_round3_ablation_figure.mjs    # Ablation & L2 quantization figure (300+ DPI)
-node scripts/generate_upgrade_figures.mjs           # Pareto frontier & difficulty scaling figures (300+ DPI)
+node scripts/run_revision_r1_p0_pool.mjs              # 72-run unified 5-seed P0-2 + P1-1 benchmark
+npx tsx scripts/revision_r1_fsm_tuning.ts             # P1-2 FSM diagnosis & V_val-only tuning
+npx tsx scripts/revision_r1_stage2_refine.ts baseball # Stage-2 V_val-only DR refinement (T1 & T2)
+npx tsx scripts/revision_r1_stage2_refine.ts bin_sorting
+npx tsx scripts/revision_r1_export_c99.ts             # Export 3-gene ISO C99 header + 500 Hz traces
+python scripts/revision_r1_verify_c99.py              # Host-side ISO C99 verification (GCC)
+bash scripts/revision_r1_arm_compile.sh               # ARM Cortex-M4F/M7 cross-compilation (arm-none-eabi-gcc)
+npx tsx scripts/revision_r1_full_eval.ts --part=all   # Fresh n=100 Pareto, 5-tier, Physics, Clutter & Retry-Only
+python scripts/revision_r1_run_stats.py               # P2 Sample SD, Wilson CI, 5pp Non-Inferiority, Holm-Bonferroni
+python scripts/revision_r1_generate_figures.py        # Regenerate all 320 DPI manuscript figures
 ```
 
 ---
 
-## Repository Structure
-- `web/` — 500 Hz MuJoCo WASM + Three.js 3D simulator, paper baseline agents, Vitest suite, and benchmark/figure scripts.
-- `edge_c/` — Zero-dependency ISO C99 firmware header (`digital_dna_mcu.h`), native benchmark (`bench_c99_mcu.c`), and Python bit-exact verifier (`verify_c99_equivalence.py`).
-- `presets/` — Trained Digital DNA JSON genomes (`dna_baseball.json`, `dna_bin_sorting.json`, `dna_clear_red_binC.json`) and verified JSON benchmark logs.
-- `overleaf_jcde_submission/` — JCDE Oxford University Press LaTeX manuscript (`main.tex`, `references.bib`, `cover_letter.tex`, `highlights.txt`, and 300+ DPI figures).
+## Repository Structure & License
+- `web/` — 500 Hz MuJoCo WASM + Three.js 3D simulator, paper baselines, Vitest suite, and Revision R1 benchmark/figure scripts.
+- `edge_c/` — Zero-dependency ISO C99 firmware headers, STM32 DWT benchmark (`stm32_dwt_benchmark.c`), and `BUILD_STM32.md`.
+- `presets/training_checkpoints/revision_r1/` — Leak-free Revision R1 genomes, raw JSON logs, `digital_dna_mcu_r1.h`, `p2_statistical_audit.json`, and `response_to_reviewers.md`.
+- `overleaf_jcde_submission/` — JCDE Oxford University Press LaTeX manuscript (`main.tex`, `references.bib`, `jcde_apa7.bst`, `cover_letter.tex`, `highlights.txt`, 320 DPI figures).
 - `manuscript/` — Compiled `main.pdf`, `cover_letter.pdf`, `Highlights.docx`, and `JCDE_Alt_Text.docx`.
+- Released under the **[MIT License](./LICENSE)**.
