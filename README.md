@@ -39,7 +39,7 @@ Every number below is audited directly against raw JSON logs under `presets/trai
 | **Compact MLP (1,436 B)** | 44.4 ± 47.0% (5/10) | 94.2 / 89.2% | 32.2 ± 17.6% (2/10) | 54.4 / 80.8% | **4.13 / 16.75 KiB** |
 | Heavy MLP-256 (72.7K, INT8 72.5 KiB) | — | DT: 84.0/81.4% · ST: 95.4/94.0% | — | DT: 77.4/60.2% · ST: 82.8/78.6% | **75.29 / 728.07 KiB** |
 
-- **Exact 10-vs-10 permutation tests** ($\binom{20}{10} = 184{,}756$ partitions across 60 unordered pairs): `1/60` pairs reaches Holm-adjusted significance (`Dual-τ without L_2` vs. `Compact MLP` on Task 2 Nominal, `+34.2 pp`, `p_exact = 0.000942`, `p_holm15 = 0.0141`); all other `59/60` pairs remain non-significant (`p_exact >= 0.0615`).
+- **Exact 10-vs-10 permutation tests** ($\binom{20}{10} = 184{,}756$ partitions across 60 unordered pairs): `1/60` pairs reaches Holm-adjusted significance within its 15-pair family (`Dual-τ without L_2` vs. `Compact MLP` on Task 2 Nominal, `+34.2 pp`, `p_exact = 0.000942`, `p_holm15 = 0.0141`), and none remains significant across all 60 tests (`p_holm60 = 0.0565`); all other `59/60` pairs have `p_exact >= 0.0615`.
 - **Controlled imitation-teacher ablation (`Dual-τ` vs. `Single-τ` teacher)**: Retraining `MLP-256`, `LSTM-128`, `ACT (3.12M)`, and `1D-UNet Diffusion (1.74M)` on `Single-τ` demonstrations (`s606` T1 / `s202` T2) instead of `Dual-τ` (`s101` T1 / `s202` T2) lifts catching by `+11.4` to `+30.6 pp` (`95.4–97.0%` Nom, `92.4–96.8%` DR), eliminates the `-17.2 pp` 14 ms CPU diffusion latency drop (`96.2% → 96.6%`), and lifts `60–100 ms` visual dropout retention from `62–65%` to `96.0–96.4%`.
 - **W8A32 post-training quantisation (`n = 10` seeds × 4 families = 80 runs)**: 10-seed mean shifts remain within `[-0.80, +0.82] pp` across all four quantised families.
 - **Host C99 & ARM Cortex-M4F/M7 audit**: Zero-dependency ISO C99 executes in `0.39 µs/step` on desktop Intel Core i5-14500 (host timing must not be equated with physical MCU latency). Physical STM32 DWT cycle-counter benchmarking (`edge_c/stm32_dwt_benchmark.c`) remains pending hardware board access.
@@ -58,7 +58,7 @@ Every number below is audited directly against raw JSON logs under `presets/trai
   - `task8_arm_compile_all.py` — Official `arm-none-eabi-gcc 13.3.1` Cortex-M4F/M7 linked ELF size benchmark across all five policy families.
   - `task8_10seed_stats_and_perm.py` & `task8_master_report.py` — Exact 184,756-partition 10-vs-10 permutation tests, Tango (1998) paired score non-inferiority tests, and exact paired McNemar audits.
 - `edge_c/` — Zero-dependency ISO C99 kernels, `stm32_dwt_benchmark.c`, `stm32_compact_elf_benchmark.c`, and `BUILD_STM32.md`.
-- `presets/training_checkpoints/matched_stage2/` — All 120 frozen Stage-2 checkpoints, 120 `eval500` shards, stress/dropout/teacher/ARM JSON logs, and `PROTOCOL.md`.
+- `presets/training_checkpoints/matched_stage2/` — All 120 frozen Stage-2 checkpoints (`checkpoints/`), 120 `n=500` held-out evaluation shards (`eval_shards/`), stress/dropout/teacher/ARM JSON logs, `Single-τ`-taught PyTorch checkpoints (`single_tau_heavy_models/`), and `PROTOCOL.md`.
 
 ---
 
@@ -89,6 +89,7 @@ python web/scripts/task8_master_report.py
 
 ### 4.4 Re-Run Host C99 & ARM Cortex-M4F/M7 Cross-Compilation Audits
 ```bash
+python web/scripts/bench_verify_c99.py
 python edge_c/verify_c99_equivalence.py
 python web/scripts/task8_arm_compile_all.py
 ```
@@ -105,6 +106,12 @@ npx tsx scripts/task8_eval_single_tau_heavy.ts
 
 ---
 
-## 5. License
+## 5. Funding
+
+This research was supported by Hanbat National University in 2026. This work was supported by the National Research Foundation of Korea (NRF) grant funded by the Korea government (MSIT) (No. RS-2026-25591884).
+
+---
+
+## 6. License
 
 This project is released under the [MIT License](LICENSE).

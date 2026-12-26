@@ -1,5 +1,5 @@
 /**
- * JCDE Revision Verification Suite — Directly addresses all Major Comments from Reviewers #1, #2, and #3:
+ * Diagnostic Domain-Randomisation, Dual-Latency, and Architectural Ablation Verification Suite:
  *   Exp A: Corrected Sim-to-Real Combined DR (scales BOTH hand & ball geom frictions + true body_mass Magnus + full-torque vs dynamic-torque DR)
  *          with per-seed binary pass/fail logs, exact 95% Wilson CIs, Fisher/McNemar p-values, and failure-mode diagnostics.
  *   Exp B: Dual Latency Sweep comparing (B1) Hierarchical High-Level Policy Latency (8D readout o_t delayed/throttled while 500 Hz local
@@ -1078,7 +1078,7 @@ async function main() {
     failureAudit,
     statsTable3
   }, null, 2), 'utf-8');
-  console.log(`Saved revision verification report -> ${reportPath}`);
+  console.log(`Saved diagnostic verification report -> ${reportPath}`);
 }
 
 main().catch((err) => { console.error(err); process.exit(1); });

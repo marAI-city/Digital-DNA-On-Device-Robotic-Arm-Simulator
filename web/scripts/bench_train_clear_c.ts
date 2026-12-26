@@ -209,7 +209,7 @@ async function main() {
       winnerSeed: winner.seed,
       runs: runs.map(({ genome, ...rest }) => rest)
     }, null, 2));
-    console.log(`[AGGREGATED Clear-C R1] Winner=s${winner.seed} (${winner.valOk20}/20 = ${winner.valPct}%, score=${winner.valScore})`);
+    console.log(`[AGGREGATED Clear-C] Winner=s${winner.seed} (${winner.valOk20}/20 = ${winner.valPct}%, score=${winner.valScore})`);
     process.exit(0);
   }
 
@@ -299,7 +299,7 @@ async function main() {
   const genome = unpack(baseG, bestVec, trainSeed, bestValScore);
   const run = { seed: trainSeed, valOk20: bestValOk, valPct: bestValOk * 5, valScore: Number(bestValScore.toFixed(2)), elapsedSec: Number(((performance.now() - t0) / 1000).toFixed(1)), genome };
   fs.writeFileSync(path.join(SHARD_DIR, `clear_c_s${trainSeed}.json`), JSON.stringify(run, null, 2));
-  console.log(`[DONE Clear-C R1 s${trainSeed}] V_val=${run.valOk20}/20 (${run.valPct}%) score=${run.valScore} (${run.elapsedSec}s)`);
+  console.log(`[DONE Clear-C s${trainSeed}] V_val=${run.valOk20}/20 (${run.valPct}%) score=${run.valScore} (${run.elapsedSec}s)`);
   process.exit(0);
 }
 

@@ -1,10 +1,13 @@
 # STM32 Cortex-M4F / Cortex-M7 Cross-Compilation & Hardware DWT Measurement Protocol
 
-This directory includes `stm32_dwt_benchmark.c` to cross-compile and measure exact binary Flash/SRAM footprints (including `libm` `tanhf` code) and on-chip DWT cycle counts for:
-1. **Digital DNA FP32** (`-DBENCH_DNA_F32`)
-2. **Digital DNA W8A32 INT8** (`-DBENCH_DNA_I8`)
-3. **Heavy MLP-256 FP32** (`-DBENCH_MLP256_F32`, 72,712 params)
-4. **Heavy MLP-256 W8A32 INT8** (`-DBENCH_MLP256_I8`, 72,712 params)
+This directory includes two zero-heap C99 cross-compilation and on-chip DWT cycle-counter harnesses to measure exact linked binary Flash/SRAM footprints (including `libm` `tanhf` code) and hardware cycle counts:
+
+- `stm32_compact_elf_benchmark.c` (automated via `python web/scripts/task8_arm_compile_all.py`) — covers all **five policy families** in FP32 and W8A32 INT8: `Linear-152`, `Compact MLP`, `Matched Standard CTRNN`, `Single-tau / Dual-tau` (728-param continuous-time core), and `Heavy MLP-256` (72,712 params).
+- `stm32_dwt_benchmark.c` — standalone 4-target harness comparing:
+  1. **Continuous-Time 728p (`Dual-tau` / `Single-tau`) FP32** (`-DBENCH_DNA_F32`)
+  2. **Continuous-Time 728p (`Dual-tau` / `Single-tau`) W8A32 INT8** (`-DBENCH_DNA_I8`)
+  3. **Heavy MLP-256 FP32** (`-DBENCH_MLP256_F32`, 72,712 params)
+  4. **Heavy MLP-256 W8A32 INT8** (`-DBENCH_MLP256_I8`, 72,712 params)
 
 ## 1. Cross-Compilation Commands (`arm-none-eabi-gcc`)
 

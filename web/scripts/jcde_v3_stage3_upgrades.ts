@@ -1,8 +1,8 @@
 /**
- * JCDE Stage 3: Reviewer-Driven Upgrades, Multi-Seed Statistical Rigor,
- * Sim-to-Real Domain Randomization Stress Test, and Edge C99 / INT8 Quantization Verification.
+ * Closed-Loop Domain-Randomised Multi-Seed Training, Robustness Stress Testing,
+ * and Edge C99 / INT8 Quantization Verification Suite.
  *
- * Directly addresses ALL 3 JCDE Reviewer critiques from Stage 2:
+ * Key components:
  *   1) Fixes Task 2 recurrent open-loop overfitting via Closed-Loop Randomized-Seed Curriculum + L2 Regularization
  *   2) Runs 3 independent training seeds (mean +/- std across 3x20 = 60 unseen evaluations per task)
  *   3) Evaluates Sim-to-Real Combined Perturbations (mass +25..40%, friction -25..35%, torque gain -10..15%, vision noise 10..15 mm)

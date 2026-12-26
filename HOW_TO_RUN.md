@@ -57,13 +57,18 @@ npm run build
 
 # 3) Zero-Dependency ISO C99 Firmware & ARM Cortex-M4F/M7 Cross-Compilation
 python scripts/bench_verify_c99.py
-bash scripts/bench_arm_compile.sh
+python scripts/task8_arm_compile_all.py
 
-# 4) Reproduce Full Benchmark Suite (Node + MuJoCo WASM + Python Stats)
-node scripts/run_bench_unified_pool.mjs          # 72-run unified 5-seed benchmark
-npx tsx scripts/bench_fsm_tuning.ts              # FSM failure diagnosis & V_val-only tuning
-npx tsx scripts/bench_full_eval.ts --part=all    # Held-out n=100 Pareto, 5-tier, Physics, Clutter & Retry-Only
-python scripts/bench_run_stats.py                # Sample SD, Wilson CI, 5pp Non-Inferiority, Holm-Bonferroni
+# 4) Re-Verify 10-Seed Statistical & Exact Permutation Audits from Archived JSON Logs (~5 s)
+python scripts/task8_10seed_stats_and_perm.py
+python scripts/task8_master_report.py
+
+# 5) Reproduce Full 10-Seed Matched-Budget Pipeline & Single-tau Teacher Suite (Resumable)
+node scripts/run_task8_10seed_pipeline.mjs --workers=12
+npx tsx scripts/task8_dropout_nol2_and_linear_diag.ts
+npx tsx scripts/task8_collect_single_tau_demos.ts
+python scripts/task8_train_single_tau_heavy.py
+npx tsx scripts/task8_eval_single_tau_heavy.ts
 ```
 
 ---

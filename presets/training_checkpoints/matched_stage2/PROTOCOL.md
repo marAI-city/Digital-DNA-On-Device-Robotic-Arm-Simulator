@@ -66,3 +66,23 @@ Executed strictly **after** all 60 Stage-2 checkpoints are frozen:
 - **Stage-2 Training (60 runs × 2,280 rollouts):** ~5 min/run single-threaded; with 8-worker Node parallel pool (~16 logical cores available), estimated **~35–45 minutes** wall-clock total.
 - **Fresh `n = 500` Evaluation (60 compact models × 2 regimes + heavy baselines on RTX 3090 + stress sweeps + visual dropout test):** estimated **~20–30 minutes** wall-clock total.
 - **Total Phase 2 Compute Budget:** ~55–75 minutes wall-clock on local workstation; zero external cloud cost.
+
+
+---
+
+## Amendment (Post-5-Seed Extension & Controlled Teacher Comparison)
+
+> **Audit Transparency Record (appended without altering the original 5-seed protocol above):**
+
+The original 5-seed matched Stage-2 evaluations (`seeds = {101, 202, 303, 404, 505}`) on $\mathcal{T}_{500}$ (`70001..70500` and `80001..80500`), together with the Dual-$\tau$-taught large baseline evaluations (`eval_heavy500_*.json`), 5-seed robustness stress sweeps (`eval_stress_*.json`), and initial dropout sweep (`eval_partial_obs_dropout.json`), were completed on **2026-12-25** (`eval500_*` shards: `2026-12-25T03:51:18Z`–`2026-12-25T04:26:09Z`; `eval_heavy500_baseball.json`: `2026-12-25T04:26:23Z`; `eval_heavy500_bin_sorting.json`: `2026-12-25T06:04:06Z`).
+
+After inspecting the 5-seed results, the following additions were executed on **2026-12-26** using the identical 5,520-rollout Stage-1+Stage-2 training budget, validation-only selection rule ($\mathcal{V}_{\text{val}}$), and held-out test partitions ($\mathcal{T}_{500}$, OOD `55001..55500`, clutter `65001..65100`):
+
+1. **10-Seed Extension (`seeds = {606, 707, 808, 909, 1010}`):** Five additional random seeds per architecture per task (+60 Stage-1 + 60 Stage-2 runs; `eval500_*` shards `2026-12-26T07:23:27Z`–`2026-12-26T07:47:55Z`; 10-seed stress/dropout refresh `2026-12-26T07:50:35Z`). Each architecture's 10-seed representative was re-selected solely by highest $\mathcal{V}_{\text{val}}$ score across all 10 seeds.
+2. **Exact 10-vs-10 Permutation Tests (`phase2_permutation_tests_10seed.json`):** Added across all $\binom{20}{10} = 184{,}756$ partitions for all 60 pairwise comparisons (15 pairs $\times$ 2 tasks $\times$ 2 regimes), reporting both 15-pair family Holm adjustment ($p = 0.0141$) and global 60-test Holm adjustment ($p = 0.0565$).
+3. **Single-$\tau$-Taught Large Baseline Comparison (`task8_single_tau_demo_meta.json`: `2026-12-26T07:50:31Z`; `task8_single_tau_heavy_eval.json`: `2026-12-26T08:06:24Z`):** Added controlled behavioural-cloning retraining of the identical four large architectures (`MLP-256`, `LSTM-128`, `ACT`, `Diffusion`) on successful demonstrations from the 10-seed $\mathcal{V}_{\text{val}}$-selected Single-$\tau$ controllers (`s606` Task 1, `s202` Task 2).
+4. **Expanded Partial-Observability & ARM ELF Audits (`task8_dropout_nol2_and_linear_diag.json`: `2026-12-26T06:09:16Z`; `task8_arm_elf_all_compact.json`):** Added `Dual-tau without L2` and `CTRNN` to the 500-seed visual dropout suite, per-step trajectory logging on `Linear-152`, and linked Cortex-M4F/M7 ELF size builds across all five policy families.
+
+**Prespecification Scope:** Only the $\Delta = 5.0$~pp one-sided Tango paired score non-inferiority margin and the Dual-$\tau$-teacher comparison were prespecified prior to inspecting $\mathcal{T}_{500}$. The 10-seed extension, the exact permutation tests, and the Single-$\tau$-teacher comparisons were added later and are explicitly reported as not prespecified in the manuscript.
+
+**Reason for extension:** Following the initial five-seed evaluation, we observed substantial between-seed variance (leaving 5-vs-5 comparisons underpowered) and suspected that large imitation-baseline performance was constrained by the weaker Dual-tau seed 101 teacher. We therefore added five training seeds (606--1010) under the identical rollout budget, validation rule, and held-out test suites, introduced exact 10-vs-10 permutation tests, and trained a matched Single-tau-teacher large-baseline suite to quantify teacher-quality effects.

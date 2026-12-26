@@ -4,7 +4,7 @@ Reads all Digital DNA Benchmark Suite JSON results and computes:
   1. Unbiased Sample SD (N - 1 denominator) for all 5-seed P0-2 / P1-1 distributions
   2. 95% Wilson CIs (clearly labeled without 'exact')
   3. Pre-registered Delta = 5.0 pp paired non-inferiority tests
-     (DNA_R1 vs. Heavy MLP-256, Heavy LSTM-128, ACT-0ms, Diffusion-0ms)
+     (Dual-tau vs. Heavy MLP-256, Heavy LSTM-128, ACT-0ms, Diffusion-0ms)
   4. Two-sided exact McNemar & exact Fisher tests with explicit Holm-Bonferroni correction per test family
 Saves presets/training_checkpoints/benchmark_suite/p2_statistical_audit.json.
 """

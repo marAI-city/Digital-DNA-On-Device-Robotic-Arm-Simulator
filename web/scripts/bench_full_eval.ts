@@ -1,7 +1,7 @@
 /**
  * JCDE Digital DNA Benchmark Suite — Complete Strictly Held-Out Fresh-Test Evaluation Suite
  *
- * Evaluates ALL Digital DNA Benchmark Suite models (V_val-selected DNA, R1 DAgger/BC Heavy Baselines,
+ * Evaluates ALL Digital DNA Benchmark Suite models (V_val-selected Dual-tau, DAgger/BC Heavy Baselines,
  * V_val-tuned & untuned FSM, Linear-152, Zero/Const) on strictly untouched Fresh Test Seeds:
  *   - Task 1 Nominal / Severe DR / Blind / Latency / Physics: 50001..50100 (n=100)
  *   - Task 2 Nominal / Severe DR / 4-Factor / Physics:        60001..60100 (n=100)
