@@ -38,7 +38,7 @@ Open `http://localhost:5173/` in Chrome or Edge. Once the top-right status pill 
    - **Classical & Compact Baselines**: `Classical Analytical FSM (0p)`, `Standard MLP (5.9K)`, `Compact GRU (1.22K)`, `Cloud VLA Reference (7B)`
 2. **Test High-Density Clutter & Modular Bin-C Decluttering (Scenario 2)**:
    - Select **`2. Selective Blue-Ball Bin Pick-and-Place`**
-   - Adjust **Red Distractor Balls ($K = 1..10$)** using the slider or quick buttons (`K=2`, `4`, `6`, `8`, `10`)
+   - Adjust **Red Distractor Balls (K = 1..10)** using the slider or quick buttons (`K=2`, `4`, `6`, `8`, `10`)
    - Switch **Decluttering Strategy** between **`Single-Shot`**, **`1-Skill Singul.`**, and **`2-Skill Bin C`**
 3. **Inspect Live Telemetry & Multi-Model Report**:
    - Click **`▶ Run Next Trial`**, **`⏩ Auto-Run 5 Trials`**, or **`📊 Multi-Model Benchmark`**.
