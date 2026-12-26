@@ -1,80 +1,110 @@
-# Digital DNA: Sub-Kilobyte Dual-Timescale Neural Controllers for Real-Time Dexterous Robotic Manipulation
+# Kilobyte-Scale Learned Controllers for Simulated Dexterous Manipulation: A Matched-Budget Comparison
 
-[![Live Demo (GitHub Pages)](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-0284c7?logo=github)](https://marai-city.github.io/Digital-DNA-On-Device-Robotic-Arm-Simulator/)
-[![Physics](https://img.shields.io/badge/Physics-MuJoCo%20WASM%20500Hz-10b981)](https://mujoco.org/)
-[![Edge MCU](https://img.shields.io/badge/Edge%20C99-912B%20W8A32%20%7C%204.0KB%20ARM%20ELF-8b5cf6)](./presets/training_checkpoints/benchmark_suite/digital_dna_mcu_r1.h)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Live 3D WebAssembly Demo](https://img.shields.io/badge/Interactive_3D_Demo-GitHub_Pages-brightgreen)](https://marai-city.github.io/Digital-DNA-On-Device-Robotic-Arm-Simulator/)
 
-> **📘 Detailed Step-by-Step Execution Guide:** [HOW_TO_RUN.md](./HOW_TO_RUN.md)  
-> **🛠️ STM32 ARM Cortex-M4F/M7 Cross-Compilation & DWT Timing Guide:** [edge_c/BUILD_STM32.md](./edge_c/BUILD_STM32.md)
+Official simulation codebase, 21-DoF MuJoCo models, 10-seed matched-budget checkpoints and raw JSON evaluation logs, zero-dependency ISO C99 firmware, ARM Cortex-M4F/M7 cross-compilation harnesses, and interactive 3D WebAssembly testbed for:
 
-An open-source **500 Hz 21-DoF MuJoCo WASM + Three.js 3D simulation testbed** and **zero-dependency ISO C99 edge microcontroller firmware suite** for real-time dexterous manipulation on a 6-DoF UR5e-class arm paired with a 15-DoF anthropomorphic five-finger hand.
+> **Kilobyte-Scale Learned Controllers for Simulated Dexterous Manipulation: A Matched-Budget Comparison**  
+> Sooyoung Jang, Sungpil Woo\*, Ahyun Lee\* (Hanbat National University)
 
----
-
-## Verified Quantitative Results (Validation-Only Selection, Held-Out $n = 100$ Test Sets)
-
-All benchmark checkpoints and raw JSON evaluation logs are archived in [`presets/training_checkpoints/benchmark_suite/`](./presets/training_checkpoints/benchmark_suite/). Runtime seed-partition checks (`assertDisjointSeedPartitions`) enforce 0% overlap across training (`16001..29999`), validation (`41001..43020`), demonstration collection (`31001..33500`), and held-out test suites (`50001..65100`).
-
-### 1. Accuracy–Memory–Latency Pareto Frontier ($n = 100$ Held-Out Seeds per Task)
-Heavy baselines are trained via multi-regime noisy behavioral cloning from Digital DNA demonstrations on strictly disjoint seeds (matched-interface capacity references, not independent from-scratch deep RL upper bounds):
-
-| Control Policy Model | Params | Flash (FP32 / INT8) | Amortized 500 Hz FLOPs/step | CPU-1T Latency | Task 1 Nom / DR | Task 2 Nom / DR |
-|---|---:|---:|---:|---:|---:|---:|
-| Static Linear-152 (SPG-NES) | 152 | 0.61 KB / 0.18 KB | 0.30 K | <0.001 ms | 99% / 87% | 68% / 67% |
-| **Digital DNA (SPG-NES, W8A32)** | **728** | **2.84 KB / 0.89 KB** | **1.54 K** | **0.0004 ms (host i5)** | **90% / 84%** | **79% / 63%** *(FP64: 74%/62%)* |
-| Classical Analytical FSM ($V_{\text{val}}$-tuned) | 0 | 0 KB | 0.85 K | <0.001 ms | 0% / 0% | 36% / 7% |
-| Heavy MLP-256 (Noisy BC) | 72.7 K | 284.0 KB / 74.6 KB | 144.4 K | 0.037 ms | 90% / 85% | 79% / 62% |
-| Heavy LSTM-128 (Seq-BC) | 76.8 K | 300.0 KB / 78.8 KB | 151.6 K | 0.102 ms | 89% / 84% | 82% / 62% |
-| ACT Transformer (0 ms ideal / 4 ms CPU) | 3.12 M | 12.21 MB / 3.20 MB | 4.80 M | 2.10 ms (4 ms) | 89→87% / 81→78% | 82→76% / 61→60% |
-| 1D-UNet Diffusion (0 ms ideal) | 1.74 M | 6.80 MB / 1.79 MB | 10.31 M | (0 ms) | 88% / 84% | 79% / 62% |
-| **1D-UNet Diffusion (14 ms real CPU)** | **1.74 M** | **6.80 MB / 1.79 MB** | **10.31 M** | **13.36 ms (14 ms)** | **63% / 61%** *(−25 pp)* | **73% / 54%** |
-
-* **Non-Inferiority ($\Delta = 5.0\%\text{p}$, Holm–Bonferroni):** Established across all 4 primary 0 ms heavy baselines on Task 1 Nominal ($p_{\text{NI}} \le 0.0006$) and 3/4 on Task 1 DR; on Task 2 Nominal heavy baselines hold a 5–8 pp edge over FP64 DNA (`79–82% vs 74%`, while W8A32 DNA attains `79%`), and Task 2 Severe DR shows no statistically significant difference (`61–62%`, McNemar $p=1.00$).
-* **Unified 5-Seed Ablations & Scaffold Controls:** Zero/Constant outputs score **0%/0%** on both tasks; Static Linear-152 reaches **99%/87%** (T1, 5-seed mean `55.0±50.8%`) and **68%/67%** (T2, `32.0±32.7%`). Under identical 3,240-rollout budgets, Single-$\tau$ DNA (`35.4±34.3%` T2) and Standard CTRNN (`31.2%` T1 / `35.2%` T2) also converge reliably.
-* **Realistic Sim-to-Real Physics Boundary:** Under combined realistic $\mu_{\text{eff}}=0.8$, $\pm 1.5\text{ N}\cdot\text{m}$ finger torque cap, and $\zeta=0.80$ contact damping, zero-shot accuracy drops to **49% T1 / 40% T2** for DNA (**48%/49%** MLP-256, **47%/61%** LSTM-128).
-
-### 2. Dense Clutter ($K \in \{2,4,6,8,10\}$) — Retry-Only Control vs. Bin-C Staging
-Single-shot extraction collapses uniformly across all models (`67–73%` at $K=2$ down to `3–5%` at $K=10$). Adding an explicit **Retry-Only Control** (up to 4 direct picks, zero clearing) shows that multi-pass retrying drives most primary recovery (`K=6: 56%`, `K=8: 34%`, `K=10: 22%`) while preserving higher **strict zero-spillage Red containment** (`42% vs. 16%` at $K=6$, $p=0.0010$; `18% vs. 4%` at $K=8$, $p=0.0391$) than repeated Bin-C clearing passes (`2-Gene DNA`: `46%/16%` at $K=6$, `36%/4%` at $K=8$; `LSTM 2-Skill`: `44%/18%`, `34%/12%`).
-
-### 3. Host-Side ISO C99 & Official ARM Cortex-M4F / Cortex-M7 Cross-Compilation
-- **Host-Side C99 Verification (Desktop Intel Core i5-14500, `gcc -std=c99 -O2 -Wall -Wextra -Werror`):** All 3 motor genes (`Catch`, `Sort-B`, `Clear-C`) execute in **0.321–0.323 µs** (FP32) and **0.391–0.398 µs** (W8A32) with `1.0e-7` FP32 MAE and `0.0040–0.0055` W8A32 MAE.
-- **ARM Cortex-M4F & Cortex-M7 Linked ELF (`arm-none-eabi-gcc 13.3.1`, incl. `libm` `tanhf`):**
-  - **DNA W8A32:** **4,012 B Flash** (3.9 KB) / **1,104 B SRAM** (10-skill shared-code library: **11.9 KB**)
-  - **MLP-256 W8A32:** **77,116 B Flash** (75.3 KB) / **3,152 B SRAM** (10-skill library: **728.1 KB**, exceeding 512 KB STM32F407 Flash)
-  - *Physical STM32 DWT cycle timing is pending physical MCU hardware access (ready-to-flash DWT benchmark in [`edge_c/stm32_dwt_benchmark.c`](./edge_c/stm32_dwt_benchmark.c)).*
+> **Log-key provenance note:** `DNA` / `full_dna` identifiers in archived checkpoint filenames, C99 symbol names, and raw JSON logs refer to the **`Dual-τ`** controller in the paper.
 
 ---
 
-## Quick Start & Benchmark Reproduction
+## 1. Interactive 3D WebAssembly Simulator
 
-### 1. Run Interactive 3D Web Simulator
-```bash
-git clone https://github.com/marAI-city/Digital-DNA-On-Device-Robotic-Arm-Simulator.git
-cd Digital-DNA-On-Device-Robotic-Arm-Simulator/web
-npm install
-npm run dev
-```
-Open **`http://localhost:5173/`** in Chrome/Edge. Full setup instructions are in [HOW_TO_RUN.md](./HOW_TO_RUN.md).
+Run the live 500 Hz 21-DoF MuJoCo WebAssembly testbed directly in any desktop browser (no installation required):
 
-### 2. Reproduce Full Benchmark & Firmware Audits
+- **Live Web Demo**: https://marai-city.github.io/Digital-DNA-On-Device-Robotic-Arm-Simulator/
+- **Note on heavy baselines in the browser**: Compact kilobyte-scale policies, tuned FSMs, and JS-exported heavy MLP-256 / LSTM-128 execute directly in the browser via WebAssembly. PyTorch-backed generative baselines (`ACT Transformer 3.12M` and `1D-UNet Diffusion 1.74M`) require running the local Vite dev server (`npm run dev` inside `web/`) with Python + PyTorch available (set `HEAVY_POLICY_PYTHON` or `PYTHON_BIN` if using a virtual environment).
+
+---
+
+## 2. Headline Verified Results (`n = 10` Seeds × 6 Architectures × 2 Tasks = 120 Runs; `n = 500` Fresh Unseen Tests)
+
+Every number below is audited directly against raw JSON logs under `presets/training_checkpoints/matched_stage2/`.
+
+### 2.1 Matched 10-Seed Comparison (5,520 Rollouts/Run, Strictly Disjoint Validation Selection)
+
+| Architecture (W8A32 Struct) | T1 Mean ± SD (Conv.) | T1 $V_{\text{val}}$ (N/DR) | T2 Mean ± SD (Conv.) | T2 $V_{\text{val}}$ (N/DR) | ARM M4F ELF (1 / 10 Skills) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Zero / Constant Scaffold (0 B) | 0.0 / 0.0% | 0.0 / 0.0% | 0.0 / 0.0% | 0.0 / 0.0% | — |
+| Classical FSM (Validation-Tuned) | — | 0.0 / 0.0% | — | 36.4 / 7.8% | — |
+| **Static Linear-152 (180 B)** | **55.5 ± 48.1%** (6/10) | 90.6 / 90.0% | 51.6 ± 27.7% (7/10) | 74.8 / 53.4% | **2.69 / 4.27 KiB** |
+| **Matched CTRNN (844 B)** | 52.0 ± 45.1% (6/10) | 93.4 / 73.2% | 49.4 ± 20.7% (5/10) | 59.0 / 66.0% | **3.62 / 11.04 KiB** |
+| **Single-$\tau$ (912 B)** | 26.4 ± 43.0% (3/10) | **95.4 / 93.8%** | 49.5 ± 25.4% (5/10) | 81.4 / **78.2%** (44.4 J) | **3.89 / 11.91 KiB** |
+| **Dual-$\tau$ (912 B)** | 26.2 ± 42.3% (3/10) | 93.2 / 90.8% | 49.1 ± 23.3% (4/10) | 76.0 / 73.4% | **3.89 / 11.91 KiB** |
+| **Dual-$\tau$ without $L_2$ (912 B)** | 25.5 ± 41.3% (3/10) | 90.0 / 77.0% | **66.4 ± 18.6%** (9/10) | **82.2** / 69.6% | **3.89 / 11.91 KiB** |
+| **Compact MLP (1,436 B)** | 44.4 ± 47.0% (5/10) | 94.2 / 89.2% | 32.2 ± 17.6% (2/10) | 54.4 / 80.8% | **4.13 / 16.75 KiB** |
+| Heavy MLP-256 (72.7K, INT8 72.5 KiB) | — | DT: 84.0/81.4% · ST: 95.4/94.0% | — | DT: 77.4/60.2% · ST: 82.8/78.6% | **75.29 / 728.07 KiB** |
+
+- **Exact 10-vs-10 permutation tests** ($\binom{20}{10} = 184{,}756$ partitions across 60 unordered pairs): `1/60` pairs reaches Holm-adjusted significance (`Dual-τ without L_2` vs. `Compact MLP` on Task 2 Nominal, `+34.2 pp`, `p_exact = 0.000942`, `p_holm15 = 0.0141`); all other `59/60` pairs remain non-significant (`p_exact >= 0.0615`).
+- **Controlled imitation-teacher ablation (`Dual-τ` vs. `Single-τ` teacher)**: Retraining `MLP-256`, `LSTM-128`, `ACT (3.12M)`, and `1D-UNet Diffusion (1.74M)` on `Single-τ` demonstrations (`s606` T1 / `s202` T2) instead of `Dual-τ` (`s101` T1 / `s202` T2) lifts catching by `+11.4` to `+30.6 pp` (`95.4–97.0%` Nom, `92.4–96.8%` DR), eliminates the `-17.2 pp` 14 ms CPU diffusion latency drop (`96.2% → 96.6%`), and lifts `60–100 ms` visual dropout retention from `62–65%` to `96.0–96.4%`.
+- **W8A32 post-training quantisation (`n = 10` seeds × 4 families = 80 runs)**: 10-seed mean shifts remain within `[-0.80, +0.82] pp` across all four quantised families.
+- **Host C99 & ARM Cortex-M4F/M7 audit**: Zero-dependency ISO C99 executes in `0.39 µs/step` on desktop Intel Core i5-14500 (host timing must not be equated with physical MCU latency). Physical STM32 DWT cycle-counter benchmarking (`edge_c/stm32_dwt_benchmark.c`) remains pending hardware board access.
+
+---
+
+## 3. Repository Structure
+
+- `web/src/` — 500 Hz MuJoCo WebAssembly engine, 21-DoF UR5e + five-finger hand MJCF builder, shared 18D observation encoder & 21-DoF operational-space impedance/synergy decoder, and React/Three.js interactive viewer.
+- `web/scripts/` — Reproducible training, evaluation, ARM compilation, and statistical verification scripts:
+  - `bench_common_trainer.ts` & `matched_stage2_train.ts` — Identical two-stage SPG-NES trainers with runtime disjoint seed-partition guards (`assertDisjointSeedPartitions`).
+  - `run_task8_10seed_pipeline.mjs` — Resumable 10-seed Stage-1 → Stage-2 → `n=500` evaluation pipeline.
+  - `matched_stage2_eval.ts` & `task8_10seed_stress_and_dropout.ts` — Fresh `n=500` held-out test, realistic physics (`n=200`), latency FIFO/ZOH (`n=200`), 5-tier OOD, dense clutter (`K=2..10`), and visual frame-dropout evaluators.
+  - `task8_collect_single_tau_demos.ts`, `task8_train_single_tau_heavy.py`, `task8_eval_single_tau_heavy.ts` — Controlled `Single-τ` teacher imitation suite.
+  - `task8_dropout_nol2_and_linear_diag.ts` — `Dual-τ without L_2` dropout and `Linear-152` per-step trajectory failure-mode diagnostic.
+  - `task8_arm_compile_all.py` — Official `arm-none-eabi-gcc 13.3.1` Cortex-M4F/M7 linked ELF size benchmark across all five policy families.
+  - `task8_10seed_stats_and_perm.py` & `task8_master_report.py` — Exact 184,756-partition 10-vs-10 permutation tests, Tango (1998) paired score non-inferiority tests, and exact paired McNemar audits.
+- `edge_c/` — Zero-dependency ISO C99 kernels, `stm32_dwt_benchmark.c`, `stm32_compact_elf_benchmark.c`, and `BUILD_STM32.md`.
+- `presets/training_checkpoints/matched_stage2/` — All 120 frozen Stage-2 checkpoints, 120 `eval500` shards, stress/dropout/teacher/ARM JSON logs, and `PROTOCOL.md`.
+
+---
+
+## 4. Reproducing Results Locally
+
+### 4.1 Prerequisites
+- Node.js `>= 20` and npm
+- Python `>= 3.10` with `numpy` (plus `torch` with CUDA/CPU for heavy baseline training/inference)
+- Optional: GNU Arm Embedded Toolchain (`arm-none-eabi-gcc 13.3.1`) for Cortex-M4F/M7 cross-compilation
+
 ```bash
 cd web
-node scripts/run_bench_unified_pool.mjs              # 72-run unified 5-seed architectural & ablation benchmark
-npx tsx scripts/bench_fsm_tuning.ts                  # FSM failure diagnosis & V_val-only threshold tuning
-npx tsx scripts/bench_stage2_refine.ts baseball      # Stage-2 V_val-only DR refinement (Task 1 & Task 2)
-npx tsx scripts/bench_stage2_refine.ts bin_sorting
-npx tsx scripts/bench_export_c99.ts                  # Export 3-gene ISO C99 header + 500 Hz traces
-python scripts/bench_verify_c99.py                   # Host-side ISO C99 verification (GCC)
-bash scripts/bench_arm_compile.sh                    # ARM Cortex-M4F/M7 cross-compilation (arm-none-eabi-gcc)
-npx tsx scripts/bench_full_eval.ts --part=all        # Held-out n=100 Pareto, 5-tier, Physics, Clutter & Retry-Only
-python scripts/bench_run_stats.py                    # Sample SD (N-1), Wilson CI, 5pp Non-Inferiority, Holm-Bonferroni
+npm install
+```
+
+### 4.2 Run the Interactive 3D Web Simulator
+```bash
+cd web
+npm run dev
+# Open http://localhost:5173 in your browser
+```
+
+### 4.3 Re-Verify Statistical & Permutation Audits from Archived Raw JSON Logs (~5 seconds)
+```bash
+python web/scripts/task8_10seed_stats_and_perm.py
+python web/scripts/task8_master_report.py
+```
+
+### 4.4 Re-Run Host C99 & ARM Cortex-M4F/M7 Cross-Compilation Audits
+```bash
+python edge_c/verify_c99_equivalence.py
+python web/scripts/task8_arm_compile_all.py
+```
+
+### 4.5 Re-Train & Evaluate from Scratch (Resumable)
+```bash
+cd web
+node scripts/run_task8_10seed_pipeline.mjs --workers=12
+npx tsx scripts/task8_dropout_nol2_and_linear_diag.ts
+npx tsx scripts/task8_collect_single_tau_demos.ts
+python scripts/task8_train_single_tau_heavy.py
+npx tsx scripts/task8_eval_single_tau_heavy.ts
 ```
 
 ---
 
-## Repository Structure & License
-- `web/` — 500 Hz MuJoCo WASM + Three.js 3D simulator, baseline policies, Vitest physics tests, and benchmark scripts.
-- `edge_c/` — Zero-dependency ISO C99 firmware headers, STM32 DWT benchmark (`stm32_dwt_benchmark.c`), and `BUILD_STM32.md`.
-- `presets/training_checkpoints/benchmark_suite/` — Validation-selected Digital DNA genomes, raw JSON benchmark logs, C99 header, and statistical audit outputs.
-- Released under the **[MIT License](./LICENSE)**.
+## 5. License
+
+This project is released under the [MIT License](LICENSE).

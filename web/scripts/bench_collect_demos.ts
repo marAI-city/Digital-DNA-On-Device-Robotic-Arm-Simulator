@@ -2,9 +2,9 @@
  * JCDE Digital DNA Benchmark Suite — Disjoint Teacher Demo & Multi-Tier / Clutter DAgger Collector
  *
  * Uses the new V_val-selected Digital DNA Benchmark Suite Digital DNA teachers:
- *   - benchmark_suite/dna_baseball_r1_val_selected.json      -> seeds 31001..31750 (400 nominal + 350 multi-tier/DR)
- *   - benchmark_suite/dna_bin_sorting_r1_val_selected.json   -> seeds 32001..32450 (450 sorting trajectories incl. noise/DR)
- *   - benchmark_suite/dna_clear_red_binC_r1_val_selected.json -> seeds 33001..33400 (400 K=4/6/8 Bin-C clearing trajectories)
+ *   - benchmark_suite/dna_baseball_final_val_selected.json      -> seeds 31001..31750 (400 nominal + 350 multi-tier/DR)
+ *   - benchmark_suite/dna_bin_sorting_final_val_selected.json   -> seeds 32001..32450 (450 sorting trajectories incl. noise/DR)
+ *   - benchmark_suite/dna_clear_red_binC_final_val_selected.json -> seeds 33001..33400 (400 K=4/6/8 Bin-C clearing trajectories)
  *
  * ZERO overlap with Train (16001..29999), V_val (41001..43020), or Fresh Test (50001..65100)!
  */
@@ -83,9 +83,9 @@ async function main() {
   const bSc = new BaseballCatchScenario();
   const binSc = new BinPickAndPlaceScenario();
 
-  const dnaT1: DigitalDnaGenome = JSON.parse(fs.readFileSync(path.join(REV_DIR, 'dna_baseball_r1_val_selected.json'), 'utf-8'));
-  const dnaT2: DigitalDnaGenome = JSON.parse(fs.readFileSync(path.join(REV_DIR, 'dna_bin_sorting_r1_val_selected.json'), 'utf-8'));
-  const dnaClr: DigitalDnaGenome = JSON.parse(fs.readFileSync(path.join(REV_DIR, 'dna_clear_red_binC_r1_val_selected.json'), 'utf-8'));
+  const dnaT1: DigitalDnaGenome = JSON.parse(fs.readFileSync(path.join(REV_DIR, 'dna_baseball_final_val_selected.json'), 'utf-8'));
+  const dnaT2: DigitalDnaGenome = JSON.parse(fs.readFileSync(path.join(REV_DIR, 'dna_bin_sorting_final_val_selected.json'), 'utf-8'));
+  const dnaClr: DigitalDnaGenome = JSON.parse(fs.readFileSync(path.join(REV_DIR, 'dna_clear_red_binC_final_val_selected.json'), 'utf-8'));
 
   // 1. Task 1 Baseball (seeds 31001..31750: 400 nominal/DR + 350 multi-tier speeds/noise)
   {

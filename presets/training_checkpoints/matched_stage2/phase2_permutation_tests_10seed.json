@@ -1,0 +1,611 @@
+{
+  "n_seeds_per_group": 10,
+  "n_partitions": 184756,
+  "min_possible_p": 1.083e-05,
+  "tests": {
+    "baseball": {
+      "nom": [
+        {
+          "pair": "linear_152 vs compact_mlp",
+          "a1": "linear_152",
+          "a2": "compact_mlp",
+          "diff_pp": 11.14,
+          "count_ge": 92272,
+          "p_exact": 0.499426,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "linear_152 vs ctrnn",
+          "a1": "linear_152",
+          "a2": "ctrnn",
+          "diff_pp": 3.48,
+          "count_ge": 133376,
+          "p_exact": 0.721903,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "linear_152 vs full_dna",
+          "a1": "linear_152",
+          "a2": "full_dna",
+          "diff_pp": 29.28,
+          "count_ge": 22132,
+          "p_exact": 0.11979,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "linear_152 vs no_l2",
+          "a1": "linear_152",
+          "a2": "no_l2",
+          "diff_pp": 30.0,
+          "count_ge": 18172,
+          "p_exact": 0.098357,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "linear_152 vs single_tau",
+          "a1": "linear_152",
+          "a2": "single_tau",
+          "diff_pp": 29.08,
+          "count_ge": 26092,
+          "p_exact": 0.141224,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "compact_mlp vs ctrnn",
+          "a1": "compact_mlp",
+          "a2": "ctrnn",
+          "diff_pp": -7.66,
+          "count_ge": 146872,
+          "p_exact": 0.794951,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "compact_mlp vs full_dna",
+          "a1": "compact_mlp",
+          "a2": "full_dna",
+          "diff_pp": 18.14,
+          "count_ge": 67804,
+          "p_exact": 0.366992,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "compact_mlp vs no_l2",
+          "a1": "compact_mlp",
+          "a2": "no_l2",
+          "diff_pp": 18.86,
+          "count_ge": 48796,
+          "p_exact": 0.264111,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "compact_mlp vs single_tau",
+          "a1": "compact_mlp",
+          "a2": "single_tau",
+          "diff_pp": 17.94,
+          "count_ge": 83644,
+          "p_exact": 0.452727,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "ctrnn vs full_dna",
+          "a1": "ctrnn",
+          "a2": "full_dna",
+          "diff_pp": 25.8,
+          "count_ge": 40912,
+          "p_exact": 0.221438,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "ctrnn vs no_l2",
+          "a1": "ctrnn",
+          "a2": "no_l2",
+          "diff_pp": 26.52,
+          "count_ge": 33172,
+          "p_exact": 0.179545,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "ctrnn vs single_tau",
+          "a1": "ctrnn",
+          "a2": "single_tau",
+          "diff_pp": 25.6,
+          "count_ge": 45052,
+          "p_exact": 0.243846,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "full_dna vs no_l2",
+          "a1": "full_dna",
+          "a2": "no_l2",
+          "diff_pp": 0.72,
+          "count_ge": 164164,
+          "p_exact": 0.888545,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "full_dna vs single_tau",
+          "a1": "full_dna",
+          "a2": "single_tau",
+          "diff_pp": -0.2,
+          "count_ge": 184756,
+          "p_exact": 1.0,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "no_l2 vs single_tau",
+          "a1": "no_l2",
+          "a2": "single_tau",
+          "diff_pp": -0.92,
+          "count_ge": 157300,
+          "p_exact": 0.851393,
+          "p_holm15": 1.0
+        }
+      ],
+      "dr": [
+        {
+          "pair": "linear_152 vs compact_mlp",
+          "a1": "linear_152",
+          "a2": "compact_mlp",
+          "diff_pp": 10.22,
+          "count_ge": 92272,
+          "p_exact": 0.499426,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "linear_152 vs ctrnn",
+          "a1": "linear_152",
+          "a2": "ctrnn",
+          "diff_pp": 3.36,
+          "count_ge": 135756,
+          "p_exact": 0.734785,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "linear_152 vs full_dna",
+          "a1": "linear_152",
+          "a2": "full_dna",
+          "diff_pp": 27.06,
+          "count_ge": 26092,
+          "p_exact": 0.141224,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "linear_152 vs no_l2",
+          "a1": "linear_152",
+          "a2": "no_l2",
+          "diff_pp": 31.12,
+          "count_ge": 14872,
+          "p_exact": 0.080495,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "linear_152 vs single_tau",
+          "a1": "linear_152",
+          "a2": "single_tau",
+          "diff_pp": 27.18,
+          "count_ge": 32032,
+          "p_exact": 0.173375,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "compact_mlp vs ctrnn",
+          "a1": "compact_mlp",
+          "a2": "ctrnn",
+          "diff_pp": -6.86,
+          "count_ge": 151492,
+          "p_exact": 0.819957,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "compact_mlp vs full_dna",
+          "a1": "compact_mlp",
+          "a2": "full_dna",
+          "diff_pp": 16.84,
+          "count_ge": 74140,
+          "p_exact": 0.401286,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "compact_mlp vs no_l2",
+          "a1": "compact_mlp",
+          "a2": "no_l2",
+          "diff_pp": 20.9,
+          "count_ge": 34540,
+          "p_exact": 0.186949,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "compact_mlp vs single_tau",
+          "a1": "compact_mlp",
+          "a2": "single_tau",
+          "diff_pp": 16.96,
+          "count_ge": 70972,
+          "p_exact": 0.384139,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "ctrnn vs full_dna",
+          "a1": "ctrnn",
+          "a2": "full_dna",
+          "diff_pp": 23.7,
+          "count_ge": 47212,
+          "p_exact": 0.255537,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "ctrnn vs no_l2",
+          "a1": "ctrnn",
+          "a2": "no_l2",
+          "diff_pp": 27.76,
+          "count_ge": 20152,
+          "p_exact": 0.109074,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "ctrnn vs single_tau",
+          "a1": "ctrnn",
+          "a2": "single_tau",
+          "diff_pp": 23.82,
+          "count_ge": 44572,
+          "p_exact": 0.241248,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "full_dna vs no_l2",
+          "a1": "full_dna",
+          "a2": "no_l2",
+          "diff_pp": 4.06,
+          "count_ge": 129844,
+          "p_exact": 0.702786,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "full_dna vs single_tau",
+          "a1": "full_dna",
+          "a2": "single_tau",
+          "diff_pp": 0.12,
+          "count_ge": 184756,
+          "p_exact": 1.0,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "no_l2 vs single_tau",
+          "a1": "no_l2",
+          "a2": "single_tau",
+          "diff_pp": -3.94,
+          "count_ge": 150436,
+          "p_exact": 0.814241,
+          "p_holm15": 1.0
+        }
+      ]
+    },
+    "bin_sorting": {
+      "nom": [
+        {
+          "pair": "linear_152 vs compact_mlp",
+          "a1": "linear_152",
+          "a2": "compact_mlp",
+          "diff_pp": 19.44,
+          "count_ge": 14622,
+          "p_exact": 0.079142,
+          "p_holm15": 0.949707
+        },
+        {
+          "pair": "linear_152 vs ctrnn",
+          "a1": "linear_152",
+          "a2": "ctrnn",
+          "diff_pp": 2.2,
+          "count_ge": 158592,
+          "p_exact": 0.858386,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "linear_152 vs full_dna",
+          "a1": "linear_152",
+          "a2": "full_dna",
+          "diff_pp": 2.5,
+          "count_ge": 154026,
+          "p_exact": 0.833673,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "linear_152 vs no_l2",
+          "a1": "linear_152",
+          "a2": "no_l2",
+          "diff_pp": -14.76,
+          "count_ge": 34764,
+          "p_exact": 0.188162,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "linear_152 vs single_tau",
+          "a1": "linear_152",
+          "a2": "single_tau",
+          "diff_pp": 2.06,
+          "count_ge": 159834,
+          "p_exact": 0.865109,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "compact_mlp vs ctrnn",
+          "a1": "compact_mlp",
+          "a2": "ctrnn",
+          "diff_pp": -17.24,
+          "count_ge": 11360,
+          "p_exact": 0.061487,
+          "p_holm15": 0.860811
+        },
+        {
+          "pair": "compact_mlp vs full_dna",
+          "a1": "compact_mlp",
+          "a2": "full_dna",
+          "diff_pp": -16.94,
+          "count_ge": 15478,
+          "p_exact": 0.083775,
+          "p_holm15": 0.949707
+        },
+        {
+          "pair": "compact_mlp vs no_l2",
+          "a1": "compact_mlp",
+          "a2": "no_l2",
+          "diff_pp": -34.2,
+          "count_ge": 174,
+          "p_exact": 0.000942,
+          "p_holm15": 0.014127
+        },
+        {
+          "pair": "compact_mlp vs single_tau",
+          "a1": "compact_mlp",
+          "a2": "single_tau",
+          "diff_pp": -17.38,
+          "count_ge": 17224,
+          "p_exact": 0.093226,
+          "p_holm15": 0.949707
+        },
+        {
+          "pair": "ctrnn vs full_dna",
+          "a1": "ctrnn",
+          "a2": "full_dna",
+          "diff_pp": 0.3,
+          "count_ge": 180522,
+          "p_exact": 0.977083,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "ctrnn vs no_l2",
+          "a1": "ctrnn",
+          "a2": "no_l2",
+          "diff_pp": -16.96,
+          "count_ge": 12494,
+          "p_exact": 0.067624,
+          "p_holm15": 0.879116
+        },
+        {
+          "pair": "ctrnn vs single_tau",
+          "a1": "ctrnn",
+          "a2": "single_tau",
+          "diff_pp": -0.14,
+          "count_ge": 183098,
+          "p_exact": 0.991026,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "full_dna vs no_l2",
+          "a1": "full_dna",
+          "a2": "no_l2",
+          "diff_pp": -17.26,
+          "count_ge": 15462,
+          "p_exact": 0.083689,
+          "p_holm15": 0.949707
+        },
+        {
+          "pair": "full_dna vs single_tau",
+          "a1": "full_dna",
+          "a2": "single_tau",
+          "diff_pp": -0.44,
+          "count_ge": 179102,
+          "p_exact": 0.969397,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "no_l2 vs single_tau",
+          "a1": "no_l2",
+          "a2": "single_tau",
+          "diff_pp": 16.82,
+          "count_ge": 20196,
+          "p_exact": 0.109312,
+          "p_holm15": 0.949707
+        }
+      ],
+      "dr": [
+        {
+          "pair": "linear_152 vs compact_mlp",
+          "a1": "linear_152",
+          "a2": "compact_mlp",
+          "diff_pp": 10.9,
+          "count_ge": 67150,
+          "p_exact": 0.363452,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "linear_152 vs ctrnn",
+          "a1": "linear_152",
+          "a2": "ctrnn",
+          "diff_pp": 7.4,
+          "count_ge": 91870,
+          "p_exact": 0.49725,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "linear_152 vs full_dna",
+          "a1": "linear_152",
+          "a2": "full_dna",
+          "diff_pp": 5.46,
+          "count_ge": 113902,
+          "p_exact": 0.6165,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "linear_152 vs no_l2",
+          "a1": "linear_152",
+          "a2": "no_l2",
+          "diff_pp": -8.38,
+          "count_ge": 80142,
+          "p_exact": 0.433772,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "linear_152 vs single_tau",
+          "a1": "linear_152",
+          "a2": "single_tau",
+          "diff_pp": 0.86,
+          "count_ge": 173432,
+          "p_exact": 0.938708,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "compact_mlp vs ctrnn",
+          "a1": "compact_mlp",
+          "a2": "ctrnn",
+          "diff_pp": -3.5,
+          "count_ge": 135996,
+          "p_exact": 0.736084,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "compact_mlp vs full_dna",
+          "a1": "compact_mlp",
+          "a2": "full_dna",
+          "diff_pp": -5.44,
+          "count_ge": 111126,
+          "p_exact": 0.601474,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "compact_mlp vs no_l2",
+          "a1": "compact_mlp",
+          "a2": "no_l2",
+          "diff_pp": -19.28,
+          "count_ge": 12912,
+          "p_exact": 0.069887,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "compact_mlp vs single_tau",
+          "a1": "compact_mlp",
+          "a2": "single_tau",
+          "diff_pp": -10.04,
+          "count_ge": 63684,
+          "p_exact": 0.344692,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "ctrnn vs full_dna",
+          "a1": "ctrnn",
+          "a2": "full_dna",
+          "diff_pp": -1.94,
+          "count_ge": 153968,
+          "p_exact": 0.833359,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "ctrnn vs no_l2",
+          "a1": "ctrnn",
+          "a2": "no_l2",
+          "diff_pp": -15.78,
+          "count_ge": 16010,
+          "p_exact": 0.086655,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "ctrnn vs single_tau",
+          "a1": "ctrnn",
+          "a2": "single_tau",
+          "diff_pp": -6.54,
+          "count_ge": 89672,
+          "p_exact": 0.485354,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "full_dna vs no_l2",
+          "a1": "full_dna",
+          "a2": "no_l2",
+          "diff_pp": -13.84,
+          "count_ge": 24192,
+          "p_exact": 0.13094,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "full_dna vs single_tau",
+          "a1": "full_dna",
+          "a2": "single_tau",
+          "diff_pp": -4.6,
+          "count_ge": 115312,
+          "p_exact": 0.624131,
+          "p_holm15": 1.0
+        },
+        {
+          "pair": "no_l2 vs single_tau",
+          "a1": "no_l2",
+          "a2": "single_tau",
+          "diff_pp": 9.24,
+          "count_ge": 57440,
+          "p_exact": 0.310897,
+          "p_holm15": 1.0
+        }
+      ]
+    }
+  },
+  "summary": {
+    "total_tests": 60,
+    "n_p_lt_005_unadjusted": 1,
+    "n_p_lt_005_holm15": 1,
+    "top5_smallest_p": [
+      {
+        "task": "bin_sorting",
+        "regime": "nom",
+        "pair": "compact_mlp vs no_l2",
+        "diff_pp": -34.2,
+        "p_exact": 0.000942,
+        "p_holm15": 0.014127,
+        "count_ge": 174
+      },
+      {
+        "task": "bin_sorting",
+        "regime": "nom",
+        "pair": "compact_mlp vs ctrnn",
+        "diff_pp": -17.24,
+        "p_exact": 0.061487,
+        "p_holm15": 0.860811,
+        "count_ge": 11360
+      },
+      {
+        "task": "bin_sorting",
+        "regime": "nom",
+        "pair": "ctrnn vs no_l2",
+        "diff_pp": -16.96,
+        "p_exact": 0.067624,
+        "p_holm15": 0.879116,
+        "count_ge": 12494
+      },
+      {
+        "task": "bin_sorting",
+        "regime": "dr",
+        "pair": "compact_mlp vs no_l2",
+        "diff_pp": -19.28,
+        "p_exact": 0.069887,
+        "p_holm15": 1.0,
+        "count_ge": 12912
+      },
+      {
+        "task": "bin_sorting",
+        "regime": "nom",
+        "pair": "linear_152 vs compact_mlp",
+        "diff_pp": 19.44,
+        "p_exact": 0.079142,
+        "p_holm15": 0.949707,
+        "count_ge": 14622
+      }
+    ]
+  }
+}

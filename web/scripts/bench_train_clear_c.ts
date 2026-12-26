@@ -2,7 +2,7 @@
  * JCDE Digital DNA Benchmark Suite — Clean V_val-Selected Multi-Seed Clear-C Skill Gene Trainer
  *
  * Trains dedicated 728-active-param (912 B W8A32) `clear_red_to_bin_C` gene starting from
- * the new V_val-selected `benchmark_suite/dna_bin_sorting_r1_val_selected.json` (with dyT sign flip),
+ * the new V_val-selected `benchmark_suite/dna_bin_sorting_final_val_selected.json` (with dyT sign flip),
  * selecting checkpoints strictly on disjoint V_val_clear (43001..43020).
  * Never touches fresh clutter test seeds (65001..65100)!
  */
@@ -201,7 +201,7 @@ async function main() {
     const runs = files.map((f) => JSON.parse(fs.readFileSync(path.join(SHARD_DIR, f), 'utf-8')));
     runs.sort((a, b) => (b.valOk20 - a.valOk20) || (b.valScore - a.valScore));
     const winner = runs[0];
-    fs.writeFileSync(path.join(REV_DIR, 'dna_clear_red_binC_r1_val_selected.json'), JSON.stringify(winner.genome, null, 2));
+    fs.writeFileSync(path.join(REV_DIR, 'dna_clear_red_binC_final_val_selected.json'), JSON.stringify(winner.genome, null, 2));
     fs.writeFileSync(path.join(REV_DIR, 'clear_c_3seed_summary.json'), JSON.stringify({
       gitCommit: GIT_HASH,
       generatedAt: new Date().toISOString(),
@@ -213,7 +213,7 @@ async function main() {
     process.exit(0);
   }
 
-  const basePath = path.join(REV_DIR, 'dna_bin_sorting_r1_val_selected.json');
+  const basePath = path.join(REV_DIR, 'dna_bin_sorting_final_val_selected.json');
   const baseG: DigitalDnaGenome = JSON.parse(fs.readFileSync(basePath, 'utf-8'));
   // Invert lateral dyT input weight sign so warm-start naturally heads toward -Y Auxiliary Bin C!
   const warmG: DigitalDnaGenome = JSON.parse(JSON.stringify(baseG));

@@ -31,7 +31,7 @@ for (const task of TASKS) {
 }
 
 const pending = jobs.filter((j) => !fs.existsSync(j.outFile));
-console.log(`=== REVISION R1 P0-2 + P1-1 POOL: ${jobs.length} total shards (${pending.length} pending, ${MAX_WORKERS} workers) ===`);
+console.log(`=== UNIFIED COMPACT BENCHMARK POOL: ${jobs.length} total shards (${pending.length} pending, ${MAX_WORKERS} workers) ===`);
 
 let nextIdx = 0, doneCount = jobs.length - pending.length;
 const tStart = Date.now();
@@ -163,7 +163,7 @@ for (const task of TASKS) {
     // Export V_val-selected Full DNA genome into benchmark_suite/ (never overwriting legacy presets/)
     if (arch === 'full_dna' && valWinner.genome) {
       fs.writeFileSync(
-        path.join(REV_DIR, `dna_${task}_r1_val_selected.json`),
+        path.join(REV_DIR, `dna_${task}_final_val_selected.json`),
         JSON.stringify(valWinner.genome, null, 2)
       );
     }

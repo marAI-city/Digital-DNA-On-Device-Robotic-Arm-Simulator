@@ -37,8 +37,8 @@ import type { AgentObservation, DigitalDnaGenome, DisturbanceParams } from '../s
 const ROOT = path.resolve(process.cwd(), '..');
 const REV_DIR = path.join(ROOT, 'presets', 'training_checkpoints', 'benchmark_suite');
 const MODEL_DIR = path.join(REV_DIR, 'heavy_models');
-const PY_EXE = String.raw`C:\Users\ahlee\.gemini\antigravity-cli\brain\db925981-356b-49c6-bab2-6a5d13a2ae64\scratch\pt_venv\Scripts\python.exe`;
-const SERVER_PY = path.join(ROOT, 'web', 'scripts', 'benchmark_suite_heavy_server.py');
+const PY_EXE = process.env.PYTHON_BIN || 'python';
+const SERVER_PY = path.join(ROOT, 'web', 'scripts', 'bench_heavy_server.py');
 
 let GIT_HASH = 'unknown';
 try { GIT_HASH = execSync('git rev-parse --short HEAD', { cwd: ROOT, encoding: 'utf-8' }).trim(); } catch {}
@@ -600,9 +600,9 @@ async function main() {
   const partArg = (process.argv.find((a) => a.startsWith('--part='))?.split('=')[1] ?? 'all').toUpperCase();
   const runPart = (p: string) => partArg === 'ALL' || partArg.includes(p);
 
-  const gT1: DigitalDnaGenome = JSON.parse(fs.readFileSync(path.join(REV_DIR, 'dna_baseball_r1_val_selected.json'), 'utf-8'));
-  const gT2: DigitalDnaGenome = JSON.parse(fs.readFileSync(path.join(REV_DIR, 'dna_bin_sorting_r1_val_selected.json'), 'utf-8'));
-  const gClear: DigitalDnaGenome = JSON.parse(fs.readFileSync(path.join(REV_DIR, 'dna_clear_red_binC_r1_val_selected.json'), 'utf-8'));
+  const gT1: DigitalDnaGenome = JSON.parse(fs.readFileSync(path.join(REV_DIR, 'dna_baseball_final_val_selected.json'), 'utf-8'));
+  const gT2: DigitalDnaGenome = JSON.parse(fs.readFileSync(path.join(REV_DIR, 'dna_bin_sorting_final_val_selected.json'), 'utf-8'));
+  const gClear: DigitalDnaGenome = JSON.parse(fs.readFileSync(path.join(REV_DIR, 'dna_clear_red_binC_final_val_selected.json'), 'utf-8'));
   const fsmMeta = JSON.parse(fs.readFileSync(path.join(REV_DIR, 'p1_2_fsm_diagnosis_and_tuning.json'), 'utf-8'));
 
   const engine = new MujocoEngine();
@@ -800,7 +800,7 @@ async function main() {
   }
 
   br.close();
-  console.log('\n=== REVISION R1 EVALUATION COMPLETE ===');
+  console.log('\n=== BENCHMARK EVALUATION COMPLETE ===');
   process.exit(0);
 }
 

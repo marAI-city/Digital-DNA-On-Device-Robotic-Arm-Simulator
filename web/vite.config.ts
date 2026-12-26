@@ -7,7 +7,7 @@ import { defineConfig, type Plugin } from 'vite';
 function findPythonExecutable(): string {
   const candidates = [
     process.env.HEAVY_POLICY_PYTHON,
-    'C:\\Users\\ahlee\\.gemini\\antigravity-cli\\brain\\db925981-356b-49c6-bab2-6a5d13a2ae64\\scratch\\pt_venv\\Scripts\\python.exe',
+    process.env.PYTHON_BIN,
     'python'
   ].filter(Boolean) as string[];
   for (const c of candidates) {

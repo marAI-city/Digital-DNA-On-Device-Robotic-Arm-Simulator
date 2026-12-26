@@ -22,8 +22,8 @@ import type { AgentObservation, DigitalDnaGenome } from '../src/types';
 const ROOT = path.resolve(process.cwd(), '..');
 const PARETO_DIR = path.join(ROOT, 'presets', 'training_checkpoints', 'heavy_pareto');
 const MODEL_DIR = path.join(PARETO_DIR, 'models');
-const PY_EXE = String.raw`C:\Users\ahlee\.gemini\antigravity-cli\brain\db925981-356b-49c6-bab2-6a5d13a2ae64\scratch\pt_venv\Scripts\python.exe`;
-const SERVER_PY = String.raw`C:\Users\ahlee\.gemini\antigravity-cli\brain\db925981-356b-49c6-bab2-6a5d13a2ae64\scratch\heavy_policy_server.py`;
+const PY_EXE = process.env.PYTHON_BIN || 'python';
+const SERVER_PY = process.env.HEAVY_SERVER_PY || path.join(ROOT, 'web', 'scripts', 'bench_heavy_server.py');
 
 const BIN_A: [number, number, number] = [0.56, -0.22, 0.24];
 const BIN_B: [number, number, number] = [0.56, +0.24, 0.24];

@@ -1,0 +1,1525 @@
+{
+  "n_seeds_per_arch": 5,
+  "n_partitions": 252,
+  "total_tests": 60,
+  "tasks": {
+    "baseball": {
+      "nom": [
+        {
+          "arch_a": "linear_152",
+          "arch_b": "compact_mlp",
+          "vals_a": [
+            90.6,
+            0,
+            99.6,
+            95.8,
+            0
+          ],
+          "vals_b": [
+            75.8,
+            0,
+            0,
+            92.6,
+            89.4
+          ],
+          "mean_a": 57.2,
+          "mean_b": 51.56,
+          "diff_pp": 5.64,
+          "n_partitions": 252,
+          "ge_count": 156,
+          "p_exact": 0.619048,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "linear_152",
+          "arch_b": "ctrnn",
+          "vals_a": [
+            90.6,
+            0,
+            99.6,
+            95.8,
+            0
+          ],
+          "vals_b": [
+            0.2,
+            74.8,
+            82.2,
+            87.6,
+            0
+          ],
+          "mean_a": 57.2,
+          "mean_b": 48.96,
+          "diff_pp": 8.24,
+          "n_partitions": 252,
+          "ge_count": 144,
+          "p_exact": 0.571429,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "linear_152",
+          "arch_b": "full_dna",
+          "vals_a": [
+            90.6,
+            0,
+            99.6,
+            95.8,
+            0
+          ],
+          "vals_b": [
+            81.4,
+            87.8,
+            0,
+            0,
+            0
+          ],
+          "mean_a": 57.2,
+          "mean_b": 33.84,
+          "diff_pp": 23.36,
+          "n_partitions": 252,
+          "ge_count": 72,
+          "p_exact": 0.285714,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "linear_152",
+          "arch_b": "no_l2",
+          "vals_a": [
+            90.6,
+            0,
+            99.6,
+            95.8,
+            0
+          ],
+          "vals_b": [
+            89.6,
+            75.6,
+            0,
+            0,
+            0
+          ],
+          "mean_a": 57.2,
+          "mean_b": 33.04,
+          "diff_pp": 24.16,
+          "n_partitions": 252,
+          "ge_count": 72,
+          "p_exact": 0.285714,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "linear_152",
+          "arch_b": "single_tau",
+          "vals_a": [
+            90.6,
+            0,
+            99.6,
+            95.8,
+            0
+          ],
+          "vals_b": [
+            0,
+            95.6,
+            0,
+            0,
+            0
+          ],
+          "mean_a": 57.2,
+          "mean_b": 19.12,
+          "diff_pp": 38.08,
+          "n_partitions": 252,
+          "ge_count": 72,
+          "p_exact": 0.285714,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "compact_mlp",
+          "arch_b": "ctrnn",
+          "vals_a": [
+            75.8,
+            0,
+            0,
+            92.6,
+            89.4
+          ],
+          "vals_b": [
+            0.2,
+            74.8,
+            82.2,
+            87.6,
+            0
+          ],
+          "mean_a": 51.56,
+          "mean_b": 48.96,
+          "diff_pp": 2.6,
+          "n_partitions": 252,
+          "ge_count": 192,
+          "p_exact": 0.761905,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "compact_mlp",
+          "arch_b": "full_dna",
+          "vals_a": [
+            75.8,
+            0,
+            0,
+            92.6,
+            89.4
+          ],
+          "vals_b": [
+            81.4,
+            87.8,
+            0,
+            0,
+            0
+          ],
+          "mean_a": 51.56,
+          "mean_b": 33.84,
+          "diff_pp": 17.72,
+          "n_partitions": 252,
+          "ge_count": 152,
+          "p_exact": 0.603175,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "compact_mlp",
+          "arch_b": "no_l2",
+          "vals_a": [
+            75.8,
+            0,
+            0,
+            92.6,
+            89.4
+          ],
+          "vals_b": [
+            89.6,
+            75.6,
+            0,
+            0,
+            0
+          ],
+          "mean_a": 51.56,
+          "mean_b": 33.04,
+          "diff_pp": 18.52,
+          "n_partitions": 252,
+          "ge_count": 132,
+          "p_exact": 0.52381,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "compact_mlp",
+          "arch_b": "single_tau",
+          "vals_a": [
+            75.8,
+            0,
+            0,
+            92.6,
+            89.4
+          ],
+          "vals_b": [
+            0,
+            95.6,
+            0,
+            0,
+            0
+          ],
+          "mean_a": 51.56,
+          "mean_b": 19.12,
+          "diff_pp": 32.44,
+          "n_partitions": 252,
+          "ge_count": 132,
+          "p_exact": 0.52381,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "ctrnn",
+          "arch_b": "full_dna",
+          "vals_a": [
+            0.2,
+            74.8,
+            82.2,
+            87.6,
+            0
+          ],
+          "vals_b": [
+            81.4,
+            87.8,
+            0,
+            0,
+            0
+          ],
+          "mean_a": 48.96,
+          "mean_b": 33.84,
+          "diff_pp": 15.12,
+          "n_partitions": 252,
+          "ge_count": 180,
+          "p_exact": 0.714286,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "ctrnn",
+          "arch_b": "no_l2",
+          "vals_a": [
+            0.2,
+            74.8,
+            82.2,
+            87.6,
+            0
+          ],
+          "vals_b": [
+            89.6,
+            75.6,
+            0,
+            0,
+            0
+          ],
+          "mean_a": 48.96,
+          "mean_b": 33.04,
+          "diff_pp": 15.92,
+          "n_partitions": 252,
+          "ge_count": 180,
+          "p_exact": 0.714286,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "ctrnn",
+          "arch_b": "single_tau",
+          "vals_a": [
+            0.2,
+            74.8,
+            82.2,
+            87.6,
+            0
+          ],
+          "vals_b": [
+            0,
+            95.6,
+            0,
+            0,
+            0
+          ],
+          "mean_a": 48.96,
+          "mean_b": 19.12,
+          "diff_pp": 29.84,
+          "n_partitions": 252,
+          "ge_count": 112,
+          "p_exact": 0.444444,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "full_dna",
+          "arch_b": "no_l2",
+          "vals_a": [
+            81.4,
+            87.8,
+            0,
+            0,
+            0
+          ],
+          "vals_b": [
+            89.6,
+            75.6,
+            0,
+            0,
+            0
+          ],
+          "mean_a": 33.84,
+          "mean_b": 33.04,
+          "diff_pp": 0.8,
+          "n_partitions": 252,
+          "ge_count": 252,
+          "p_exact": 1.0,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "full_dna",
+          "arch_b": "single_tau",
+          "vals_a": [
+            81.4,
+            87.8,
+            0,
+            0,
+            0
+          ],
+          "vals_b": [
+            0,
+            95.6,
+            0,
+            0,
+            0
+          ],
+          "mean_a": 33.84,
+          "mean_b": 19.12,
+          "diff_pp": 14.72,
+          "n_partitions": 252,
+          "ge_count": 252,
+          "p_exact": 1.0,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "no_l2",
+          "arch_b": "single_tau",
+          "vals_a": [
+            89.6,
+            75.6,
+            0,
+            0,
+            0
+          ],
+          "vals_b": [
+            0,
+            95.6,
+            0,
+            0,
+            0
+          ],
+          "mean_a": 33.04,
+          "mean_b": 19.12,
+          "diff_pp": 13.92,
+          "n_partitions": 252,
+          "ge_count": 252,
+          "p_exact": 1.0,
+          "p_holm_15": 1.0
+        }
+      ],
+      "dr": [
+        {
+          "arch_a": "linear_152",
+          "arch_b": "compact_mlp",
+          "vals_a": [
+            90,
+            0,
+            87,
+            89.2,
+            0
+          ],
+          "vals_b": [
+            77.4,
+            0,
+            0,
+            85.8,
+            84.2
+          ],
+          "mean_a": 53.24,
+          "mean_b": 49.48,
+          "diff_pp": 3.76,
+          "n_partitions": 252,
+          "ge_count": 144,
+          "p_exact": 0.571429,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "linear_152",
+          "arch_b": "ctrnn",
+          "vals_a": [
+            90,
+            0,
+            87,
+            89.2,
+            0
+          ],
+          "vals_b": [
+            0,
+            69.6,
+            90,
+            79,
+            0
+          ],
+          "mean_a": 53.24,
+          "mean_b": 47.72,
+          "diff_pp": 5.52,
+          "n_partitions": 252,
+          "ge_count": 180,
+          "p_exact": 0.714286,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "linear_152",
+          "arch_b": "full_dna",
+          "vals_a": [
+            90,
+            0,
+            87,
+            89.2,
+            0
+          ],
+          "vals_b": [
+            77.8,
+            80.8,
+            0,
+            0,
+            0
+          ],
+          "mean_a": 53.24,
+          "mean_b": 31.72,
+          "diff_pp": 21.52,
+          "n_partitions": 252,
+          "ge_count": 72,
+          "p_exact": 0.285714,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "linear_152",
+          "arch_b": "no_l2",
+          "vals_a": [
+            90,
+            0,
+            87,
+            89.2,
+            0
+          ],
+          "vals_b": [
+            79.2,
+            52.6,
+            0,
+            0,
+            0
+          ],
+          "mean_a": 53.24,
+          "mean_b": 26.36,
+          "diff_pp": 26.88,
+          "n_partitions": 252,
+          "ge_count": 72,
+          "p_exact": 0.285714,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "linear_152",
+          "arch_b": "single_tau",
+          "vals_a": [
+            90,
+            0,
+            87,
+            89.2,
+            0
+          ],
+          "vals_b": [
+            0,
+            96.6,
+            0,
+            0,
+            0
+          ],
+          "mean_a": 53.24,
+          "mean_b": 19.32,
+          "diff_pp": 33.92,
+          "n_partitions": 252,
+          "ge_count": 132,
+          "p_exact": 0.52381,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "compact_mlp",
+          "arch_b": "ctrnn",
+          "vals_a": [
+            77.4,
+            0,
+            0,
+            85.8,
+            84.2
+          ],
+          "vals_b": [
+            0,
+            69.6,
+            90,
+            79,
+            0
+          ],
+          "mean_a": 49.48,
+          "mean_b": 47.72,
+          "diff_pp": 1.76,
+          "n_partitions": 252,
+          "ge_count": 216,
+          "p_exact": 0.857143,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "compact_mlp",
+          "arch_b": "full_dna",
+          "vals_a": [
+            77.4,
+            0,
+            0,
+            85.8,
+            84.2
+          ],
+          "vals_b": [
+            77.8,
+            80.8,
+            0,
+            0,
+            0
+          ],
+          "mean_a": 49.48,
+          "mean_b": 31.72,
+          "diff_pp": 17.76,
+          "n_partitions": 252,
+          "ge_count": 112,
+          "p_exact": 0.444444,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "compact_mlp",
+          "arch_b": "no_l2",
+          "vals_a": [
+            77.4,
+            0,
+            0,
+            85.8,
+            84.2
+          ],
+          "vals_b": [
+            79.2,
+            52.6,
+            0,
+            0,
+            0
+          ],
+          "mean_a": 49.48,
+          "mean_b": 26.36,
+          "diff_pp": 23.12,
+          "n_partitions": 252,
+          "ge_count": 92,
+          "p_exact": 0.365079,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "compact_mlp",
+          "arch_b": "single_tau",
+          "vals_a": [
+            77.4,
+            0,
+            0,
+            85.8,
+            84.2
+          ],
+          "vals_b": [
+            0,
+            96.6,
+            0,
+            0,
+            0
+          ],
+          "mean_a": 49.48,
+          "mean_b": 19.32,
+          "diff_pp": 30.16,
+          "n_partitions": 252,
+          "ge_count": 132,
+          "p_exact": 0.52381,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "ctrnn",
+          "arch_b": "full_dna",
+          "vals_a": [
+            0,
+            69.6,
+            90,
+            79,
+            0
+          ],
+          "vals_b": [
+            77.8,
+            80.8,
+            0,
+            0,
+            0
+          ],
+          "mean_a": 47.72,
+          "mean_b": 31.72,
+          "diff_pp": 16.0,
+          "n_partitions": 252,
+          "ge_count": 152,
+          "p_exact": 0.603175,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "ctrnn",
+          "arch_b": "no_l2",
+          "vals_a": [
+            0,
+            69.6,
+            90,
+            79,
+            0
+          ],
+          "vals_b": [
+            79.2,
+            52.6,
+            0,
+            0,
+            0
+          ],
+          "mean_a": 47.72,
+          "mean_b": 26.36,
+          "diff_pp": 21.36,
+          "n_partitions": 252,
+          "ge_count": 112,
+          "p_exact": 0.444444,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "ctrnn",
+          "arch_b": "single_tau",
+          "vals_a": [
+            0,
+            69.6,
+            90,
+            79,
+            0
+          ],
+          "vals_b": [
+            0,
+            96.6,
+            0,
+            0,
+            0
+          ],
+          "mean_a": 47.72,
+          "mean_b": 19.32,
+          "diff_pp": 28.4,
+          "n_partitions": 252,
+          "ge_count": 132,
+          "p_exact": 0.52381,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "full_dna",
+          "arch_b": "no_l2",
+          "vals_a": [
+            77.8,
+            80.8,
+            0,
+            0,
+            0
+          ],
+          "vals_b": [
+            79.2,
+            52.6,
+            0,
+            0,
+            0
+          ],
+          "mean_a": 31.72,
+          "mean_b": 26.36,
+          "diff_pp": 5.36,
+          "n_partitions": 252,
+          "ge_count": 212,
+          "p_exact": 0.84127,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "full_dna",
+          "arch_b": "single_tau",
+          "vals_a": [
+            77.8,
+            80.8,
+            0,
+            0,
+            0
+          ],
+          "vals_b": [
+            0,
+            96.6,
+            0,
+            0,
+            0
+          ],
+          "mean_a": 31.72,
+          "mean_b": 19.32,
+          "diff_pp": 12.4,
+          "n_partitions": 252,
+          "ge_count": 252,
+          "p_exact": 1.0,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "no_l2",
+          "arch_b": "single_tau",
+          "vals_a": [
+            79.2,
+            52.6,
+            0,
+            0,
+            0
+          ],
+          "vals_b": [
+            0,
+            96.6,
+            0,
+            0,
+            0
+          ],
+          "mean_a": 26.36,
+          "mean_b": 19.32,
+          "diff_pp": 7.04,
+          "n_partitions": 252,
+          "ge_count": 252,
+          "p_exact": 1.0,
+          "p_holm_15": 1.0
+        }
+      ]
+    },
+    "bin_sorting": {
+      "nom": [
+        {
+          "arch_a": "linear_152",
+          "arch_b": "compact_mlp",
+          "vals_a": [
+            1.4,
+            62.2,
+            57.4,
+            75,
+            70.6
+          ],
+          "vals_b": [
+            46.4,
+            54.4,
+            30.4,
+            17,
+            0
+          ],
+          "mean_a": 53.32,
+          "mean_b": 29.64,
+          "diff_pp": 23.68,
+          "n_partitions": 252,
+          "ge_count": 44,
+          "p_exact": 0.174603,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "linear_152",
+          "arch_b": "ctrnn",
+          "vals_a": [
+            1.4,
+            62.2,
+            57.4,
+            75,
+            70.6
+          ],
+          "vals_b": [
+            71,
+            67.2,
+            41.4,
+            0,
+            46
+          ],
+          "mean_a": 53.32,
+          "mean_b": 45.12,
+          "diff_pp": 8.2,
+          "n_partitions": 252,
+          "ge_count": 150,
+          "p_exact": 0.595238,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "linear_152",
+          "arch_b": "full_dna",
+          "vals_a": [
+            1.4,
+            62.2,
+            57.4,
+            75,
+            70.6
+          ],
+          "vals_b": [
+            35.2,
+            77,
+            70.2,
+            43.4,
+            49.6
+          ],
+          "mean_a": 53.32,
+          "mean_b": 55.08,
+          "diff_pp": -1.76,
+          "n_partitions": 252,
+          "ge_count": 232,
+          "p_exact": 0.920635,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "linear_152",
+          "arch_b": "no_l2",
+          "vals_a": [
+            1.4,
+            62.2,
+            57.4,
+            75,
+            70.6
+          ],
+          "vals_b": [
+            53.6,
+            82.2,
+            20,
+            71.2,
+            67
+          ],
+          "mean_a": 53.32,
+          "mean_b": 58.8,
+          "diff_pp": -5.48,
+          "n_partitions": 252,
+          "ge_count": 172,
+          "p_exact": 0.68254,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "linear_152",
+          "arch_b": "single_tau",
+          "vals_a": [
+            1.4,
+            62.2,
+            57.4,
+            75,
+            70.6
+          ],
+          "vals_b": [
+            66.4,
+            81.4,
+            62.8,
+            21.8,
+            2.4
+          ],
+          "mean_a": 53.32,
+          "mean_b": 46.96,
+          "diff_pp": 6.36,
+          "n_partitions": 252,
+          "ge_count": 216,
+          "p_exact": 0.857143,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "compact_mlp",
+          "arch_b": "ctrnn",
+          "vals_a": [
+            46.4,
+            54.4,
+            30.4,
+            17,
+            0
+          ],
+          "vals_b": [
+            71,
+            67.2,
+            41.4,
+            0,
+            46
+          ],
+          "mean_a": 29.64,
+          "mean_b": 45.12,
+          "diff_pp": -15.48,
+          "n_partitions": 252,
+          "ge_count": 96,
+          "p_exact": 0.380952,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "compact_mlp",
+          "arch_b": "full_dna",
+          "vals_a": [
+            46.4,
+            54.4,
+            30.4,
+            17,
+            0
+          ],
+          "vals_b": [
+            35.2,
+            77,
+            70.2,
+            43.4,
+            49.6
+          ],
+          "mean_a": 29.64,
+          "mean_b": 55.08,
+          "diff_pp": -25.44,
+          "n_partitions": 252,
+          "ge_count": 24,
+          "p_exact": 0.095238,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "compact_mlp",
+          "arch_b": "no_l2",
+          "vals_a": [
+            46.4,
+            54.4,
+            30.4,
+            17,
+            0
+          ],
+          "vals_b": [
+            53.6,
+            82.2,
+            20,
+            71.2,
+            67
+          ],
+          "mean_a": 29.64,
+          "mean_b": 58.8,
+          "diff_pp": -29.16,
+          "n_partitions": 252,
+          "ge_count": 20,
+          "p_exact": 0.079365,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "compact_mlp",
+          "arch_b": "single_tau",
+          "vals_a": [
+            46.4,
+            54.4,
+            30.4,
+            17,
+            0
+          ],
+          "vals_b": [
+            66.4,
+            81.4,
+            62.8,
+            21.8,
+            2.4
+          ],
+          "mean_a": 29.64,
+          "mean_b": 46.96,
+          "diff_pp": -17.32,
+          "n_partitions": 252,
+          "ge_count": 84,
+          "p_exact": 0.333333,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "ctrnn",
+          "arch_b": "full_dna",
+          "vals_a": [
+            71,
+            67.2,
+            41.4,
+            0,
+            46
+          ],
+          "vals_b": [
+            35.2,
+            77,
+            70.2,
+            43.4,
+            49.6
+          ],
+          "mean_a": 45.12,
+          "mean_b": 55.08,
+          "diff_pp": -9.96,
+          "n_partitions": 252,
+          "ge_count": 132,
+          "p_exact": 0.52381,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "ctrnn",
+          "arch_b": "no_l2",
+          "vals_a": [
+            71,
+            67.2,
+            41.4,
+            0,
+            46
+          ],
+          "vals_b": [
+            53.6,
+            82.2,
+            20,
+            71.2,
+            67
+          ],
+          "mean_a": 45.12,
+          "mean_b": 58.8,
+          "diff_pp": -13.68,
+          "n_partitions": 252,
+          "ge_count": 110,
+          "p_exact": 0.436508,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "ctrnn",
+          "arch_b": "single_tau",
+          "vals_a": [
+            71,
+            67.2,
+            41.4,
+            0,
+            46
+          ],
+          "vals_b": [
+            66.4,
+            81.4,
+            62.8,
+            21.8,
+            2.4
+          ],
+          "mean_a": 45.12,
+          "mean_b": 46.96,
+          "diff_pp": -1.84,
+          "n_partitions": 252,
+          "ge_count": 244,
+          "p_exact": 0.968254,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "full_dna",
+          "arch_b": "no_l2",
+          "vals_a": [
+            35.2,
+            77,
+            70.2,
+            43.4,
+            49.6
+          ],
+          "vals_b": [
+            53.6,
+            82.2,
+            20,
+            71.2,
+            67
+          ],
+          "mean_a": 55.08,
+          "mean_b": 58.8,
+          "diff_pp": -3.72,
+          "n_partitions": 252,
+          "ge_count": 192,
+          "p_exact": 0.761905,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "full_dna",
+          "arch_b": "single_tau",
+          "vals_a": [
+            35.2,
+            77,
+            70.2,
+            43.4,
+            49.6
+          ],
+          "vals_b": [
+            66.4,
+            81.4,
+            62.8,
+            21.8,
+            2.4
+          ],
+          "mean_a": 55.08,
+          "mean_b": 46.96,
+          "diff_pp": 8.12,
+          "n_partitions": 252,
+          "ge_count": 162,
+          "p_exact": 0.642857,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "no_l2",
+          "arch_b": "single_tau",
+          "vals_a": [
+            53.6,
+            82.2,
+            20,
+            71.2,
+            67
+          ],
+          "vals_b": [
+            66.4,
+            81.4,
+            62.8,
+            21.8,
+            2.4
+          ],
+          "mean_a": 58.8,
+          "mean_b": 46.96,
+          "diff_pp": 11.84,
+          "n_partitions": 252,
+          "ge_count": 136,
+          "p_exact": 0.539683,
+          "p_holm_15": 1.0
+        }
+      ],
+      "dr": [
+        {
+          "arch_a": "linear_152",
+          "arch_b": "compact_mlp",
+          "vals_a": [
+            0.4,
+            52.4,
+            52.4,
+            80,
+            82
+          ],
+          "vals_b": [
+            45.4,
+            80.8,
+            15.2,
+            9.8,
+            0
+          ],
+          "mean_a": 53.44,
+          "mean_b": 30.24,
+          "diff_pp": 23.2,
+          "n_partitions": 252,
+          "ge_count": 80,
+          "p_exact": 0.31746,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "linear_152",
+          "arch_b": "ctrnn",
+          "vals_a": [
+            0.4,
+            52.4,
+            52.4,
+            80,
+            82
+          ],
+          "vals_b": [
+            35.4,
+            40.4,
+            35.2,
+            2.8,
+            27.2
+          ],
+          "mean_a": 53.44,
+          "mean_b": 28.2,
+          "diff_pp": 25.24,
+          "n_partitions": 252,
+          "ge_count": 38,
+          "p_exact": 0.150794,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "linear_152",
+          "arch_b": "full_dna",
+          "vals_a": [
+            0.4,
+            52.4,
+            52.4,
+            80,
+            82
+          ],
+          "vals_b": [
+            32,
+            58.2,
+            47.8,
+            33,
+            49.2
+          ],
+          "mean_a": 53.44,
+          "mean_b": 44.04,
+          "diff_pp": 9.4,
+          "n_partitions": 252,
+          "ge_count": 154,
+          "p_exact": 0.611111,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "linear_152",
+          "arch_b": "no_l2",
+          "vals_a": [
+            0.4,
+            52.4,
+            52.4,
+            80,
+            82
+          ],
+          "vals_b": [
+            46.6,
+            69.6,
+            10.4,
+            44.8,
+            47.4
+          ],
+          "mean_a": 53.44,
+          "mean_b": 43.76,
+          "diff_pp": 9.68,
+          "n_partitions": 252,
+          "ge_count": 138,
+          "p_exact": 0.547619,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "linear_152",
+          "arch_b": "single_tau",
+          "vals_a": [
+            0.4,
+            52.4,
+            52.4,
+            80,
+            82
+          ],
+          "vals_b": [
+            59.2,
+            78.2,
+            46.4,
+            18,
+            12
+          ],
+          "mean_a": 53.44,
+          "mean_b": 42.76,
+          "diff_pp": 10.68,
+          "n_partitions": 252,
+          "ge_count": 156,
+          "p_exact": 0.619048,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "compact_mlp",
+          "arch_b": "ctrnn",
+          "vals_a": [
+            45.4,
+            80.8,
+            15.2,
+            9.8,
+            0
+          ],
+          "vals_b": [
+            35.4,
+            40.4,
+            35.2,
+            2.8,
+            27.2
+          ],
+          "mean_a": 30.24,
+          "mean_b": 28.2,
+          "diff_pp": 2.04,
+          "n_partitions": 252,
+          "ge_count": 236,
+          "p_exact": 0.936508,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "compact_mlp",
+          "arch_b": "full_dna",
+          "vals_a": [
+            45.4,
+            80.8,
+            15.2,
+            9.8,
+            0
+          ],
+          "vals_b": [
+            32,
+            58.2,
+            47.8,
+            33,
+            49.2
+          ],
+          "mean_a": 30.24,
+          "mean_b": 44.04,
+          "diff_pp": -13.8,
+          "n_partitions": 252,
+          "ge_count": 102,
+          "p_exact": 0.404762,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "compact_mlp",
+          "arch_b": "no_l2",
+          "vals_a": [
+            45.4,
+            80.8,
+            15.2,
+            9.8,
+            0
+          ],
+          "vals_b": [
+            46.6,
+            69.6,
+            10.4,
+            44.8,
+            47.4
+          ],
+          "mean_a": 30.24,
+          "mean_b": 43.76,
+          "diff_pp": -13.52,
+          "n_partitions": 252,
+          "ge_count": 118,
+          "p_exact": 0.468254,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "compact_mlp",
+          "arch_b": "single_tau",
+          "vals_a": [
+            45.4,
+            80.8,
+            15.2,
+            9.8,
+            0
+          ],
+          "vals_b": [
+            59.2,
+            78.2,
+            46.4,
+            18,
+            12
+          ],
+          "mean_a": 30.24,
+          "mean_b": 42.76,
+          "diff_pp": -12.52,
+          "n_partitions": 252,
+          "ge_count": 128,
+          "p_exact": 0.507937,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "ctrnn",
+          "arch_b": "full_dna",
+          "vals_a": [
+            35.4,
+            40.4,
+            35.2,
+            2.8,
+            27.2
+          ],
+          "vals_b": [
+            32,
+            58.2,
+            47.8,
+            33,
+            49.2
+          ],
+          "mean_a": 28.2,
+          "mean_b": 44.04,
+          "diff_pp": -15.84,
+          "n_partitions": 252,
+          "ge_count": 22,
+          "p_exact": 0.087302,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "ctrnn",
+          "arch_b": "no_l2",
+          "vals_a": [
+            35.4,
+            40.4,
+            35.2,
+            2.8,
+            27.2
+          ],
+          "vals_b": [
+            46.6,
+            69.6,
+            10.4,
+            44.8,
+            47.4
+          ],
+          "mean_a": 28.2,
+          "mean_b": 43.76,
+          "diff_pp": -15.56,
+          "n_partitions": 252,
+          "ge_count": 60,
+          "p_exact": 0.238095,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "ctrnn",
+          "arch_b": "single_tau",
+          "vals_a": [
+            35.4,
+            40.4,
+            35.2,
+            2.8,
+            27.2
+          ],
+          "vals_b": [
+            59.2,
+            78.2,
+            46.4,
+            18,
+            12
+          ],
+          "mean_a": 28.2,
+          "mean_b": 42.76,
+          "diff_pp": -14.56,
+          "n_partitions": 252,
+          "ge_count": 86,
+          "p_exact": 0.34127,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "full_dna",
+          "arch_b": "no_l2",
+          "vals_a": [
+            32,
+            58.2,
+            47.8,
+            33,
+            49.2
+          ],
+          "vals_b": [
+            46.6,
+            69.6,
+            10.4,
+            44.8,
+            47.4
+          ],
+          "mean_a": 44.04,
+          "mean_b": 43.76,
+          "diff_pp": 0.28,
+          "n_partitions": 252,
+          "ge_count": 244,
+          "p_exact": 0.968254,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "full_dna",
+          "arch_b": "single_tau",
+          "vals_a": [
+            32,
+            58.2,
+            47.8,
+            33,
+            49.2
+          ],
+          "vals_b": [
+            59.2,
+            78.2,
+            46.4,
+            18,
+            12
+          ],
+          "mean_a": 44.04,
+          "mean_b": 42.76,
+          "diff_pp": 1.28,
+          "n_partitions": 252,
+          "ge_count": 230,
+          "p_exact": 0.912698,
+          "p_holm_15": 1.0
+        },
+        {
+          "arch_a": "no_l2",
+          "arch_b": "single_tau",
+          "vals_a": [
+            46.6,
+            69.6,
+            10.4,
+            44.8,
+            47.4
+          ],
+          "vals_b": [
+            59.2,
+            78.2,
+            46.4,
+            18,
+            12
+          ],
+          "mean_a": 43.76,
+          "mean_b": 42.76,
+          "diff_pp": 1.0,
+          "n_partitions": 252,
+          "ge_count": 240,
+          "p_exact": 0.952381,
+          "p_holm_15": 1.0
+        }
+      ]
+    }
+  },
+  "summary": {
+    "min_p_exact": 0.079365,
+    "min_p_case": "bin_sorting nom: compact_mlp vs no_l2 (diff=-29.16 pp, 20/252)",
+    "n_p_lt_005_unadjusted": 0,
+    "n_p_lt_005_holm15": 0
+  }
+}

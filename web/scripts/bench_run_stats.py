@@ -11,12 +11,12 @@ Saves presets/training_checkpoints/benchmark_suite/p2_statistical_audit.json.
 import json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from benchmark_suite_stats import (
+from bench_stats import (
     mean, sample_sd, wilson_ci_95, exact_mcnemar_two_sided, exact_fisher_two_sided,
     paired_non_inferiority, holm_bonferroni, PRE_REGISTERED_NI_MARGIN_PP
 )
 
-ROOT = Path(r"C:\AgentWork\papers\261218_JCDE_DigitalDNA_RoboticArm")
+ROOT = Path(__file__).resolve().parents[2]
 REV_DIR = ROOT / "presets" / "training_checkpoints" / "benchmark_suite"
 
 

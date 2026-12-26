@@ -1,49 +1,44 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ARM_BIN="$HOME/arm_tc/bin"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+ARM_BIN="${ARM_GCC_DIR:-$HOME/arm_tc/bin}"
 GCC="$ARM_BIN/arm-none-eabi-gcc"
 SIZE="$ARM_BIN/arm-none-eabi-size"
-EDGE_DIR="/mnt/c/AgentWork/papers/261218_JCDE_DigitalDNA_RoboticArm/edge_c"
-REV_DIR="/mnt/c/AgentWork/papers/261218_JCDE_DigitalDNA_RoboticArm/presets/training_checkpoints/benchmark_suite"
-OUT_JSON="$REV_DIR/p1_3_arm_cross_compile.json"
-BUILD_DIR="/tmp/r1_arm_build"
+EDGE_DIR="$REPO_ROOT/edge_c"
+BENCH_DIR="$REPO_ROOT/presets/training_checkpoints/benchmark_suite"
+BUILD_DIR="${TMPDIR:-/tmp}/digital_dna_arm_build"
 mkdir -p "$BUILD_DIR"
 
-HEADER_INC="$EDGE_DIR"
-USE_R1_HEADER=0
-if [ -f "$REV_DIR/digital_dna_mcu_r1.h" ]; then
-  USE_R1_HEADER=1
-fi
-
+export REPO_ROOT ARM_BIN EDGE_DIR BENCH_DIR BUILD_DIR
 GCC_VER="$("$GCC" --version | head -n 1)"
-echo "Using: $GCC_VER (USE_R1_HEADER=$USE_R1_HEADER)"
+echo "Using: $GCC_VER"
 
 python3 - << 'PYEOF'
 import json, os, re, subprocess
 from pathlib import Path
 
-arm_bin = Path.home() / "arm_tc" / "bin"
+arm_bin = Path(os.environ["ARM_BIN"])
 gcc = str(arm_bin / "arm-none-eabi-gcc")
 size_bin = str(arm_bin / "arm-none-eabi-size")
-edge_dir = Path("/mnt/c/AgentWork/papers/261218_JCDE_DigitalDNA_RoboticArm/edge_c")
-rev_dir = Path("/mnt/c/AgentWork/papers/261218_JCDE_DigitalDNA_RoboticArm/presets/training_checkpoints/benchmark_suite")
-build_dir = Path("/tmp/r1_arm_build")
+edge_dir = Path(os.environ["EDGE_DIR"])
+bench_dir = Path(os.environ["BENCH_DIR"])
+build_dir = Path(os.environ["BUILD_DIR"])
 build_dir.mkdir(parents=True, exist_ok=True)
 
 gcc_ver = subprocess.check_output([gcc, "--version"], text=True).splitlines()[0]
 
-# If R1 header exists, create a thin wrapper copy in build_dir mapping DNA_BASEBALL_* to DNA_BASEBALL_R1_*
-use_r1 = (rev_dir / "digital_dna_mcu_r1.h").exists()
+use_final = (bench_dir / "digital_dna_mcu_final.h").exists()
 src_c = edge_dir / "stm32_dwt_benchmark.c"
-if use_r1:
+if use_final:
     text = src_c.read_text(encoding="utf-8")
-    text = text.replace('#include "digital_dna_mcu.h"', '#include "digital_dna_mcu_r1.h"')
+    text = text.replace('#include "digital_dna_mcu.h"', '#include "digital_dna_mcu_final.h"')
     text = text.replace('DNA_BASEBALL_F32', 'DNA_BASEBALL_R1_F32')
     text = text.replace('DNA_BASEBALL_I8', 'DNA_BASEBALL_R1_I8')
-    src_c_use = build_dir / "stm32_dwt_benchmark_r1.c"
+    src_c_use = build_dir / "stm32_dwt_benchmark_final.c"
     src_c_use.write_text(text, encoding="utf-8")
-    inc_flags = ["-I", str(rev_dir), "-I", str(edge_dir)]
+    inc_flags = ["-I", str(bench_dir), "-I", str(edge_dir)]
 else:
     src_c_use = src_c
     inc_flags = ["-I", str(edge_dir)]
@@ -62,8 +57,8 @@ mcus = {
 targets = ["BENCH_DNA_F32", "BENCH_DNA_I8", "BENCH_MLP256_F32", "BENCH_MLP256_I8"]
 results = {
     "compiler": gcc_ver,
-    "usedR1Header": use_r1,
-    "physicalHardwareDwtMeasurement": "TODO(미실행 — 실물 STM32 보드 미보유; stm32_dwt_benchmark.c + BUILD_STM32.md 준비 완료)",
+    "usedFinalHeader": use_final,
+    "physicalHardwareDwtMeasurement": "Pending physical STM32 hardware access (stm32_dwt_benchmark.c + BUILD_STM32.md ready)",
     "builds": {}
 }
 
@@ -77,19 +72,15 @@ for mcu_key, mcu in mcus.items():
             "-ffunction-sections", "-fdata-sections",
             f"-D{tgt}",
         ] + inc_flags
-        # 1. Object file (isolated kernel + rodata, excluding CRT/libm)
         subprocess.check_call([gcc, *common, "-c", str(src_c_use), "-o", str(obj)])
-        # 2. Full linked ELF (including newlib-nano/libm tanhf & startup)
         subprocess.check_call([
             gcc, *common, "-Wl,--gc-sections", "--specs=nosys.specs",
             str(src_c_use), "-lm", "-o", str(elf)
         ])
 
         def parse_size(path_bin):
-            # Berkeley format: text data bss dec hex filename
             out_b = subprocess.check_output([size_bin, "-B", str(path_bin)], text=True).splitlines()[1].split()
             text_b, data_b, bss_b = int(out_b[0]), int(out_b[1]), int(out_b[2])
-            # SysV format for granular .text vs .rodata
             out_a = subprocess.check_output([size_bin, "-A", str(path_bin)], text=True)
             sec = {}
             for line in out_a.splitlines():
@@ -120,7 +111,7 @@ for mcu_key, mcu in mcus.items():
             f"ELF(+libm): Flash={elf_sz['total_flash_bytes']}B SRAM={elf_sz['total_sram_bytes']}B"
         )
 
-out_path = rev_dir / "p1_3_arm_cross_compile.json"
+out_path = bench_dir / "p1_3_arm_cross_compile.json"
 out_path.write_text(json.dumps(results, indent=2), encoding="utf-8")
 print(f"Saved {out_path}")
 PYEOF

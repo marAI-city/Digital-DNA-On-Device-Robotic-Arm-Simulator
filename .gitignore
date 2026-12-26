@@ -21,6 +21,7 @@ overleaf_jcde_submission/
 manuscript/
 figures/
 peer_review/
+AGY_TASK.md
 **/response_to_reviewers.md
 jcde-all-templates-and-checklists.zip
 jcde-all-templates-and-checklists/
@@ -28,7 +29,9 @@ ref_JCDE.pdf
 presets/training_checkpoints/jcde_revision/
 presets/training_checkpoints/round3_final/
 web/scripts/bench_generate_figures.py
+web/scripts/capture_fig2_studio.mjs
 web/scripts/capture_fig9_binC_studio.ts
+web/scripts/check_manuscript_numbers.py
 web/scripts/generate_*figure*.mjs
 web/scripts/jcde_round3_*.ts
 web/scripts/run_round3_*.mjs
@@ -36,4 +39,5 @@ web/scripts/run_round3_*.mjs
 # Large regenerable binary demo buffers & scratch shard files
 presets/training_checkpoints/heavy_pareto/demos/
 presets/training_checkpoints/benchmark_suite/heavy_demos/
+presets/training_checkpoints/matched_stage2/single_tau_demos/
 presets/training_checkpoints/round3_final/shard_*.json

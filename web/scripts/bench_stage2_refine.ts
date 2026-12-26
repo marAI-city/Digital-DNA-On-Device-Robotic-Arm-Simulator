@@ -186,8 +186,8 @@ function runEp(
 
 async function main() {
   const task = (process.argv[2] ?? 'baseball') as TaskId;
-  const s1Path = path.join(REV_DIR, `dna_${task}_r1_stage1_val_selected.json`);
-  const origPath = path.join(REV_DIR, `dna_${task}_r1_val_selected.json`);
+  const s1Path = path.join(REV_DIR, `dna_${task}_final_stage1_val_selected.json`);
+  const origPath = path.join(REV_DIR, `dna_${task}_final_val_selected.json`);
   if (!fs.existsSync(s1Path)) fs.copyFileSync(origPath, s1Path);
   const baseG: DigitalDnaGenome = JSON.parse(fs.readFileSync(s1Path, 'utf-8'));
 

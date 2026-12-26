@@ -1,0 +1,495 @@
+{
+  "compiler": "arm-none-eabi-gcc (Arm GNU Toolchain 13.3.Rel1 (Build arm-13.24)) 13.3.1 20240614",
+  "builds": {
+    "cortex_m4f": {
+      "label": "ARM Cortex-M4F (STM32F407-class, 168 MHz, FPv4-SP-D16)",
+      "targets": {
+        "BENCH_LINEAR152_I8": {
+          "label": "Linear-152 W8A32",
+          "weight_struct_bytes_nominal": 180,
+          "object_isolated": {
+            "berkeley_text_incl_rodata": 456,
+            "section_text_code": 276,
+            "section_rodata": 180,
+            "data": 0,
+            "bss": 12,
+            "total_flash_bytes": 456,
+            "total_sram_bytes": 12
+          },
+          "linked_elf_with_libm": {
+            "berkeley_text_incl_rodata": 2416,
+            "section_text_code": 2188,
+            "section_rodata": 192,
+            "data": 340,
+            "bss": 764,
+            "total_flash_bytes": 2756,
+            "total_sram_bytes": 1104
+          },
+          "ten_skill_flash_bytes": 4376,
+          "ten_skill_flash_kib": 4.27
+        },
+        "BENCH_LINEAR152_F32": {
+          "label": "Linear-152 FP32",
+          "weight_struct_bytes_nominal": 608,
+          "object_isolated": {
+            "berkeley_text_incl_rodata": 860,
+            "section_text_code": 252,
+            "section_rodata": 608,
+            "data": 0,
+            "bss": 12,
+            "total_flash_bytes": 860,
+            "total_sram_bytes": 12
+          },
+          "linked_elf_with_libm": {
+            "berkeley_text_incl_rodata": 2820,
+            "section_text_code": 2164,
+            "section_rodata": 620,
+            "data": 340,
+            "bss": 764,
+            "total_flash_bytes": 3160,
+            "total_sram_bytes": 1104
+          },
+          "ten_skill_flash_bytes": 8632,
+          "ten_skill_flash_kib": 8.43
+        },
+        "BENCH_CTRNN_I8": {
+          "label": "CTRNN W8A32",
+          "weight_struct_bytes_nominal": 844,
+          "object_isolated": {
+            "berkeley_text_incl_rodata": 1408,
+            "section_text_code": 564,
+            "section_rodata": 844,
+            "data": 0,
+            "bss": 12,
+            "total_flash_bytes": 1408,
+            "total_sram_bytes": 12
+          },
+          "linked_elf_with_libm": {
+            "berkeley_text_incl_rodata": 3368,
+            "section_text_code": 2476,
+            "section_rodata": 856,
+            "data": 340,
+            "bss": 764,
+            "total_flash_bytes": 3708,
+            "total_sram_bytes": 1104
+          },
+          "ten_skill_flash_bytes": 11304,
+          "ten_skill_flash_kib": 11.04
+        },
+        "BENCH_CTRNN_F32": {
+          "label": "CTRNN FP32",
+          "weight_struct_bytes_nominal": 2848,
+          "object_isolated": {
+            "berkeley_text_incl_rodata": 3324,
+            "section_text_code": 476,
+            "section_rodata": 2848,
+            "data": 0,
+            "bss": 12,
+            "total_flash_bytes": 3324,
+            "total_sram_bytes": 12
+          },
+          "linked_elf_with_libm": {
+            "berkeley_text_incl_rodata": 5284,
+            "section_text_code": 2388,
+            "section_rodata": 2860,
+            "data": 340,
+            "bss": 764,
+            "total_flash_bytes": 5624,
+            "total_sram_bytes": 1104
+          },
+          "ten_skill_flash_bytes": 31256,
+          "ten_skill_flash_kib": 30.52
+        },
+        "BENCH_DNA_I8": {
+          "label": "728p Core W8A32",
+          "weight_struct_bytes_nominal": 912,
+          "object_isolated": {
+            "berkeley_text_incl_rodata": 1688,
+            "section_text_code": 744,
+            "section_rodata": 944,
+            "data": 0,
+            "bss": 12,
+            "total_flash_bytes": 1688,
+            "total_sram_bytes": 12
+          },
+          "linked_elf_with_libm": {
+            "berkeley_text_incl_rodata": 3648,
+            "section_text_code": 2656,
+            "section_rodata": 956,
+            "data": 340,
+            "bss": 764,
+            "total_flash_bytes": 3988,
+            "total_sram_bytes": 1104
+          },
+          "ten_skill_flash_bytes": 12196,
+          "ten_skill_flash_kib": 11.91
+        },
+        "BENCH_DNA_F32": {
+          "label": "728p Core FP32",
+          "weight_struct_bytes_nominal": 2912,
+          "object_isolated": {
+            "berkeley_text_incl_rodata": 3548,
+            "section_text_code": 604,
+            "section_rodata": 2944,
+            "data": 0,
+            "bss": 12,
+            "total_flash_bytes": 3548,
+            "total_sram_bytes": 12
+          },
+          "linked_elf_with_libm": {
+            "berkeley_text_incl_rodata": 5508,
+            "section_text_code": 2516,
+            "section_rodata": 2956,
+            "data": 340,
+            "bss": 764,
+            "total_flash_bytes": 5848,
+            "total_sram_bytes": 1104
+          },
+          "ten_skill_flash_bytes": 32056,
+          "ten_skill_flash_kib": 31.3
+        },
+        "BENCH_CMLP_I8": {
+          "label": "Compact MLP W8A32",
+          "weight_struct_bytes_nominal": 1436,
+          "object_isolated": {
+            "berkeley_text_incl_rodata": 1932,
+            "section_text_code": 496,
+            "section_rodata": 1436,
+            "data": 0,
+            "bss": 12,
+            "total_flash_bytes": 1932,
+            "total_sram_bytes": 12
+          },
+          "linked_elf_with_libm": {
+            "berkeley_text_incl_rodata": 3892,
+            "section_text_code": 2408,
+            "section_rodata": 1448,
+            "data": 340,
+            "bss": 764,
+            "total_flash_bytes": 4232,
+            "total_sram_bytes": 1104
+          },
+          "ten_skill_flash_bytes": 17156,
+          "ten_skill_flash_kib": 16.75
+        },
+        "BENCH_CMLP_F32": {
+          "label": "Compact MLP FP32",
+          "weight_struct_bytes_nominal": 5024,
+          "object_isolated": {
+            "berkeley_text_incl_rodata": 5428,
+            "section_text_code": 404,
+            "section_rodata": 5024,
+            "data": 0,
+            "bss": 12,
+            "total_flash_bytes": 5428,
+            "total_sram_bytes": 12
+          },
+          "linked_elf_with_libm": {
+            "berkeley_text_incl_rodata": 7388,
+            "section_text_code": 2316,
+            "section_rodata": 5036,
+            "data": 340,
+            "bss": 764,
+            "total_flash_bytes": 7728,
+            "total_sram_bytes": 1104
+          },
+          "ten_skill_flash_bytes": 52944,
+          "ten_skill_flash_kib": 51.7
+        },
+        "BENCH_MLP256_I8": {
+          "label": "MLP-256 W8A32",
+          "weight_struct_bytes_nominal": 74272,
+          "object_isolated": {
+            "berkeley_text_incl_rodata": 74800,
+            "section_text_code": 528,
+            "section_rodata": 74272,
+            "data": 0,
+            "bss": 2060,
+            "total_flash_bytes": 74800,
+            "total_sram_bytes": 2060
+          },
+          "linked_elf_with_libm": {
+            "berkeley_text_incl_rodata": 76760,
+            "section_text_code": 2440,
+            "section_rodata": 74284,
+            "data": 340,
+            "bss": 2812,
+            "total_flash_bytes": 77100,
+            "total_sram_bytes": 3152
+          },
+          "ten_skill_flash_bytes": 745548,
+          "ten_skill_flash_kib": 728.07
+        },
+        "BENCH_MLP256_F32": {
+          "label": "MLP-256 FP32",
+          "weight_struct_bytes_nominal": 290848,
+          "object_isolated": {
+            "berkeley_text_incl_rodata": 291284,
+            "section_text_code": 436,
+            "section_rodata": 290848,
+            "data": 0,
+            "bss": 2060,
+            "total_flash_bytes": 291284,
+            "total_sram_bytes": 2060
+          },
+          "linked_elf_with_libm": {
+            "berkeley_text_incl_rodata": 293244,
+            "section_text_code": 2348,
+            "section_rodata": 290860,
+            "data": 340,
+            "bss": 2812,
+            "total_flash_bytes": 293584,
+            "total_sram_bytes": 3152
+          },
+          "ten_skill_flash_bytes": 2911216,
+          "ten_skill_flash_kib": 2842.98
+        }
+      }
+    },
+    "cortex_m7": {
+      "label": "ARM Cortex-M7 (STM32H743-class, 480 MHz, FPv5-SP-D16)",
+      "targets": {
+        "BENCH_LINEAR152_I8": {
+          "label": "Linear-152 W8A32",
+          "weight_struct_bytes_nominal": 180,
+          "object_isolated": {
+            "berkeley_text_incl_rodata": 456,
+            "section_text_code": 276,
+            "section_rodata": 180,
+            "data": 0,
+            "bss": 12,
+            "total_flash_bytes": 456,
+            "total_sram_bytes": 12
+          },
+          "linked_elf_with_libm": {
+            "berkeley_text_incl_rodata": 2416,
+            "section_text_code": 2188,
+            "section_rodata": 192,
+            "data": 340,
+            "bss": 764,
+            "total_flash_bytes": 2756,
+            "total_sram_bytes": 1104
+          },
+          "ten_skill_flash_bytes": 4376,
+          "ten_skill_flash_kib": 4.27
+        },
+        "BENCH_LINEAR152_F32": {
+          "label": "Linear-152 FP32",
+          "weight_struct_bytes_nominal": 608,
+          "object_isolated": {
+            "berkeley_text_incl_rodata": 860,
+            "section_text_code": 252,
+            "section_rodata": 608,
+            "data": 0,
+            "bss": 12,
+            "total_flash_bytes": 860,
+            "total_sram_bytes": 12
+          },
+          "linked_elf_with_libm": {
+            "berkeley_text_incl_rodata": 2820,
+            "section_text_code": 2164,
+            "section_rodata": 620,
+            "data": 340,
+            "bss": 764,
+            "total_flash_bytes": 3160,
+            "total_sram_bytes": 1104
+          },
+          "ten_skill_flash_bytes": 8632,
+          "ten_skill_flash_kib": 8.43
+        },
+        "BENCH_CTRNN_I8": {
+          "label": "CTRNN W8A32",
+          "weight_struct_bytes_nominal": 844,
+          "object_isolated": {
+            "berkeley_text_incl_rodata": 1408,
+            "section_text_code": 564,
+            "section_rodata": 844,
+            "data": 0,
+            "bss": 12,
+            "total_flash_bytes": 1408,
+            "total_sram_bytes": 12
+          },
+          "linked_elf_with_libm": {
+            "berkeley_text_incl_rodata": 3368,
+            "section_text_code": 2476,
+            "section_rodata": 856,
+            "data": 340,
+            "bss": 764,
+            "total_flash_bytes": 3708,
+            "total_sram_bytes": 1104
+          },
+          "ten_skill_flash_bytes": 11304,
+          "ten_skill_flash_kib": 11.04
+        },
+        "BENCH_CTRNN_F32": {
+          "label": "CTRNN FP32",
+          "weight_struct_bytes_nominal": 2848,
+          "object_isolated": {
+            "berkeley_text_incl_rodata": 3320,
+            "section_text_code": 472,
+            "section_rodata": 2848,
+            "data": 0,
+            "bss": 12,
+            "total_flash_bytes": 3320,
+            "total_sram_bytes": 12
+          },
+          "linked_elf_with_libm": {
+            "berkeley_text_incl_rodata": 5280,
+            "section_text_code": 2384,
+            "section_rodata": 2860,
+            "data": 340,
+            "bss": 764,
+            "total_flash_bytes": 5620,
+            "total_sram_bytes": 1104
+          },
+          "ten_skill_flash_bytes": 31252,
+          "ten_skill_flash_kib": 30.52
+        },
+        "BENCH_DNA_I8": {
+          "label": "728p Core W8A32",
+          "weight_struct_bytes_nominal": 912,
+          "object_isolated": {
+            "berkeley_text_incl_rodata": 1688,
+            "section_text_code": 744,
+            "section_rodata": 944,
+            "data": 0,
+            "bss": 12,
+            "total_flash_bytes": 1688,
+            "total_sram_bytes": 12
+          },
+          "linked_elf_with_libm": {
+            "berkeley_text_incl_rodata": 3648,
+            "section_text_code": 2656,
+            "section_rodata": 956,
+            "data": 340,
+            "bss": 764,
+            "total_flash_bytes": 3988,
+            "total_sram_bytes": 1104
+          },
+          "ten_skill_flash_bytes": 12196,
+          "ten_skill_flash_kib": 11.91
+        },
+        "BENCH_DNA_F32": {
+          "label": "728p Core FP32",
+          "weight_struct_bytes_nominal": 2912,
+          "object_isolated": {
+            "berkeley_text_incl_rodata": 3540,
+            "section_text_code": 596,
+            "section_rodata": 2944,
+            "data": 0,
+            "bss": 12,
+            "total_flash_bytes": 3540,
+            "total_sram_bytes": 12
+          },
+          "linked_elf_with_libm": {
+            "berkeley_text_incl_rodata": 5500,
+            "section_text_code": 2508,
+            "section_rodata": 2956,
+            "data": 340,
+            "bss": 764,
+            "total_flash_bytes": 5840,
+            "total_sram_bytes": 1104
+          },
+          "ten_skill_flash_bytes": 32048,
+          "ten_skill_flash_kib": 31.3
+        },
+        "BENCH_CMLP_I8": {
+          "label": "Compact MLP W8A32",
+          "weight_struct_bytes_nominal": 1436,
+          "object_isolated": {
+            "berkeley_text_incl_rodata": 1932,
+            "section_text_code": 496,
+            "section_rodata": 1436,
+            "data": 0,
+            "bss": 12,
+            "total_flash_bytes": 1932,
+            "total_sram_bytes": 12
+          },
+          "linked_elf_with_libm": {
+            "berkeley_text_incl_rodata": 3892,
+            "section_text_code": 2408,
+            "section_rodata": 1448,
+            "data": 340,
+            "bss": 764,
+            "total_flash_bytes": 4232,
+            "total_sram_bytes": 1104
+          },
+          "ten_skill_flash_bytes": 17156,
+          "ten_skill_flash_kib": 16.75
+        },
+        "BENCH_CMLP_F32": {
+          "label": "Compact MLP FP32",
+          "weight_struct_bytes_nominal": 5024,
+          "object_isolated": {
+            "berkeley_text_incl_rodata": 5428,
+            "section_text_code": 404,
+            "section_rodata": 5024,
+            "data": 0,
+            "bss": 12,
+            "total_flash_bytes": 5428,
+            "total_sram_bytes": 12
+          },
+          "linked_elf_with_libm": {
+            "berkeley_text_incl_rodata": 7388,
+            "section_text_code": 2316,
+            "section_rodata": 5036,
+            "data": 340,
+            "bss": 764,
+            "total_flash_bytes": 7728,
+            "total_sram_bytes": 1104
+          },
+          "ten_skill_flash_bytes": 52944,
+          "ten_skill_flash_kib": 51.7
+        },
+        "BENCH_MLP256_I8": {
+          "label": "MLP-256 W8A32",
+          "weight_struct_bytes_nominal": 74272,
+          "object_isolated": {
+            "berkeley_text_incl_rodata": 74800,
+            "section_text_code": 528,
+            "section_rodata": 74272,
+            "data": 0,
+            "bss": 2060,
+            "total_flash_bytes": 74800,
+            "total_sram_bytes": 2060
+          },
+          "linked_elf_with_libm": {
+            "berkeley_text_incl_rodata": 76760,
+            "section_text_code": 2440,
+            "section_rodata": 74284,
+            "data": 340,
+            "bss": 2812,
+            "total_flash_bytes": 77100,
+            "total_sram_bytes": 3152
+          },
+          "ten_skill_flash_bytes": 745548,
+          "ten_skill_flash_kib": 728.07
+        },
+        "BENCH_MLP256_F32": {
+          "label": "MLP-256 FP32",
+          "weight_struct_bytes_nominal": 290848,
+          "object_isolated": {
+            "berkeley_text_incl_rodata": 291284,
+            "section_text_code": 436,
+            "section_rodata": 290848,
+            "data": 0,
+            "bss": 2060,
+            "total_flash_bytes": 291284,
+            "total_sram_bytes": 2060
+          },
+          "linked_elf_with_libm": {
+            "berkeley_text_incl_rodata": 293244,
+            "section_text_code": 2348,
+            "section_rodata": 290860,
+            "data": 340,
+            "bss": 2812,
+            "total_flash_bytes": 293584,
+            "total_sram_bytes": 3152
+          },
+          "ten_skill_flash_bytes": 2911216,
+          "ten_skill_flash_kib": 2842.98
+        }
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 import type { DigitalDnaGenome, ScenarioId } from '../types';
-import baseballGenome from '../../../presets/dna_baseball.json';
-import binSortingGenome from '../../../presets/dna_bin_sorting.json';
-import clearRedGenome from '../../../presets/dna_clear_red_binC.json';
+import baseballGenome from '../../../presets/training_checkpoints/benchmark_suite/dna_baseball_final_val_selected.json';
+import binSortingGenome from '../../../presets/training_checkpoints/benchmark_suite/dna_bin_sorting_final_val_selected.json';
+import clearRedGenome from '../../../presets/training_checkpoints/benchmark_suite/dna_clear_red_binC_final_val_selected.json';
 import sloshGenome from '../../../presets/dna_slosh_cup.json';
 import curlingGenome from '../../../presets/dna_curling.json';
 

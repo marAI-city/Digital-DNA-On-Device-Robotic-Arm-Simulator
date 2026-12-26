@@ -1,8 +1,8 @@
 /**
  * JCDE Digital DNA Benchmark Suite — Export ISO C99 W8A32/FP32 Header + Real 500 Hz Traces for All 3 V_val-Selected Genes
- *   1. DNA_BASEBALL_R1 (from benchmark_suite/dna_baseball_r1_val_selected.json)
- *   2. DNA_BIN_SORTING_R1 (from benchmark_suite/dna_bin_sorting_r1_val_selected.json)
- *   3. DNA_CLEAR_RED_BINC_R1 (from benchmark_suite/dna_clear_red_binC_r1_val_selected.json)
+ *   1. DNA_BASEBALL_R1 (from benchmark_suite/dna_baseball_final_val_selected.json)
+ *   2. DNA_BIN_SORTING_R1 (from benchmark_suite/dna_bin_sorting_final_val_selected.json)
+ *   3. DNA_CLEAR_RED_BINC_R1 (from benchmark_suite/dna_clear_red_binC_final_val_selected.json)
  * Also exports real 600-step 500 Hz MuJoCo trajectories (obs + FP64 readout + W8A32 readout)
  * on validation seeds (41001, 42001, 43001) for host C99 verification without touching test seeds.
  */
@@ -116,9 +116,9 @@ class DnaF64 {
 }
 
 async function main() {
-  const gT1: DigitalDnaGenome = JSON.parse(fs.readFileSync(path.join(REV_DIR, 'dna_baseball_r1_val_selected.json'), 'utf-8'));
-  const gT2: DigitalDnaGenome = JSON.parse(fs.readFileSync(path.join(REV_DIR, 'dna_bin_sorting_r1_val_selected.json'), 'utf-8'));
-  const gClear: DigitalDnaGenome = JSON.parse(fs.readFileSync(path.join(REV_DIR, 'dna_clear_red_binC_r1_val_selected.json'), 'utf-8'));
+  const gT1: DigitalDnaGenome = JSON.parse(fs.readFileSync(path.join(REV_DIR, 'dna_baseball_final_val_selected.json'), 'utf-8'));
+  const gT2: DigitalDnaGenome = JSON.parse(fs.readFileSync(path.join(REV_DIR, 'dna_bin_sorting_final_val_selected.json'), 'utf-8'));
+  const gClear: DigitalDnaGenome = JSON.parse(fs.readFileSync(path.join(REV_DIR, 'dna_clear_red_binC_final_val_selected.json'), 'utf-8'));
 
   const b1 = emitGeneBlock('DNA_BASEBALL_R1', gT1);
   const b2 = emitGeneBlock('DNA_BIN_SORTING_R1', gT2);
@@ -240,7 +240,7 @@ ${b3.code}
 #endif /* DIGITAL_DNA_MCU_R1_H */
 `;
 
-  fs.writeFileSync(path.join(REV_DIR, 'digital_dna_mcu_r1.h'), header, 'utf-8');
+  fs.writeFileSync(path.join(REV_DIR, 'digital_dna_mcu_final.h'), header, 'utf-8');
 
   // Collect real 600-step 500 Hz MuJoCo trajectories for all 3 genes on V_val seeds
   const engine = new MujocoEngine();
@@ -342,8 +342,8 @@ ${b3.code}
     bin_sorting: { ...collectTrace('bin_sorting', gT2, 42001), maxW: b2.maxW, maxWeightQuantErr: b2.maxErr },
     clear_red: { ...collectTrace('clear_red', gClear, 43001), maxW: b3.maxW, maxWeightQuantErr: b3.maxErr }
   };
-  fs.writeFileSync(path.join(REV_DIR, 'c99_r1_traces.json'), JSON.stringify(traces));
-  console.log('[EXPORTED benchmark_suite/digital_dna_mcu_r1.h & c99_r1_traces.json]', {
+  fs.writeFileSync(path.join(REV_DIR, 'c99_final_traces.json'), JSON.stringify(traces));
+  console.log('[EXPORTED benchmark_suite/digital_dna_mcu_final.h & c99_final_traces.json]', {
     baseball: { steps: traces.baseball.steps, maxW: b1.maxW, maxErr: b1.maxErr },
     bin_sorting: { steps: traces.bin_sorting.steps, maxW: b2.maxW, maxErr: b2.maxErr },
     clear_red: { steps: traces.clear_red.steps, maxW: b3.maxW, maxErr: b3.maxErr }

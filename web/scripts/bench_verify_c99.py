@@ -1,16 +1,16 @@
 """
 JCDE Digital DNA Benchmark Suite — Host-Side ISO C99 Equivalence & Timing Verification (All 3 V_val-Selected Genes)
 Compiles a zero-dependency C99 harness with gcc -std=c99 -O2 -Wall -Wextra -Werror on desktop x86_64
-and verifies FP32 & W8A32 readout equivalence against real 600-step 500 Hz MuJoCo traces (c99_r1_traces.json),
+and verifies FP32 & W8A32 readout equivalence against real 600-step 500 Hz MuJoCo traces (c99_final_traces.json),
 plus active inference latency (us/step) on host CPU.
 """
 import json, platform, shutil, subprocess, tempfile
 from pathlib import Path
 
-ROOT = Path(r"C:\AgentWork\papers\261218_JCDE_DigitalDNA_RoboticArm")
+ROOT = Path(__file__).resolve().parents[2]
 REV_DIR = ROOT / "presets" / "training_checkpoints" / "benchmark_suite"
-TRACES_PATH = REV_DIR / "c99_r1_traces.json"
-HEADER_PATH = REV_DIR / "digital_dna_mcu_r1.h"
+TRACES_PATH = REV_DIR / "c99_final_traces.json"
+HEADER_PATH = REV_DIR / "digital_dna_mcu_final.h"
 
 HARNESS_C = r'''
 #define _POSIX_C_SOURCE 199309L
@@ -18,7 +18,7 @@ HARNESS_C = r'''
 #include <stdlib.h>
 #include <math.h>
 #include <time.h>
-#include "digital_dna_mcu_r1.h"
+#include "digital_dna_mcu_final.h"
 
 static double now_us(void) {
   struct timespec ts;
@@ -109,7 +109,7 @@ def main():
             p.write_text("\n".join(lines), encoding="utf-8")
             txts.append(str(p))
 
-        c_path = td_p / "verify_r1.c"
+        c_path = td_p / "verify_c99.c"
         c_path.write_text(HARNESS_C, encoding="utf-8")
         # Use WSL gcc for clean POSIX clock_gettime + -std=c99 -O2 -Wall -Wextra -Werror
         def to_wsl(wp: str) -> str:
@@ -136,7 +136,7 @@ def main():
             "compilerFlags": "gcc -std=c99 -O2 -Wall -Wextra -Werror -lm",
             "genes": {r["gene"]: r for r in rows}
         }
-        out_p = REV_DIR / "c99_r1_host_verification.json"
+        out_p = REV_DIR / "c99_final_host_verification.json"
         out_p.write_text(json.dumps(report, indent=2), encoding="utf-8")
         print(json.dumps(report, indent=2))
 

@@ -1,0 +1,25 @@
+{
+  "generatedAt": "2026-12-26T07:50:31.754Z",
+  "teachers": {
+    "baseball": {
+      "trainSeed": 606,
+      "val40": 40,
+      "valScore": 60.14
+    },
+    "bin_sorting": {
+      "trainSeed": 202,
+      "val40": 32,
+      "valScore": 191.037
+    }
+  },
+  "baseball": {
+    "attempted": 750,
+    "savedEpisodes": 467,
+    "totalSteps": 431975
+  },
+  "bin_sorting": {
+    "attempted": 550,
+    "savedEpisodes": 463,
+    "totalSteps": 509763
+  }
+}

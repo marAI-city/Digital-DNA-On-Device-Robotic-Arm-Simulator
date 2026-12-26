@@ -18,14 +18,13 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-SCRATCH_DIR = Path(r"C:\Users\ahlee\.gemini\antigravity-cli\brain\db925981-356b-49c6-bab2-6a5d13a2ae64\scratch")
-sys.path.insert(0, str(SCRATCH_DIR))
-from train_heavy_baselines import (
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from heavy_policy_models import (
     HeavyMLP, HeavyLSTM, ACTTransformer, DiffusionPolicy1D,
     build_seq_dataset, build_window_dataset, export_mlp_json, count_params, DEVICE
 )
 
-ROOT = Path(r"C:\AgentWork\papers\261218_JCDE_DigitalDNA_RoboticArm")
+ROOT = Path(__file__).resolve().parents[2]
 REV_DIR = ROOT / "presets" / "training_checkpoints" / "benchmark_suite"
 DEMO_DIR = REV_DIR / "heavy_demos"
 MODEL_DIR = REV_DIR / "heavy_models"
@@ -218,11 +217,11 @@ def train_suite(task_name: str, train_diffusion: bool = True):
 
 
 if __name__ == "__main__":
-    print(f"=== REVISION R1 HEAVY BASELINE TRAINING ON {DEVICE} ===")
+    print(f"=== HEAVY BASELINE TRAINING ON {DEVICE} ===")
     all_meta = {"device": str(DEVICE), "tasks": {}}
     for tname, do_diff in [("baseball", True), ("bin_sorting", True), ("clear_red", False)]:
         if (DEMO_DIR / f"{tname}_obs.f32").exists():
             all_meta["tasks"][tname] = train_suite(tname, train_diffusion=do_diff)
-    with open(MODEL_DIR / "heavy_models_r1_meta.json", "w", encoding="utf-8") as f:
+    with open(MODEL_DIR / "heavy_models_final_meta.json", "w", encoding="utf-8") as f:
         json.dump(all_meta, f, indent=2)
-    print("Saved heavy_models_r1_meta.json successfully.")
+    print("Saved heavy_models_final_meta.json successfully.")

@@ -65,6 +65,8 @@ export const SEED_PARTITIONS = {
   demoClearRange: [33001, 33999] as const,
   testT1: Array.from({ length: 100 }, (_, i) => 50001 + i),
   testT2: Array.from({ length: 100 }, (_, i) => 60001 + i),
+  freshTest500T1: Array.from({ length: 500 }, (_, i) => 70001 + i),
+  freshTest500T2: Array.from({ length: 500 }, (_, i) => 80001 + i),
   stressT1Range: [55001, 55500] as const,
   clutterT2Range: [65001, 65100] as const,
   legacySeedsForbidden: [
@@ -87,6 +89,8 @@ export function assertDisjointSeedPartitions(): void {
     ['demoClear', expand(SEED_PARTITIONS.demoClearRange)],
     ['testT1', SEED_PARTITIONS.testT1],
     ['testT2', SEED_PARTITIONS.testT2],
+    ['freshTest500T1', SEED_PARTITIONS.freshTest500T1],
+    ['freshTest500T2', SEED_PARTITIONS.freshTest500T2],
     ['stressT1', expand(SEED_PARTITIONS.stressT1Range)],
     ['clutterT2', expand(SEED_PARTITIONS.clutterT2Range)],
     ['legacyForbidden', SEED_PARTITIONS.legacySeedsForbidden]

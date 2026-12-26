@@ -1,0 +1,60 @@
+{
+  "device": "cuda",
+  "teacher": "single_tau_val_selected",
+  "baseball": {
+    "episodes": 467,
+    "steps": 431975,
+    "trainEps": 420,
+    "valEps": 47,
+    "models": {
+      "mlp256": {
+        "params": 72712,
+        "bestValLoss": 0.005849,
+        "sec": 20.0
+      },
+      "lstm128": {
+        "params": 76808,
+        "bestValLoss": 0.008,
+        "sec": 7.2
+      },
+      "act_tf": {
+        "params": 3124808,
+        "bestValLoss": 0.013075,
+        "sec": 149.6
+      },
+      "diffusion1d": {
+        "params": 1741576,
+        "bestValLoss": 0.024758,
+        "sec": 129.6
+      }
+    }
+  },
+  "bin_sorting": {
+    "episodes": 463,
+    "steps": 509763,
+    "trainEps": 417,
+    "valEps": 46,
+    "models": {
+      "mlp256": {
+        "params": 72712,
+        "bestValLoss": 0.003856,
+        "sec": 20.4
+      },
+      "lstm128": {
+        "params": 76808,
+        "bestValLoss": 0.005739,
+        "sec": 8.4
+      },
+      "act_tf": {
+        "params": 3124808,
+        "bestValLoss": 0.010897,
+        "sec": 182.4
+      },
+      "diffusion1d": {
+        "params": 1741576,
+        "bestValLoss": 0.024997,
+        "sec": 154.4
+      }
+    }
+  }
+}

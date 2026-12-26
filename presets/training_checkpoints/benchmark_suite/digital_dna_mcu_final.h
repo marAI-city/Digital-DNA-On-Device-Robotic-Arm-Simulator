@@ -1,10 +1,10 @@
 /*
- * Digital DNA Revision R1 — Zero-Dependency ISO C99 Firmware Header
- * All 3 genes strictly selected on disjoint validation suites (V_val), 0% test-set leakage.
- * Each gene: 728 active parameters (672 INT8 weights + 4 scales + 56 FP32 vectors = 912 B W8A32 / 2,912 B FP32).
+ * Kilobyte-Scale Continuous-Time Controllers — Zero-Dependency ISO C99 Firmware Header
+ * All 3 skills strictly selected on disjoint validation suites (V_val), 0% test-set leakage.
+ * Each skill: 728 active parameters (672 INT8 weights + 4 scales + 56 FP32 vectors = 912 B W8A32 / 2,912 B FP32).
  */
-#ifndef DIGITAL_DNA_MCU_R1_H
-#define DIGITAL_DNA_MCU_R1_H
+#ifndef DIGITAL_DNA_MCU_FINAL_H
+#define DIGITAL_DNA_MCU_FINAL_H
 
 #include <stdint.h>
 #include <math.h>
@@ -189,4 +189,4 @@ static const DigitalDnaGenomeI8 DNA_CLEAR_RED_BINC_R1_I8 = {
   { -1.2121900f, 0.1679200f, -1.1814200f, -2.2343700f, 0.7015300f, -1.4179600f, -0.1970300f, 0.0411700f }
 };
 
-#endif /* DIGITAL_DNA_MCU_R1_H */
+#endif /* DIGITAL_DNA_MCU_FINAL_H */
